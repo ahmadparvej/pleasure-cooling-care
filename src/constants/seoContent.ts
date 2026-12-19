@@ -29,8 +29,7 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
         ],
         specificFaq: {
             question: (d) => `My AC in ${d} is running but not cooling. What could be wrong?`,
-            answer:
-                "Common causes are dirty filters or coils, low refrigerant from a leak, or a weak capacitor or compressor. A technician checks the unit and tells you what is wrong before any major work starts.",
+            answer: "Common causes are dirty filters or coils, low refrigerant from a leak, or a weak capacitor or compressor. A technician checks the unit and tells you what is wrong before any major work starts.",
         },
     },
     REFRIGERATOR: {
@@ -49,8 +48,7 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
         ],
         specificFaq: {
             question: (d) => `Why is my refrigerator in ${d} not cooling properly?`,
-            answer:
-                "It can be a faulty thermostat, a blocked or iced-up evaporator, a weak compressor or a gas leak. A technician tests these on site and explains the fix before starting.",
+            answer: "It can be a faulty thermostat, a blocked or iced-up evaporator, a weak compressor or a gas leak. A technician tests these on site and explains the fix before starting.",
         },
     },
     WASHING_MACHINE: {
@@ -69,8 +67,7 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
         ],
         specificFaq: {
             question: (d) => `Why is my washing machine in ${d} not draining?`,
-            answer:
-                "A blocked drain hose or filter, or a faulty drain pump, is the usual cause. A technician can clear or replace the part on the same visit if it is available.",
+            answer: "A blocked drain hose or filter, or a faulty drain pump, is the usual cause. A technician can clear or replace the part on the same visit if it is available.",
         },
     },
     GEYSER: {
@@ -89,8 +86,7 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
         ],
         specificFaq: {
             question: (d) => `Why is my geyser in ${d} not heating the water?`,
-            answer:
-                "Often the heating element or thermostat has failed. If you see water leaking near the electrical connection, switch the geyser off at the mains and stop using it until a technician has checked it.",
+            answer: "Often the heating element or thermostat has failed. If you see water leaking near the electrical connection, switch the geyser off at the mains and stop using it until a technician has checked it.",
         },
     },
 };
@@ -108,8 +104,7 @@ export function buildFaqs(district: string, servedDistricts: string[], category?
     const faqs: Faq[] = [
         {
             question: `How do I book ${noun} service in ${district}?`,
-            answer:
-                "Fill in the booking form on this page with your service, address, date and time. We will confirm your booking, and you can check its status any time on the Track Booking page using your mobile number.",
+            answer: "Fill in the booking form on this page with your service, address, date and time. We will confirm your booking, and you can check its status any time on the Track Booking page using your mobile number.",
         },
     ];
     if (content) {
@@ -126,9 +121,8 @@ export function buildFaqs(district: string, servedDistricts: string[], category?
         },
         {
             question: "Can I cancel or check my booking?",
-            answer:
-                "Yes. Use the Track Booking page with your mobile number to see the status of your booking and to cancel it before the technician is on the way.",
-        }
+            answer: "Yes. Use the Track Booking page with your mobile number to see the status of your booking and to cancel it before the technician is on the way.",
+        },
     );
     return faqs;
 }

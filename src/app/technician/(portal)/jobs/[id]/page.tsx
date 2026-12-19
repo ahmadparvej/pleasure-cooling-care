@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { MdArrowBack, MdCall, MdDirections } from "react-icons/md";
@@ -17,7 +17,8 @@ type Mode = "eta" | "delay" | "complete" | null;
 
 const ETA_CHOICES = [15, 30, 45, 60, 90];
 
-export default function JobPage({ params }: { params: { id: string } }) {
+export default function JobPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const [job, setJob] = useState<JobDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [mode, setMode] = useState<Mode>(null);
@@ -291,13 +292,31 @@ export default function JobPage({ params }: { params: { id: string } }) {
                 <label htmlFor="c-labor" className="text-sm font-medium">
                   Service charge (₹)
                 </label>
-                <Input id="c-labor" type="number" inputMode="numeric" min={0} className="h-12 text-base" value={labor} onFocus={(e) => e.target.select()} onChange={(e) => setLaborAmount(e.target.value)} />
+                <Input
+                  id="c-labor"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  className="h-12 text-base"
+                  value={labor}
+                  onFocus={(e) => e.target.select()}
+                  onChange={(e) => setLaborAmount(e.target.value)}
+                />
               </div>
               <div className="grid gap-1.5">
                 <label htmlFor="c-parts" className="text-sm font-medium">
                   Parts amount (₹)
                 </label>
-                <Input id="c-parts" type="number" inputMode="numeric" min={0} className="h-12 text-base" value={parts} onFocus={(e) => e.target.select()} onChange={(e) => setPartsAmount(e.target.value)} />
+                <Input
+                  id="c-parts"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  className="h-12 text-base"
+                  value={parts}
+                  onFocus={(e) => e.target.select()}
+                  onChange={(e) => setPartsAmount(e.target.value)}
+                />
               </div>
               <div className="grid gap-1.5">
                 <label htmlFor="c-collected" className="text-sm font-medium">
@@ -325,10 +344,7 @@ export default function JobPage({ params }: { params: { id: string } }) {
                   className="h-12 bg-green-600 hover:bg-green-700"
                   disabled={busy}
                   onClick={() =>
-                    send(
-                      { status: "COMPLETED", laborAmount: Number(labor), partsAmount: Number(parts), amountCollected: Number(collected) },
-                      "Job completed"
-                    )
+                    send({ status: "COMPLETED", laborAmount: Number(labor), partsAmount: Number(parts), amountCollected: Number(collected) }, "Job completed")
                   }
                 >
                   {busy ? "Saving..." : "Complete"}
@@ -374,7 +390,11 @@ export default function JobPage({ params }: { params: { id: string } }) {
                     onClick={async () => {
                       setHandBusy(true);
                       try {
-                        const json = await techFetch(`/api/technician/jobs/${job.id}/reassign`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: handReason }) });
+                        const json = await techFetch(`/api/technician/jobs/${job.id}/reassign`, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ reason: handReason }),
+                        });
                         if (json.status === "success") {
                           toast.success(json.message);
                           setJob(json.data);

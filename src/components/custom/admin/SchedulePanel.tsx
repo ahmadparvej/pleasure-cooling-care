@@ -49,16 +49,32 @@ export default function SchedulePanel() {
   return (
     <div className="grid gap-3">
       <div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={() => setDate(addDaysToDateString(date, -1))} aria-label="Previous day" className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white">
+        <button
+          type="button"
+          onClick={() => setDate(addDaysToDateString(date, -1))}
+          aria-label="Previous day"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white"
+        >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="text-center" aria-live="polite">
           <p className="font-semibold text-slate-900">{friendlyDay(date)}</p>
           <p className="text-xs text-slate-500">
-            {date === today ? "" : <button className="text-blue-700 underline" onClick={() => setDate(today)}>Back to today</button>}
+            {date === today ? (
+              ""
+            ) : (
+              <button className="text-blue-700 underline" onClick={() => setDate(today)}>
+                Back to today
+              </button>
+            )}
           </p>
         </div>
-        <button type="button" onClick={() => setDate(addDaysToDateString(date, 1))} aria-label="Next day" className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white">
+        <button
+          type="button"
+          onClick={() => setDate(addDaysToDateString(date, 1))}
+          aria-label="Next day"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white"
+        >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
@@ -78,7 +94,10 @@ export default function SchedulePanel() {
               >
                 <span className={active ? "text-blue-100" : "text-slate-500"}>{dayName(d.date)}</span>
                 <span className="text-sm font-semibold">{dayNumber(d.date)}</span>
-                <span className={`mt-0.5 h-1.5 min-w-[6px] rounded-full px-1 text-[9px] leading-[6px] ${d.count === 0 ? "" : active ? "bg-white" : d.count >= 5 ? "bg-red-500" : d.count >= 3 ? "bg-amber-500" : "bg-emerald-500"}`} aria-hidden="true" />
+                <span
+                  className={`mt-0.5 h-1.5 min-w-[6px] rounded-full px-1 text-[9px] leading-[6px] ${d.count === 0 ? "" : active ? "bg-white" : d.count >= 5 ? "bg-red-500" : d.count >= 3 ? "bg-amber-500" : "bg-emerald-500"}`}
+                  aria-hidden="true"
+                />
               </button>
             );
           })}
@@ -90,7 +109,12 @@ export default function SchedulePanel() {
           <label htmlFor="schedule-tech" className="text-xs font-medium text-slate-700">
             Technician
           </label>
-          <select id="schedule-tech" value={technician} onChange={(e) => setTechnician(e.target.value)} className="h-10 rounded-md border bg-white px-3 text-sm">
+          <select
+            id="schedule-tech"
+            value={technician}
+            onChange={(e) => setTechnician(e.target.value)}
+            className="h-10 rounded-md border bg-white px-3 text-sm"
+          >
             <option value="">All technicians</option>
             <option value="__none">Not assigned yet</option>
             {technicians.map((t) => (

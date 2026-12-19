@@ -13,15 +13,7 @@ import type { ServiceItem } from "@/types/service";
 // shown (photo + name is enough for a glance). Every tile is the same `aspect-[4/3]` box (height always
 // less than width, whatever the column width ends up being) with a fixed-height, 2-line-clamped label
 // area, so a longer name like "Washing Machine" never makes its tile taller than the others.
-export default function CategoryGrid({
-  services,
-  value,
-  onChange,
-}: {
-  services: ServiceItem[];
-  value: CategoryFilter;
-  onChange: (v: CategoryFilter) => void;
-}) {
+export default function CategoryGrid({ services, value, onChange }: { services: ServiceItem[]; value: CategoryFilter; onChange: (v: CategoryFilter) => void }) {
   return (
     <section aria-labelledby="category-heading" className="px-2 py-5 sm:px-4">
       <div className="mx-auto flex max-w-xl items-center justify-between">

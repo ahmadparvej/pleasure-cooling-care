@@ -35,7 +35,15 @@ export function CategoryIcon({ category, className = "h-3.5 w-3.5" }: { category
   return <Icon className={className} aria-hidden="true" />;
 }
 
-export function CategoryBadge({ category, size = "h-6 w-6", iconSize = "h-3.5 w-3.5" }: { category: ApplianceCategoryValue; size?: string; iconSize?: string }) {
+export function CategoryBadge({
+  category,
+  size = "h-6 w-6",
+  iconSize = "h-3.5 w-3.5",
+}: {
+  category: ApplianceCategoryValue;
+  size?: string;
+  iconSize?: string;
+}) {
   return (
     <span className={`flex shrink-0 items-center justify-center rounded-md ${size} ${CATEGORY_TONE[category]}`}>
       <CategoryIcon category={category} className={iconSize} />

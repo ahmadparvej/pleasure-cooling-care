@@ -10,10 +10,19 @@ export function Stars({ value }: { value: number }) {
   );
 }
 
-const day = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+const day = (iso: string) =>
+  new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 // Real, public customer reviews only. Renders nothing until there is at least one.
-export default function ReviewsSection({ reviews, summary, heading = "What our customers say" }: { reviews: PublicReview[]; summary?: ReviewSummary; heading?: string }) {
+export default function ReviewsSection({
+  reviews,
+  summary,
+  heading = "What our customers say",
+}: {
+  reviews: PublicReview[];
+  summary?: ReviewSummary;
+  heading?: string;
+}) {
   if (reviews.length === 0) return null;
   return (
     <section aria-labelledby="reviews-heading" className="px-3 py-8 sm:w-1/2 sm:m-auto">
@@ -39,7 +48,8 @@ export default function ReviewsSection({ reviews, summary, heading = "What our c
             </div>
             {r.comment && <p className="mt-2 text-sm leading-relaxed">{r.comment}</p>}
             <p className="mt-2 text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">{r.customerName}</span> · {r.serviceType} ({CATEGORY_LABELS[r.applianceCategory]}) · Technician {r.technicianFirstName}
+              <span className="font-medium text-foreground">{r.customerName}</span> · {r.serviceType} ({CATEGORY_LABELS[r.applianceCategory]}) · Technician{" "}
+              {r.technicianFirstName}
             </p>
           </li>
         ))}

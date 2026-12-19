@@ -54,18 +54,56 @@ export default function FinancePage() {
       ) : (
         <div className="grid gap-3">
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-            <StatTile label="Profit" value={rupees(summary.profit)} note={summary.viewer === "OWNER" ? "Your income − costs − ads" : "Your share − store costs"} Icon={PiggyBank} tone={summary.profit >= 0 ? "green" : "red"} />
-            <StatTile label={summary.viewer === "OWNER" ? "Your income" : "Your share"} value={rupees(summary.income)} note={summary.viewer === "OWNER" ? `Of ${rupees(summary.commissionEarned)} technicians paid` : `Of ${rupees(summary.commissionEarned)} technicians paid`} Icon={TrendingUp} tone="blue" />
-            <StatTile label="Technicians owe" value={rupees(summary.outstandingCommission)} note="Still to pay in to the store" Icon={Wallet} tone={summary.outstandingCommission > 0 ? "amber" : "slate"} />
+            <StatTile
+              label="Profit"
+              value={rupees(summary.profit)}
+              note={summary.viewer === "OWNER" ? "Your income − costs − ads" : "Your share − store costs"}
+              Icon={PiggyBank}
+              tone={summary.profit >= 0 ? "green" : "red"}
+            />
+            <StatTile
+              label={summary.viewer === "OWNER" ? "Your income" : "Your share"}
+              value={rupees(summary.income)}
+              note={
+                summary.viewer === "OWNER"
+                  ? `Of ${rupees(summary.commissionEarned)} technicians paid`
+                  : `Of ${rupees(summary.commissionEarned)} technicians paid`
+              }
+              Icon={TrendingUp}
+              tone="blue"
+            />
+            <StatTile
+              label="Technicians owe"
+              value={rupees(summary.outstandingCommission)}
+              note="Still to pay in to the store"
+              Icon={Wallet}
+              tone={summary.outstandingCommission > 0 ? "amber" : "slate"}
+            />
             {summary.stores.some((s) => !s.isMain) && (
-              <StatTile label={summary.viewer === "OWNER" ? "Stores owe you" : "Your store owes the owner"} value={rupees(summary.owedToOwner)} note="Owner's share not yet paid" Icon={Wallet} tone={summary.owedToOwner > 0 ? "amber" : "slate"} href={summary.viewer === "OWNER" ? "/admin/stores" : me?.store ? `/admin/stores/${me.store.id}` : undefined} />
+              <StatTile
+                label={summary.viewer === "OWNER" ? "Stores owe you" : "Your store owes the owner"}
+                value={rupees(summary.owedToOwner)}
+                note="Owner's share not yet paid"
+                Icon={Wallet}
+                tone={summary.owedToOwner > 0 ? "amber" : "slate"}
+                href={summary.viewer === "OWNER" ? "/admin/stores" : me?.store ? `/admin/stores/${me.store.id}` : undefined}
+              />
             )}
-            <StatTile label="Cash collected" value={rupees(summary.sales.collected)} note={`${summary.sales.jobs} jobs · parts ${rupees(summary.sales.parts)}`} Icon={Banknote} />
+            <StatTile
+              label="Cash collected"
+              value={rupees(summary.sales.collected)}
+              note={`${summary.sales.jobs} jobs · parts ${rupees(summary.sales.parts)}`}
+              Icon={Banknote}
+            />
             <StatTile label="Expenses" value={rupees(summary.expenses)} Icon={Receipt} href="/admin/finance/expenses" />
             <StatTile
               label="Ad spend"
               value={rupees(summary.adSpend)}
-              note={summary.ads.costPerAdBooking !== null ? `${rupees(summary.ads.costPerAdBooking)} per ad booking · ${summary.ads.bookingsFromAds}/${summary.ads.totalBookings} from ads` : `${summary.ads.bookingsFromAds}/${summary.ads.totalBookings} bookings from ads`}
+              note={
+                summary.ads.costPerAdBooking !== null
+                  ? `${rupees(summary.ads.costPerAdBooking)} per ad booking · ${summary.ads.bookingsFromAds}/${summary.ads.totalBookings} from ads`
+                  : `${summary.ads.bookingsFromAds}/${summary.ads.totalBookings} bookings from ads`
+              }
               Icon={Megaphone}
               href="/admin/finance/expenses"
             />
@@ -78,13 +116,21 @@ export default function FinancePage() {
                   <li key={s.storeId} className="rounded-lg border p-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-semibold text-slate-900">
-                        {s.name} {s.isMain && <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-blue-800">Yours</span>}
+                        {s.name}{" "}
+                        {s.isMain && <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-blue-800">Yours</span>}
                       </p>
-                      {!s.isMain && s.owesOwner > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Owes {rupees(s.owesOwner)}</span>}
+                      {!s.isMain && s.owesOwner > 0 && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Owes {rupees(s.owesOwner)}</span>
+                      )}
                     </div>
                     <p className="mt-1 text-xs text-slate-600">
                       {s.jobs} jobs · technicians paid {rupees(s.commission)}
-                      {!s.isMain && <> · owner {rupees(s.ownerShare)} · store keeps {rupees(s.storeKeeps)}</>}
+                      {!s.isMain && (
+                        <>
+                          {" "}
+                          · owner {rupees(s.ownerShare)} · store keeps {rupees(s.storeKeeps)}
+                        </>
+                      )}
                     </p>
                   </li>
                 ))}
@@ -102,7 +148,9 @@ export default function FinancePage() {
                     <RowCard key={t.technicianId} href={`/admin/finance/technicians/${t.technicianId}`}>
                       <div className="flex items-start justify-between gap-2">
                         <p className="truncate font-semibold text-slate-900">{t.name}</p>
-                        <p className={`shrink-0 text-sm font-bold ${t.balance > 0 ? "text-red-700" : "text-slate-700"}`}>{t.balance > 0 ? `Owes ${rupees(t.balance)}` : rupees(t.balance)}</p>
+                        <p className={`shrink-0 text-sm font-bold ${t.balance > 0 ? "text-red-700" : "text-slate-700"}`}>
+                          {t.balance > 0 ? `Owes ${rupees(t.balance)}` : rupees(t.balance)}
+                        </p>
                       </div>
                       <p className="mt-1 text-xs text-slate-600">
                         {t.jobs} jobs · collected {rupees(t.collected)} · commission {rupees(t.commission)}

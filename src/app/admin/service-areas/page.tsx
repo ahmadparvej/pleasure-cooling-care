@@ -90,7 +90,12 @@ export default function ServiceAreasPage() {
               <label className="text-xs font-medium" htmlFor="area-store">
                 Store that serves it
               </label>
-              <select id="area-store" value={storeId} onChange={(e) => setStoreId(e.target.value)} className="h-11 rounded-md border bg-background px-3 text-sm">
+              <select
+                id="area-store"
+                value={storeId}
+                onChange={(e) => setStoreId(e.target.value)}
+                className="h-11 rounded-md border bg-background px-3 text-sm"
+              >
                 {stores.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -121,7 +126,11 @@ export default function ServiceAreasPage() {
                   <p className="font-semibold text-slate-900">{a.district}</p>
                   <p className="text-xs text-slate-500">{a.state}</p>
                 </div>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${a.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}>{a.isActive ? "Open for bookings" : "Closed"}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${a.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}
+                >
+                  {a.isActive ? "Open for bookings" : "Closed"}
+                </span>
               </div>
 
               <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -135,7 +144,8 @@ export default function ServiceAreasPage() {
                       value={a.storeId}
                       disabled={busy}
                       onChange={(e) => {
-                        if (window.confirm(`Move ${a.district} to this store? New bookings will belong to it. Bookings already made stay where they are.`)) run(`/api/admin/cities/${a.id}/store`, "PUT", { storeId: e.target.value });
+                        if (window.confirm(`Move ${a.district} to this store? New bookings will belong to it. Bookings already made stay where they are.`))
+                          run(`/api/admin/cities/${a.id}/store`, "PUT", { storeId: e.target.value });
                         else e.target.value = a.storeId;
                       }}
                       className="h-10 rounded-md border bg-background px-3 text-sm"
@@ -152,10 +162,21 @@ export default function ServiceAreasPage() {
                 </div>
                 {isOwner && (
                   <div className="flex gap-2">
-                    <Button size="sm" variant="outline" disabled={busy} onClick={() => run(`/api/service-areas/${a.id}`, "PUT", { state: a.state, district: a.district, isActive: !a.isActive })}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => run(`/api/service-areas/${a.id}`, "PUT", { state: a.state, district: a.district, isActive: !a.isActive })}
+                    >
                       {a.isActive ? "Close" : "Open"}
                     </Button>
-                    <Button size="sm" variant="outline" className="text-red-600" disabled={busy} onClick={() => window.confirm(`Delete ${a.district}?`) && run(`/api/service-areas/${a.id}`, "DELETE")}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-red-600"
+                      disabled={busy}
+                      onClick={() => window.confirm(`Delete ${a.district}?`) && run(`/api/service-areas/${a.id}`, "DELETE")}
+                    >
                       Delete
                     </Button>
                   </div>

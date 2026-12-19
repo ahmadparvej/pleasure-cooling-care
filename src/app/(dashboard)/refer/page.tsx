@@ -14,13 +14,17 @@ export const metadata: Metadata = {
 const STEPS = [
   { Icon: MessageCircleHeart, title: "Tell a friend", text: "Share our number with someone who needs an AC, fridge, washing machine or geyser serviced." },
   { Icon: Sparkles, title: "They book with us", text: "They mention you when they call or book, and get their appliance fixed the same way you did." },
-  { Icon: Gift, title: "You both save", text: "We're finalising the exact reward and how it's credited. Once it's live, this page will show your personal referral details." },
+  {
+    Icon: Gift,
+    title: "You both save",
+    text: "We're finalising the exact reward and how it's credited. Once it's live, this page will show your personal referral details.",
+  },
 ];
 
 export default function ReferPage() {
   return (
-    <div>
-      <section className="px-3 py-10 sm:w-1/2 sm:mx-auto sm:py-14">
+    <>
+      <main className="px-3 py-10 sm:w-1/2 sm:mx-auto sm:py-14">
         <h1 className="mb-2 text-center text-3xl font-bold text-slate-900">Refer and earn</h1>
         <p className="mb-8 text-center text-muted-foreground">
           Refer a friend or family member and you&apos;ll both save on your next service — we&apos;re putting the final details together.
@@ -52,8 +56,8 @@ export default function ReferPage() {
             <Link href="/home">Back to home</Link>
           </Button>
         </div>
-      </section>
+      </main>
       <Footer />
-    </div>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,11 @@ const KINDS = [
   { value: "ADJUSTMENT", label: "Adjustment (add or subtract)" },
 ];
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
-export default function TechnicianLedgerPage({ params }: { params: { id: string } }) {
+export default function TechnicianLedgerPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const [ledger, setLedger] = useState<TechnicianLedger | null>(null);
   const [page, setPage] = useState(1);
   const [kind, setKind] = useState("OFFICE_PAYMENT");
@@ -114,14 +116,29 @@ export default function TechnicianLedgerPage({ params }: { params: { id: string 
             <label htmlFor="amount" className="text-xs font-medium">
               Amount (₹)
             </label>
-            <Input id="amount" type="number" inputMode="decimal" step="0.01" min={0} className="h-11" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+            <Input
+              id="amount"
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min={0}
+              className="h-11"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+            />
           </div>
           {kind === "ADJUSTMENT" && (
             <div className="grid gap-1">
               <label htmlFor="direction" className="text-xs font-medium">
                 Effect
               </label>
-              <select id="direction" value={direction} onChange={(e) => setDirection(e.target.value as "add" | "subtract")} className="h-11 rounded-md border bg-background px-3 text-sm">
+              <select
+                id="direction"
+                value={direction}
+                onChange={(e) => setDirection(e.target.value as "add" | "subtract")}
+                className="h-11 rounded-md border bg-background px-3 text-sm"
+              >
                 <option value="add">Technician owes more</option>
                 <option value="subtract">Technician owes less</option>
               </select>

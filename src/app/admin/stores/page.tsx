@@ -69,8 +69,15 @@ export default function StoresPage() {
   const openStore = (mode: "create" | "edit", store?: StoreItem) => {
     setF(
       store
-        ? { name: store.name, technicianRatePercent: String(store.technicianRatePercent), ownerRatePercent: String(store.ownerRatePercent), flatAmount: String(store.flatAmount), adminAlertPhone: store.adminAlertPhone ?? "", isActive: store.isActive }
-        : { name: "", technicianRatePercent: "20", ownerRatePercent: "10", flatAmount: "0", adminAlertPhone: "", isActive: true }
+        ? {
+            name: store.name,
+            technicianRatePercent: String(store.technicianRatePercent),
+            ownerRatePercent: String(store.ownerRatePercent),
+            flatAmount: String(store.flatAmount),
+            adminAlertPhone: store.adminAlertPhone ?? "",
+            isActive: store.isActive,
+          }
+        : { name: "", technicianRatePercent: "20", ownerRatePercent: "10", flatAmount: "0", adminAlertPhone: "", isActive: true },
     );
     setStoreSheet({ mode, store });
   };
@@ -88,7 +95,8 @@ export default function StoresPage() {
         adminAlertPhone: f.adminAlertPhone.trim(),
         ...(storeSheet.mode === "edit" ? { isActive: f.isActive } : {}),
       };
-      const json = storeSheet.mode === "create" ? await send("/api/admin/stores", "POST", body) : await send(`/api/admin/stores/${storeSheet.store!.id}`, "PUT", body);
+      const json =
+        storeSheet.mode === "create" ? await send("/api/admin/stores", "POST", body) : await send(`/api/admin/stores/${storeSheet.store!.id}`, "PUT", body);
       if (json.status === "success") {
         toast.success(json.message);
         setStoreSheet(null);
@@ -102,7 +110,11 @@ export default function StoresPage() {
   };
 
   const openAdmin = (store: StoreItem, admin?: Admin) => {
-    setA(admin ? { name: admin.name, email: admin.email, phone: admin.phone ?? "", password: "", isActive: admin.isActive } : { name: "", email: "", phone: "", password: "", isActive: true });
+    setA(
+      admin
+        ? { name: admin.name, email: admin.email, phone: admin.phone ?? "", password: "", isActive: admin.isActive }
+        : { name: "", email: "", phone: "", password: "", isActive: true },
+    );
     setAdminSheet({ mode: admin ? "edit" : "create", store, admin });
   };
 
@@ -113,8 +125,20 @@ export default function StoresPage() {
     try {
       const json =
         adminSheet.mode === "create"
-          ? await send("/api/admin/co-admins", "POST", { name: a.name, email: a.email, phone: a.phone.trim(), password: a.password, storeId: adminSheet.store.id })
-          : await send(`/api/admin/co-admins/${adminSheet.admin!.id}`, "PUT", { name: a.name, phone: a.phone.trim(), isActive: a.isActive, storeId: adminSheet.store.id, newPassword: a.password });
+          ? await send("/api/admin/co-admins", "POST", {
+              name: a.name,
+              email: a.email,
+              phone: a.phone.trim(),
+              password: a.password,
+              storeId: adminSheet.store.id,
+            })
+          : await send(`/api/admin/co-admins/${adminSheet.admin!.id}`, "PUT", {
+              name: a.name,
+              phone: a.phone.trim(),
+              isActive: a.isActive,
+              storeId: adminSheet.store.id,
+              newPassword: a.password,
+            });
       if (json.status === "success") {
         toast.success(json.message);
         setAdminSheet(null);
@@ -171,7 +195,10 @@ export default function StoresPage() {
                   <span className="text-xs text-slate-500">No cities yet</span>
                 ) : (
                   s.cities.map((c) => (
-                    <span key={c.id} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${c.isActive ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-500"}`}>
+                    <span
+                      key={c.id}
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${c.isActive ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-500"}`}
+                    >
                       <MapPin className="h-3 w-3" aria-hidden="true" />
                       {c.district}
                     </span>
@@ -187,7 +214,10 @@ export default function StoresPage() {
               </div>
 
               {!s.isMain && (
-                <Link href={`/admin/stores/${s.id}`} className={`mt-2 flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${s.owesOwner > 0 ? "border-amber-300 bg-amber-50" : "bg-slate-50"}`}>
+                <Link
+                  href={`/admin/stores/${s.id}`}
+                  className={`mt-2 flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${s.owesOwner > 0 ? "border-amber-300 bg-amber-50" : "bg-slate-50"}`}
+                >
                   <span>
                     {isOwner ? "Owes you" : "Your store owes the owner"}
                     <strong className={`ml-2 ${s.owesOwner > 0 ? "text-red-700" : ""}`}>{rupees(s.owesOwner)}</strong>
@@ -255,7 +285,9 @@ export default function StoresPage() {
           <SheetHeader>
             <SheetTitle>{storeSheet?.mode === "create" ? "Add a store" : `Edit ${storeSheet?.store?.name}`}</SheetTitle>
             <SheetDescription>
-              {storeSheet?.store?.isMain ? "Your own store. Everything the technicians pay comes to you." : "What technicians pay, and how it is shared between you and the store."}
+              {storeSheet?.store?.isMain
+                ? "Your own store. Everything the technicians pay comes to you."
+                : "What technicians pay, and how it is shared between you and the store."}
             </SheetDescription>
           </SheetHeader>
           <form onSubmit={saveStore} className="mt-3 grid gap-3">
@@ -264,19 +296,58 @@ export default function StoresPage() {
             </Field>
             <div className="grid grid-cols-2 gap-2">
               <Field id="s-rate" label="Technician pays (%)" hint="Of the service charge">
-                <Input id="s-rate" type="number" inputMode="decimal" step="0.01" min={0} max={100} className="h-11" value={f.technicianRatePercent} onChange={(e) => setF({ ...f, technicianRatePercent: e.target.value })} required />
+                <Input
+                  id="s-rate"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  min={0}
+                  max={100}
+                  className="h-11"
+                  value={f.technicianRatePercent}
+                  onChange={(e) => setF({ ...f, technicianRatePercent: e.target.value })}
+                  required
+                />
               </Field>
               {!storeSheet?.store?.isMain && (
                 <Field id="s-owner" label="Your share (%)" hint="Out of that percentage">
-                  <Input id="s-owner" type="number" inputMode="decimal" step="0.01" min={0} max={100} className="h-11" value={f.ownerRatePercent} onChange={(e) => setF({ ...f, ownerRatePercent: e.target.value })} required />
+                  <Input
+                    id="s-owner"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min={0}
+                    max={100}
+                    className="h-11"
+                    value={f.ownerRatePercent}
+                    onChange={(e) => setF({ ...f, ownerRatePercent: e.target.value })}
+                    required
+                  />
                 </Field>
               )}
             </div>
             <Field id="s-flat" label="Flat amount per job (₹)" hint="Charged on top, and always yours. Use it for ads, store costs or salaries. 0 for none.">
-              <Input id="s-flat" type="number" inputMode="decimal" step="0.01" min={0} className="h-11" value={f.flatAmount} onChange={(e) => setF({ ...f, flatAmount: e.target.value })} />
+              <Input
+                id="s-flat"
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                min={0}
+                className="h-11"
+                value={f.flatAmount}
+                onChange={(e) => setF({ ...f, flatAmount: e.target.value })}
+              />
             </Field>
             <Field id="s-phone" label="New booking alert number" hint="Gets an SMS for every new booking in this store. Leave empty for none.">
-              <Input id="s-phone" type="tel" inputMode="numeric" className="h-11" value={f.adminAlertPhone} onChange={(e) => setF({ ...f, adminAlertPhone: e.target.value })} placeholder="10 digit mobile number" />
+              <Input
+                id="s-phone"
+                type="tel"
+                inputMode="numeric"
+                className="h-11"
+                value={f.adminAlertPhone}
+                onChange={(e) => setF({ ...f, adminAlertPhone: e.target.value })}
+                placeholder="10 digit mobile number"
+              />
             </Field>
             {storeSheet?.mode === "edit" && !storeSheet.store?.isMain && (
               <label className="flex items-center gap-2 text-sm">
@@ -303,13 +374,33 @@ export default function StoresPage() {
               <Input id="a-name" className="h-11" value={a.name} onChange={(e) => setA({ ...a, name: e.target.value })} maxLength={80} required />
             </Field>
             <Field id="a-email" label="Email (the login)">
-              <Input id="a-email" type="email" className="h-11" value={a.email} onChange={(e) => setA({ ...a, email: e.target.value })} disabled={adminSheet?.mode === "edit"} required />
+              <Input
+                id="a-email"
+                type="email"
+                className="h-11"
+                value={a.email}
+                onChange={(e) => setA({ ...a, email: e.target.value })}
+                disabled={adminSheet?.mode === "edit"}
+                required
+              />
             </Field>
             <Field id="a-phone" label="Mobile number (optional)">
               <Input id="a-phone" type="tel" inputMode="numeric" className="h-11" value={a.phone} onChange={(e) => setA({ ...a, phone: e.target.value })} />
             </Field>
-            <Field id="a-pass" label={adminSheet?.mode === "create" ? "Password" : "New password (leave empty to keep the current one)"} hint="At least 8 characters. Tell them in person, not by SMS.">
-              <Input id="a-pass" type="text" autoComplete="off" className="h-11" value={a.password} onChange={(e) => setA({ ...a, password: e.target.value })} required={adminSheet?.mode === "create"} />
+            <Field
+              id="a-pass"
+              label={adminSheet?.mode === "create" ? "Password" : "New password (leave empty to keep the current one)"}
+              hint="At least 8 characters. Tell them in person, not by SMS."
+            >
+              <Input
+                id="a-pass"
+                type="text"
+                autoComplete="off"
+                className="h-11"
+                value={a.password}
+                onChange={(e) => setA({ ...a, password: e.target.value })}
+                required={adminSheet?.mode === "create"}
+              />
             </Field>
             {adminSheet?.mode === "edit" && (
               <label className="flex items-center gap-2 text-sm">

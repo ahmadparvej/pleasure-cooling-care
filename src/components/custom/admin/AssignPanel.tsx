@@ -51,7 +51,12 @@ export default function AssignPanel({ booking, onChanged }: { booking: AdminBook
     }
     // Only the owner ever sees another store's technician here. The job then earns for that store.
     const chosen = list?.find((t) => t.id === selected);
-    if (chosen && !chosen.sameStore && !window.confirm(`${chosen.name} belongs to ${chosen.storeName}. The booking will move to ${chosen.storeName}, and that store earns from it. Continue?`)) return;
+    if (
+      chosen &&
+      !chosen.sameStore &&
+      !window.confirm(`${chosen.name} belongs to ${chosen.storeName}. The booking will move to ${chosen.storeName}, and that store earns from it. Continue?`)
+    )
+      return;
     setBusy(true);
     setError("");
     try {
@@ -81,7 +86,9 @@ export default function AssignPanel({ booking, onChanged }: { booking: AdminBook
 
   if (!open) {
     return (
-      <Button onClick={openPanel}>{booking.status === "NEW" ? "Confirm and assign technician" : assigned ? "Reassign or change arrival time" : "Assign technician"}</Button>
+      <Button onClick={openPanel}>
+        {booking.status === "NEW" ? "Confirm and assign technician" : assigned ? "Reassign or change arrival time" : "Assign technician"}
+      </Button>
     );
   }
 
@@ -92,23 +99,26 @@ export default function AssignPanel({ booking, onChanged }: { booking: AdminBook
         {list === null && !error && <p className="text-sm text-muted-foreground">Loading technicians...</p>}
         {list?.length === 0 && <p className="text-sm text-muted-foreground">No active technicians yet. Add one under Technicians.</p>}
         {list?.map((t) => (
-          <label
-            key={t.id}
-            className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 ${selected === t.id ? "border-blue-700 bg-blue-50" : ""}`}
-          >
+          <label key={t.id} className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 ${selected === t.id ? "border-blue-700 bg-blue-50" : ""}`}>
             <input type="radio" name="technician" className="mt-1 h-4 w-4" checked={selected === t.id} onChange={() => setSelected(t.id)} />
             <span className="grid gap-1">
               <span className="font-medium">
                 {t.name} {t.isCurrent && <Badge tone="plain">Current</Badge>}
               </span>
               <span className="flex flex-wrap gap-1.5">
-                <Badge tone={t.worksInDistrict ? "good" : "warn"}>{t.worksInDistrict ? `Works in ${booking.district}` : `Not set for ${booking.district}`}</Badge>
+                <Badge tone={t.worksInDistrict ? "good" : "warn"}>
+                  {t.worksInDistrict ? `Works in ${booking.district}` : `Not set for ${booking.district}`}
+                </Badge>
                 {!t.sameStore && <Badge tone="warn">{t.storeName}</Badge>}
                 {t.isOffThatDay && <Badge tone="warn">Not available that day</Badge>}
                 <Badge tone={t.handlesAppliance ? "good" : "warn"}>
-                  {t.handlesAppliance ? `Handles ${CATEGORY_LABELS[booking.applianceCategory]}` : `Not listed for ${CATEGORY_LABELS[booking.applianceCategory]}`}
+                  {t.handlesAppliance
+                    ? `Handles ${CATEGORY_LABELS[booking.applianceCategory]}`
+                    : `Not listed for ${CATEGORY_LABELS[booking.applianceCategory]}`}
                 </Badge>
-                <Badge tone="plain">{t.activeJobs} open {t.activeJobs === 1 ? "job" : "jobs"}</Badge>
+                <Badge tone="plain">
+                  {t.activeJobs} open {t.activeJobs === 1 ? "job" : "jobs"}
+                </Badge>
                 {t.jobsThatDay > 0 && <Badge tone="plain">{t.jobsThatDay} that day</Badge>}
                 <Badge tone="plain">{t.rank.charAt(0) + t.rank.slice(1).toLowerCase()}</Badge>
                 {t.ratingCount > 0 && <Badge tone="plain">{t.averageRating.toFixed(1)} rating</Badge>}

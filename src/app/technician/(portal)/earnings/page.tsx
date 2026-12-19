@@ -77,7 +77,9 @@ export default function EarningsPage() {
             className={`rounded-lg border p-4 shadow-sm ${data.balance > 0 ? "border-amber-300 bg-amber-50" : "bg-background"}`}
             aria-label="Balance with the office"
           >
-            <p className="text-sm text-muted-foreground">{data.balance > 0 ? "You still owe the office" : data.balance < 0 ? "The office owes you" : "Nothing owed"}</p>
+            <p className="text-sm text-muted-foreground">
+              {data.balance > 0 ? "You still owe the office" : data.balance < 0 ? "The office owes you" : "Nothing owed"}
+            </p>
             <p className="text-2xl font-bold">{rupees(Math.abs(data.balance))}</p>
             <p className="mt-1 text-xs text-muted-foreground">All time, across every month.</p>
           </section>

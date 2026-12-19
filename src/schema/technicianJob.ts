@@ -1,7 +1,11 @@
-import { z } from "zod";
+import { z } from "./z";
 
 const amount = (label: string) =>
-    z.number({ invalid_type_error: `Enter ${label}` }).int("Whole rupees only").min(0, "Cannot be negative").max(1000000);
+    z
+        .number({ error: `Enter ${label}` })
+        .int("Whole rupees only")
+        .min(0, "Cannot be negative")
+        .max(1000000);
 
 // One shape per status a technician can move a job to.
 export const JobStatusUpdateSchema = z.discriminatedUnion("status", [
@@ -20,5 +24,3 @@ export const JobStatusUpdateSchema = z.discriminatedUnion("status", [
 export const ReassignRequestSchema = z.object({
     reason: z.string().trim().min(3, "Tell the office why you cannot attend").max(200),
 });
-
-export type JobStatusUpdate = z.infer<typeof JobStatusUpdateSchema>;

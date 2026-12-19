@@ -8,7 +8,7 @@ export default function CitySwitcher() {
   const { me, cityId, setCityId } = useAdmin();
   if (!me) return <span className="h-8 w-28 animate-pulse rounded-full bg-slate-200" aria-hidden="true" />;
 
-  const allLabel = me.isOwner ? "All" : me.store?.name ?? "All";
+  const allLabel = me.isOwner ? "All" : (me.store?.name ?? "All");
 
   if (!me.isOwner && me.cities.length <= 1) {
     return (

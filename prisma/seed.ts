@@ -13,8 +13,7 @@ async function main() {
     // The owner's own store. Technicians pay it 20% of the service charge, all of which goes to the owner.
     const main = await db.store.findFirst({ where: { isMain: true } });
     const mainStore =
-        main ??
-        (await db.store.create({ data: { name: "Main store", isMain: true, technicianRatePercent: "20", ownerRatePercent: "20", flatAmount: "0" } }));
+        main ?? (await db.store.create({ data: { name: "Main store", isMain: true, technicianRatePercent: "20", ownerRatePercent: "20", flatAmount: "0" } }));
 
     for (const district of ["Bareilly", "Pilibhit"]) {
         await db.serviceArea.upsert({
@@ -32,7 +31,10 @@ async function main() {
 
     // "Split / Window" and blank types become one row per AC type.
     for (const item of servicesdata) {
-        const listed = item.acType.split("/").map((t) => t.trim()).filter(Boolean);
+        const listed = item.acType
+            .split("/")
+            .map((t) => t.trim())
+            .filter(Boolean);
         const subTypes = listed.length ? listed : ["Split", "Window"];
 
         for (const applianceSubType of subTypes) {

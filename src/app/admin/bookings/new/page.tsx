@@ -17,7 +17,8 @@ import type { ServiceItem } from "@/types/service";
 import type { AdminAreaItem } from "@/lib/domain/serviceAreas";
 
 // Slots still bookable on a day. Today, only ones far enough ahead.
-const slotsFor = (date: string) => (date === istDateString() ? TIME_SLOTS.filter((t) => slotToMinutes(t) >= istMinutesOfDay() + MIN_LEAD_MINUTES) : [...TIME_SLOTS]);
+const slotsFor = (date: string) =>
+  date === istDateString() ? TIME_SLOTS.filter((t) => slotToMinutes(t) >= istMinutesOfDay() + MIN_LEAD_MINUTES) : [...TIME_SLOTS];
 
 const selectClass = "h-11 w-full rounded-md border bg-background px-3 text-sm";
 
@@ -74,15 +75,21 @@ export default function NewBookingPage() {
         if (a.status === "success") {
           const open = (a.data as AdminAreaItem[]).filter((x) => x.isActive);
           setAreas(open);
-          setAreaId((cur) => cur || (cityId && open.some((x) => x.id === cityId) ? cityId : open[0]?.id ?? ""));
+          setAreaId((cur) => cur || (cityId && open.some((x) => x.id === cityId) ? cityId : (open[0]?.id ?? "")));
         }
       })
       .catch(() => toast.error("Could not load services and cities"));
   }, [cityId]);
 
   const categories = useMemo(() => APPLIANCE_CATEGORIES.filter((c) => (services ?? []).some((s) => s.applianceCategory === c)), [services]);
-  const subTypes = useMemo(() => Array.from(new Set((services ?? []).filter((s) => s.applianceCategory === category).map((s) => s.applianceSubType))), [services, category]);
-  const options = useMemo(() => (services ?? []).filter((s) => s.applianceCategory === category && s.applianceSubType === subType), [services, category, subType]);
+  const subTypes = useMemo(
+    () => Array.from(new Set((services ?? []).filter((s) => s.applianceCategory === category).map((s) => s.applianceSubType))),
+    [services, category],
+  );
+  const options = useMemo(
+    () => (services ?? []).filter((s) => s.applianceCategory === category && s.applianceSubType === subType),
+    [services, category, subType],
+  );
 
   // Keep the dependent choices valid as the earlier ones change.
   useEffect(() => {
@@ -104,7 +111,18 @@ export default function NewBookingPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const payload = { customerName: name, mobile: normalizeIndianMobile(mobile), serviceId, serviceAreaId: areaId, town, pincode, streetAddress: street, date, time, idempotencyKey: `admin-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
+    const payload = {
+      customerName: name,
+      mobile: normalizeIndianMobile(mobile),
+      serviceId,
+      serviceAreaId: areaId,
+      town,
+      pincode,
+      streetAddress: street,
+      date,
+      time,
+      idempotencyKey: `admin-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    };
     const parsed = BookingInputSchema.safeParse(payload);
     if (!parsed.success) {
       const map: Record<string, string> = {};
@@ -148,7 +166,15 @@ export default function NewBookingPage() {
               <Input id="nb-name" className="h-11" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="off" />
             </Field>
             <Field id="nb-mobile" label="Mobile number" error={errors.mobile}>
-              <Input id="nb-mobile" type="tel" inputMode="numeric" className="h-11" value={mobile} onChange={(e) => setMobile(e.target.value)} autoComplete="off" />
+              <Input
+                id="nb-mobile"
+                type="tel"
+                inputMode="numeric"
+                className="h-11"
+                value={mobile}
+                onChange={(e) => setMobile(e.target.value)}
+                autoComplete="off"
+              />
             </Field>
           </div>
         </Panel>
@@ -174,7 +200,12 @@ export default function NewBookingPage() {
               </select>
             </Field>
             <div className="sm:col-span-2">
-              <Field id="nb-service" label="Service" error={errors.serviceId} hint={chosen ? `₹${chosen.price}${chosen.warrantyDurationDays ? ` · ${chosen.warrantyDurationDays}-day guarantee` : ""}` : undefined}>
+              <Field
+                id="nb-service"
+                label="Service"
+                error={errors.serviceId}
+                hint={chosen ? `₹${chosen.price}${chosen.warrantyDurationDays ? ` · ${chosen.warrantyDurationDays}-day guarantee` : ""}` : undefined}
+              >
                 <select id="nb-service" className={selectClass} value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
                   {options.map((o) => (
                     <option key={o.id} value={o.id}>
@@ -208,7 +239,15 @@ export default function NewBookingPage() {
               <Input id="nb-street" className="h-11" value={street} onChange={(e) => setStreet(e.target.value)} maxLength={200} />
             </Field>
             <Field id="nb-date" label="Date" error={errors.date}>
-              <Input id="nb-date" type="date" className="h-11" min={today} max={addDaysToDateString(today, MAX_BOOKING_DAYS_AHEAD)} value={date} onChange={(e) => setDate(e.target.value)} />
+              <Input
+                id="nb-date"
+                type="date"
+                className="h-11"
+                min={today}
+                max={addDaysToDateString(today, MAX_BOOKING_DAYS_AHEAD)}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
             </Field>
             <Field id="nb-time" label="Time" error={errors.time}>
               <select id="nb-time" className={selectClass} value={time} onChange={(e) => setTime(e.target.value)}>

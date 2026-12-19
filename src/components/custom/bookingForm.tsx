@@ -52,21 +52,9 @@ const selectClass =
   "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
 const newKey = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
 
-function Field({
-  id,
-  label,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
+function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
@@ -102,13 +90,10 @@ export default function BookingForm({
   defaultCategory?: ApplianceCategoryValue;
   defaultAreaId?: string;
 }) {
-  const categories = useMemo(
-    () => APPLIANCE_CATEGORIES.filter((c) => services.some((s) => s.applianceCategory === c)),
-    [services]
-  );
+  const categories = useMemo(() => APPLIANCE_CATEGORIES.filter((c) => services.some((s) => s.applianceCategory === c)), [services]);
 
   const initial = useMemo(() => {
-    const category = defaultCategory && categories.includes(defaultCategory) ? defaultCategory : categories[0] ?? "AC";
+    const category = defaultCategory && categories.includes(defaultCategory) ? defaultCategory : (categories[0] ?? "AC");
     const subType = subTypesFor(services, category)[0] ?? "";
     const serviceId = optionsFor(services, category, subType)[0]?.id ?? "";
     return { category, subType, serviceId };
@@ -151,7 +136,10 @@ export default function BookingForm({
   const chosenTime = watch("time");
 
   // For today, only offer slots that are still far enough ahead. Other days offer all of them.
-  const slots = useMemo(() => (chosenDate === istDateString() ? TIME_SLOTS.filter((t) => slotToMinutes(t) >= istMinutesOfDay() + MIN_LEAD_MINUTES) : [...TIME_SLOTS]), [chosenDate]);
+  const slots = useMemo(
+    () => (chosenDate === istDateString() ? TIME_SLOTS.filter((t) => slotToMinutes(t) >= istMinutesOfDay() + MIN_LEAD_MINUTES) : [...TIME_SLOTS]),
+    [chosenDate],
+  );
   useEffect(() => {
     if (slots.length && !slots.some((t) => t === chosenTime)) setValue("time", slots[0]);
   }, [slots, chosenTime, setValue]);
@@ -161,6 +149,8 @@ export default function BookingForm({
   const selected = services.find((s) => s.id === serviceId);
 
   const [pending, setPending] = useState<FormValues | null>(null);
+  // What the confirm window shows. Kept after the booking goes through, so the window does not go blank while it closes.
+  const [shown, setShown] = useState<FormValues | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [bookingRef, setBookingRef] = useState<string | null>(null);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -194,7 +184,7 @@ export default function BookingForm({
         setLocStatus("ok");
       },
       () => setLocStatus("failed"),
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 10000 },
     );
   };
 
@@ -234,8 +224,8 @@ export default function BookingForm({
     }
   };
 
-  const pendingService = services.find((s) => s.id === pending?.serviceId);
-  const pendingArea = areas.find((a) => a.id === pending?.serviceAreaId);
+  const pendingService = services.find((s) => s.id === shown?.serviceId);
+  const pendingArea = areas.find((a) => a.id === shown?.serviceAreaId);
   const bookingClosed = areas.length === 0 || services.length === 0;
 
   return (
@@ -249,14 +239,17 @@ export default function BookingForm({
         {bookingClosed ? (
           <p className="sm:w-1/2 sm:m-auto mt-4 text-blue-100">Online booking is not open right now. Please call us to book.</p>
         ) : (
-          <form onSubmit={handleSubmit((values) => setPending(values))} noValidate className="grid gap-3 sm:w-1/2 sm:m-auto mt-3">
+          <form
+            onSubmit={handleSubmit((values) => {
+              setShown(values);
+              setPending(values);
+            })}
+            noValidate
+            className="grid gap-3 sm:w-1/2 sm:m-auto mt-3"
+          >
             <div className="grid gap-3 sm:grid-cols-2">
               <Field id="bf-category" label="Appliance" error={errors.applianceCategory?.message}>
-                <select
-                  id="bf-category"
-                  className={selectClass}
-                  {...register("applianceCategory", { onChange: (e) => onCategoryChange(e.target.value) })}
-                >
+                <select id="bf-category" className={selectClass} {...register("applianceCategory", { onChange: (e) => onCategoryChange(e.target.value) })}>
                   {categories.map((c) => (
                     <option key={c} value={c}>
                       {CATEGORY_LABELS[c]}
@@ -265,11 +258,7 @@ export default function BookingForm({
                 </select>
               </Field>
               <Field id="bf-subtype" label="Type" error={errors.applianceSubType?.message}>
-                <select
-                  id="bf-subtype"
-                  className={selectClass}
-                  {...register("applianceSubType", { onChange: (e) => onSubTypeChange(e.target.value) })}
-                >
+                <select id="bf-subtype" className={selectClass} {...register("applianceSubType", { onChange: (e) => onSubTypeChange(e.target.value) })}>
                   {subTypes.map((t) => (
                     <option key={t} value={t}>
                       {t}
@@ -347,14 +336,7 @@ export default function BookingForm({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <Field id="bf-pincode" label="Pincode" error={errors.pincode?.message}>
-                <Input
-                  id="bf-pincode"
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  maxLength={6}
-                  className="text-primary"
-                  {...register("pincode")}
-                />
+                <Input id="bf-pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} className="text-primary" {...register("pincode")} />
               </Field>
               <Field id="bf-street" label="Street / nearby location" error={errors.streetAddress?.message}>
                 <Input id="bf-street" autoComplete="street-address" className="text-primary" {...register("streetAddress")} />
@@ -362,14 +344,7 @@ export default function BookingForm({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="text-primary"
-                onClick={useMyLocation}
-                disabled={locStatus === "loading"}
-              >
+              <Button type="button" variant="outline" size="sm" className="text-primary" onClick={useMyLocation} disabled={locStatus === "loading"}>
                 <MdMyLocation className="mr-2 h-4 w-4" aria-hidden="true" />
                 {locStatus === "loading" ? "Finding location..." : "Use my current location"}
               </Button>
@@ -414,15 +389,15 @@ export default function BookingForm({
             <AlertDialogDescription asChild>
               <div className="text-sm text-muted-foreground grid gap-1">
                 <span>
-                  {pendingService?.serviceType} ({pending?.applianceSubType}) - ₹{pendingService?.price}
+                  {pendingService?.serviceType} ({shown?.applianceSubType}) - ₹{pendingService?.price}
                 </span>
                 <span>
-                  {pending?.date} at {pending?.time}
+                  {shown?.date} at {shown?.time}
                 </span>
                 <span>
-                  {pending?.streetAddress}, {pending?.town}, {pendingArea?.district} {pending?.pincode}
+                  {shown?.streetAddress}, {shown?.town}, {pendingArea?.district} {shown?.pincode}
                 </span>
-                <span>Mobile: {pending?.mobile}</span>
+                <span>Mobile: {shown?.mobile}</span>
                 <span className="pt-2">Please be available at this time.</span>
               </div>
             </AlertDialogDescription>
@@ -459,7 +434,8 @@ export default function BookingForm({
                 <span>Your booking reference</span>
                 <span className="text-2xl font-mono font-semibold text-foreground">{bookingRef}</span>
                 <span>
-                  Keep this reference. We will confirm your booking soon. You can check its status any time with your mobile number.
+                  Please save this reference. You need it to cancel, review or claim your guarantee. We will confirm your booking soon, and you can check its
+                  status any time with your mobile number.
                 </span>
               </div>
             </AlertDialogDescription>

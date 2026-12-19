@@ -19,7 +19,12 @@ const IMAGE_RATIO = "aspect-[8/3]";
 
 const SLIDES: Slide[] = [
   { category: "GEYSER", image: "/images/hero/geyser.webp", headline: "Hot water, right on time", subtext: "Geyser repair & installation." },
-  { category: "WASHING_MACHINE", image: "/images/hero/washing-machine.webp", headline: "Laundry day, sorted", subtext: "Washing machine repair & installation." },
+  {
+    category: "WASHING_MACHINE",
+    image: "/images/hero/washing-machine.webp",
+    headline: "Laundry day, sorted",
+    subtext: "Washing machine repair & installation.",
+  },
   { category: "REFRIGERATOR", image: "/images/hero/refrigerator.webp", headline: "Keep it fresh, always", subtext: "Refrigerator repair & installation." },
   { category: "AC", image: "/images/hero/ac.webp", headline: "Beat the heat, stay cool", subtext: "AC repair, service & installation." },
 ];
@@ -31,6 +36,13 @@ const SLIDE_MS = 5000;
 // so text sits directly on the photo in blue, matching the brand rather than a white-on-dark overlay.
 const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
   const [active, setActive] = useState(0);
+  // The other photos wait until the page has settled, so the first one is not slowed down by pictures nobody sees yet.
+  const [showRest, setShowRest] = useState(false);
+
+  useEffect(() => {
+    const id = setTimeout(() => setShowRest(true), SLIDE_MS / 2);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setActive((i) => (i + 1) % SLIDES.length), SLIDE_MS);
@@ -39,17 +51,20 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
 
   return (
     <div className={`relative w-full ${IMAGE_RATIO} overflow-hidden`}>
-      {SLIDES.map((slide, i) => (
-        <Image
-          key={slide.category}
-          src={slide.image}
-          alt=""
-          fill
-          priority={i === 0}
-          sizes="100vw"
-          className={`object-cover transition-opacity duration-[1500ms] ease-in-out ${i === active ? "opacity-100" : "opacity-0"}`}
-        />
-      ))}
+      {SLIDES.map(
+        (slide, i) =>
+          (i === 0 || i === active || showRest) && (
+            <Image
+              key={slide.category}
+              src={slide.image}
+              alt=""
+              fill
+              priority={i === 0}
+              sizes="100vw"
+              className={`object-cover transition-opacity duration-[1500ms] ease-in-out ${i === active ? "opacity-100" : "opacity-0"}`}
+            />
+          ),
+      )}
 
       <div className="absolute inset-0 flex flex-col justify-between px-2 py-1.5 sm:px-4 sm:py-3">
         <StorefrontTopBar areas={areas} compact tone="dark" />
@@ -61,7 +76,10 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
               <p className="text-[11px] leading-tight text-blue-800 sm:mt-1 sm:text-base">{slide.subtext}</p>
             </div>
           ))}
-          <Link href="#services" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-blue-900 underline-offset-4 hover:underline sm:mt-2 sm:text-sm">
+          <Link
+            href="#services"
+            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-blue-900 underline-offset-4 hover:underline sm:mt-2 sm:text-sm"
+          >
             Book now <span aria-hidden="true">&rarr;</span>
           </Link>
 

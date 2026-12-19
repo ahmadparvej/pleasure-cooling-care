@@ -60,7 +60,10 @@ export default function ReviewsPage() {
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-3">
-      <PageTitle title="Reviews" sub="Shown on the website straight away. Hide one if it is abusive or not genuine. Hidden reviews do not count towards a technician's rating." />
+      <PageTitle
+        title="Reviews"
+        sub="Shown on the website straight away. Hide one if it is abusive or not genuine. Hidden reviews do not count towards a technician's rating."
+      />
 
       <Chips label="Filter" value={filter} onChange={setFilter} options={FILTERS.map((f) => ({ key: f.key, label: f.label }))} />
 
@@ -71,14 +74,18 @@ export default function ReviewsPage() {
       ) : (
         <ul className="grid gap-2.5">
           {reviews.map((r) => (
-            <li key={r.id} className={`grid gap-2 rounded-xl border border-l-4 bg-white p-3 shadow-sm ${r.isPublic ? "border-l-emerald-500" : "border-l-slate-300"}`}>
+            <li
+              key={r.id}
+              className={`grid gap-2 rounded-xl border border-l-4 bg-white p-3 shadow-sm ${r.isPublic ? "border-l-emerald-500" : "border-l-slate-300"}`}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Stars value={r.rating} />
                 <span className="text-xs text-muted-foreground">{r.date}</span>
               </div>
               {r.comment ? <p className="text-sm">{r.comment}</p> : <p className="text-sm text-muted-foreground">No comment</p>}
               <p className="text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">{r.customerName}</span> · {r.serviceType} ({CATEGORY_LABELS[r.applianceCategory]}) · Technician {r.technicianName} ·{" "}
+                <span className="font-medium text-foreground">{r.customerName}</span> · {r.serviceType} ({CATEGORY_LABELS[r.applianceCategory]}) · Technician{" "}
+                {r.technicianName} ·{" "}
                 <Link href={`/admin/bookings/${r.bookingId}`} className="text-blue-700 hover:underline">
                   {r.bookingRef}
                 </Link>

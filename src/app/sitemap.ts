@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: absoluteUrl(`/${districtSlug(a.district)}/${CATEGORY_SLUGS[c]}`),
         changeFrequency: "weekly" as const,
         priority: 0.8,
-      }))
+      })),
     ),
   ];
 }

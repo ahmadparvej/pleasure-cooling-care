@@ -6,7 +6,7 @@ import { fail, ok, type Result } from "./result";
 
 const PAGE_SIZE = 30;
 
-export interface ActivityItem {
+interface ActivityItem {
     id: string;
     createdAt: string;
     action: string;
@@ -68,7 +68,12 @@ export async function listActivity(scope: AdminScope, options: { group?: Activit
     const adminIds = Array.from(new Set(rows.filter((r) => r.actorType === "admin" && r.actorId).map((r) => r.actorId!)));
     const technicianIds = Array.from(new Set(rows.filter((r) => r.actorType === "technician" && r.actorId).map((r) => r.actorId!)));
     const [admins, technicians] = await Promise.all([
-        adminIds.length ? db.adminUser.findMany({ where: { id: { in: adminIds } }, select: { id: true, name: true, email: true, role: true, store: { select: { name: true } } } }) : [],
+        adminIds.length
+            ? db.adminUser.findMany({
+                  where: { id: { in: adminIds } },
+                  select: { id: true, name: true, email: true, role: true, store: { select: { name: true } } },
+              })
+            : [],
         technicianIds.length ? db.technician.findMany({ where: { id: { in: technicianIds } }, select: { id: true, name: true } }) : [],
     ]);
     const adminName = new Map(admins.map((a) => [a.id, `${a.name || a.email}${a.role === "CO_ADMIN" && a.store ? ` (${a.store.name})` : ""}`]));
@@ -80,7 +85,14 @@ export async function listActivity(scope: AdminScope, options: { group?: Activit
             createdAt: r.createdAt.toISOString(),
             action: r.action,
             label: describeAction(r.action),
-            actorName: r.actorType === "admin" ? adminName.get(r.actorId ?? "") ?? "Admin" : r.actorType === "technician" ? technicianName.get(r.actorId ?? "") ?? "Technician" : r.actorType === "customer" ? "Customer" : "System",
+            actorName:
+                r.actorType === "admin"
+                    ? (adminName.get(r.actorId ?? "") ?? "Admin")
+                    : r.actorType === "technician"
+                      ? (technicianName.get(r.actorId ?? "") ?? "Technician")
+                      : r.actorType === "customer"
+                        ? "Customer"
+                        : "System",
             actorType: r.actorType,
             entity: r.entity,
             entityId: r.entityId,

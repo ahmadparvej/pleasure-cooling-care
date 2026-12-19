@@ -88,7 +88,14 @@ export default function ExpensesPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle title="Expenses and ad spend" sub={<Link href="/admin/finance" className="text-blue-700 underline">Back to Money</Link>} />
+      <PageTitle
+        title="Expenses and ad spend"
+        sub={
+          <Link href="/admin/finance" className="text-blue-700 underline">
+            Back to Money
+          </Link>
+        }
+      />
 
       <Panel title="Add an entry" className="mb-3">
         <form onSubmit={submit} className="grid gap-2 sm:grid-cols-2">
@@ -96,7 +103,12 @@ export default function ExpensesPage() {
             <label htmlFor="type" className="text-xs font-medium">
               Kind
             </label>
-            <select id="type" value={type} onChange={(e) => setType(e.target.value as "EXPENSE" | "AD_SPEND")} className="h-11 rounded-md border bg-background px-3 text-sm">
+            <select
+              id="type"
+              value={type}
+              onChange={(e) => setType(e.target.value as "EXPENSE" | "AD_SPEND")}
+              className="h-11 rounded-md border bg-background px-3 text-sm"
+            >
               <option value="EXPENSE">Expense</option>
               <option value="AD_SPEND">Ad spend</option>
             </select>
@@ -105,7 +117,15 @@ export default function ExpensesPage() {
             <label htmlFor="category" className="text-xs font-medium">
               Category
             </label>
-            <Input id="category" list="category-hints" className="h-11" value={category} onChange={(e) => setCategory(e.target.value)} required maxLength={60} />
+            <Input
+              id="category"
+              list="category-hints"
+              className="h-11"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              required
+              maxLength={60}
+            />
             <datalist id="category-hints">
               {CATEGORY_HINTS.map((c) => (
                 <option key={c} value={c} />
@@ -116,7 +136,17 @@ export default function ExpensesPage() {
             <label htmlFor="exp-amount" className="text-xs font-medium">
               Amount (₹)
             </label>
-            <Input id="exp-amount" type="number" inputMode="decimal" step="0.01" min={0} className="h-11" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+            <Input
+              id="exp-amount"
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min={0}
+              className="h-11"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+            />
           </div>
           <div className="grid gap-1">
             <label htmlFor="exp-date" className="text-xs font-medium">
@@ -150,7 +180,8 @@ export default function ExpensesPage() {
 
       {list && (
         <p className="mb-2 text-sm text-muted-foreground">
-          Expenses <strong className="text-foreground">{rupees(list.totals.expense)}</strong> · Ad spend <strong className="text-foreground">{rupees(list.totals.adSpend)}</strong>
+          Expenses <strong className="text-foreground">{rupees(list.totals.expense)}</strong> · Ad spend{" "}
+          <strong className="text-foreground">{rupees(list.totals.adSpend)}</strong>
         </p>
       )}
 
@@ -164,7 +195,12 @@ export default function ExpensesPage() {
             <li key={i.id} className="flex items-start justify-between gap-2 rounded-xl border bg-white p-3 shadow-sm">
               <div className="min-w-0">
                 <p className="font-semibold text-slate-900">
-                  {i.category} <span className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-medium ${i.type === "AD_SPEND" ? "bg-violet-100 text-violet-800" : "bg-slate-100 text-slate-700"}`}>{i.type === "AD_SPEND" ? "Ad spend" : "Expense"}</span>
+                  {i.category}{" "}
+                  <span
+                    className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-medium ${i.type === "AD_SPEND" ? "bg-violet-100 text-violet-800" : "bg-slate-100 text-slate-700"}`}
+                  >
+                    {i.type === "AD_SPEND" ? "Ad spend" : "Expense"}
+                  </span>
                 </p>
                 <p className="text-xs text-slate-500">
                   {i.date}
@@ -181,7 +217,11 @@ export default function ExpensesPage() {
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <span className="font-bold text-slate-900">{rupees(i.amount)}</span>
-                <button onClick={() => remove(i.id)} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label={`Delete ${i.category} on ${i.date}`}>
+                <button
+                  onClick={() => remove(i.id)}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                  aria-label={`Delete ${i.category} on ${i.date}`}
+                >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>

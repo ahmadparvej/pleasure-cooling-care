@@ -12,10 +12,6 @@ import type { ServiceItem } from "@/types/service";
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
 
-// The owner's stated target rating — a fixed marketing number, independent of `reviewCount` (which is
-// the real, live count of published reviews and will keep growing).
-const RATING = 4.5;
-
 // One-line feature tags for the compact card — deliberately separate from the service's own `desc`
 // (which stays full-length for the Details page). Exactly 2 per service, sized to read as a real phrase
 // (not a two-word fragment) while still staying safely under one line at the card's narrowest width; a
@@ -43,7 +39,7 @@ function addedToast() {
         </Link>
       </span>
     ),
-    { duration: 3000 }
+    { duration: 3000 },
   );
 }
 
@@ -81,7 +77,7 @@ export function AddToCartButton({ group }: { group: ServiceGroup }) {
 // and never wraps (a tiny "starts from" label sits above it instead, when subtypes are priced
 // differently, so the price/strikeout/Add row is always in the exact same shape and position card to
 // card), exactly 2 one-line feature tags, and a guarantee + "Details" row shares one line at the bottom.
-const ServiceCard = ({ services, reviewCount }: { services: ServiceItem[]; reviewCount: number }) => {
+const ServiceCard = ({ services, reviewCount, averageRating }: { services: ServiceItem[]; reviewCount: number; averageRating: number }) => {
   const groups = groupServices(services);
   const showCategory = new Set(groups.map((g) => g.category)).size > 1;
 
@@ -116,7 +112,9 @@ const ServiceCard = ({ services, reviewCount }: { services: ServiceItem[]; revie
                   <p className={`text-[9px] leading-tight text-slate-400 sm:text-[10px] ${multi ? "" : "invisible"}`}>starts from</p>
                   <div className="flex items-baseline gap-1.5">
                     <span className="whitespace-nowrap text-sm font-bold text-slate-900 sm:text-base">₹{minPrice}</span>
-                    <span className="whitespace-nowrap text-[10px] font-normal text-muted-foreground line-through sm:text-xs">₹{strikeoutPrice(element.prices)}</span>
+                    <span className="whitespace-nowrap text-[10px] font-normal text-muted-foreground line-through sm:text-xs">
+                      ₹{strikeoutPrice(element.prices)}
+                    </span>
                   </div>
                 </div>
                 <AddToCartButton group={element} />
@@ -125,7 +123,7 @@ const ServiceCard = ({ services, reviewCount }: { services: ServiceItem[]; revie
               {reviewCount > 0 && (
                 <div className="mt-0.5 flex items-center gap-1">
                   <Star className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span className="text-[10px] font-semibold text-slate-700 sm:text-xs">{RATING}</span>
+                  <span className="text-[10px] font-semibold text-slate-700 sm:text-xs">{averageRating.toFixed(1)}</span>
                   <span className="text-[10px] font-normal text-muted-foreground sm:text-xs">
                     ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
                   </span>
@@ -149,7 +147,10 @@ const ServiceCard = ({ services, reviewCount }: { services: ServiceItem[]; revie
                 ) : (
                   <span />
                 )}
-                <Link href={`/services/${element.serviceIds[0]}`} className="whitespace-nowrap text-[10px] font-semibold text-blue-700 hover:underline sm:text-xs">
+                <Link
+                  href={`/services/${element.serviceIds[0]}`}
+                  className="whitespace-nowrap text-[10px] font-semibold text-blue-700 hover:underline sm:text-xs"
+                >
                   Details <span aria-hidden="true">&rarr;</span>
                 </Link>
               </div>

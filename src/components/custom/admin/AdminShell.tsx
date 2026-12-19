@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, MapPin, Menu, Snowflake } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import Screen from "@/components/custom/Screen";
 import { AdminContext, CITY_KEY, readStoredCity, type AdminMe } from "@/components/custom/admin/AdminContext";
 import { NAV_ITEMS, isActivePath, type NavItem } from "@/components/custom/admin/nav";
 import type { AdminBadges } from "@/lib/domain/adminBadges";
@@ -34,7 +35,10 @@ if (typeof window !== "undefined" && !(window as unknown as { __pccFetch?: boole
 function Badge({ count }: { count: number }) {
   if (!count) return null;
   return (
-    <span className="ml-auto min-w-[20px] rounded-full bg-red-600 px-1.5 text-center text-[11px] font-semibold leading-5 text-white" aria-label={`${count} waiting`}>
+    <span
+      className="ml-auto min-w-[20px] rounded-full bg-red-600 px-1.5 text-center text-[11px] font-semibold leading-5 text-white"
+      aria-label={`${count} waiting`}
+    >
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -66,7 +70,7 @@ const SidebarLink = React.forwardRef<HTMLAnchorElement, { item: NavItem; active:
         <Badge count={count} />
       </Link>
     );
-  }
+  },
 );
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
@@ -146,7 +150,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 <span className="block font-medium text-slate-700">{me.isOwner ? "Owner" : me.store?.name}</span>
               </p>
             )}
-            <button onClick={logout} className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100">
+            <button
+              onClick={logout}
+              className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100"
+            >
               <LogOut className="h-5 w-5" aria-hidden="true" /> Log out
             </button>
           </div>
@@ -155,7 +162,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         {/* Phone: blue title bar with the menu for everything that is not in the bottom bar. */}
         <header className="sticky top-0 z-30 flex h-12 items-center justify-between bg-blue-700 px-3 text-white md:hidden">
           <span className="flex min-w-0 items-center gap-2 font-semibold">
-            <Snowflake className="h-5 w-5 shrink-0" aria-hidden="true" /> <span className="truncate">{me && !me.isOwner ? me.store?.name : "Pleasure Cooling Care"}</span>
+            <Snowflake className="h-5 w-5 shrink-0" aria-hidden="true" />{" "}
+            <span className="truncate">{me && !me.isOwner ? me.store?.name : "Pleasure Cooling Care"}</span>
           </span>
           <Sheet>
             <SheetTrigger asChild>
@@ -177,7 +185,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     Signed in as {me.name} · {me.isOwner ? "Owner" : "Co-admin"}
                   </p>
                 )}
-                <button onClick={logout} className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100">
+                <button
+                  onClick={logout}
+                  className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                >
                   <LogOut className="h-5 w-5" aria-hidden="true" /> Log out
                 </button>
               </nav>
@@ -196,10 +207,16 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </div>
         )}
 
-        <main className="admin-main mx-auto w-full min-w-0 max-w-6xl overflow-x-hidden px-3 pb-24 pt-3 md:px-6 md:pb-10 md:pt-5">{children}</main>
+        <main className="admin-main mx-auto w-full min-w-0 max-w-6xl overflow-x-hidden px-3 pb-24 pt-3 md:px-6 md:pb-10 md:pt-5">
+          <Screen>{children}</Screen>
+        </main>
 
         {/* Phone: the five things used all day. */}
-        <nav aria-label="Admin" className="fixed inset-x-0 bottom-0 z-40 border-t bg-white md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+        <nav
+          aria-label="Admin"
+          className="fixed inset-x-0 bottom-0 z-40 border-t bg-white md:hidden"
+          style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+        >
           <ul className="flex">
             {primary.map((item) => {
               const active = isActivePath(pathname, item.href);
@@ -214,7 +231,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     <span className="relative">
                       <item.Icon className="h-6 w-6" aria-hidden="true" />
                       {count > 0 && (
-                        <span className="absolute -right-2.5 -top-1.5 min-w-[18px] rounded-full bg-red-600 px-1 text-center text-[10px] font-semibold leading-[18px] text-white" aria-label={`${count} waiting`}>
+                        <span
+                          className="absolute -right-2.5 -top-1.5 min-w-[18px] rounded-full bg-red-600 px-1 text-center text-[10px] font-semibold leading-[18px] text-white"
+                          aria-label={`${count} waiting`}
+                        >
                           {count > 99 ? "99+" : count}
                         </span>
                       )}

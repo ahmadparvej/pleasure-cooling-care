@@ -32,10 +32,47 @@ const STATUS_STYLE: Record<BookingStatusValue, { icon: React.ElementType; classN
 };
 
 const formatDate = (isoDate: string) =>
-  new Date(`${isoDate}T00:00:00+05:30`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  new Date(`${isoDate}T00:00:00+05:30`).toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
 
 const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+
+// The reference is asked for, never shown: a phone number alone must not be enough to change someone's booking.
+function ReferenceField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="grid gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium">
+        Booking reference
+      </label>
+      <Input
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="PCC-AB12CD"
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        maxLength={20}
+        aria-describedby={`${id}-hint`}
+      />
+      <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        You got it when you booked. Lost it? Call us on{" "}
+        <a className="underline" href={`tel:+91${BUSINESS.phone}`}>
+          {BUSINESS.phone}
+        </a>
+        .
+      </p>
+    </div>
+  );
+}
+
+const hasReference = (v: string) => v.replace(/[^a-z0-9]/gi, "").length >= 6;
 
 export default function TrackPage() {
   const [mobile, setMobile] = useState("");
@@ -45,6 +82,8 @@ export default function TrackPage() {
   const [error, setError] = useState("");
   const [toCancel, setToCancel] = useState<TrackedBooking | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+  const [reference, setReference] = useState("");
   const [toClaim, setToClaim] = useState<TrackedBooking | null>(null);
   const [issue, setIssue] = useState("");
   const [claiming, setClaiming] = useState(false);
@@ -94,24 +133,25 @@ export default function TrackPage() {
   const cancel = async () => {
     if (!toCancel) return;
     setCancelling(true);
+    setCancelError("");
     try {
       const res = await fetch("/api/bookings/cancel", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookingRef: toCancel.bookingRef, mobile: searchedMobile }),
+        body: JSON.stringify({ bookingRef: reference, bookingId: toCancel.id, mobile: searchedMobile }),
       });
       const json = await res.json();
       if (json.status === "success") {
         toast.success("Booking cancelled");
+        setToCancel(null);
         await lookup(searchedMobile);
       } else {
-        toast.error(json.message || "Could not cancel");
+        setCancelError(json.message || "Could not cancel");
       }
     } catch {
-      toast.error("Could not cancel. Please try again.");
+      setCancelError("Could not cancel. Please try again.");
     } finally {
       setCancelling(false);
-      setToCancel(null);
     }
   };
 
@@ -123,7 +163,7 @@ export default function TrackPage() {
       const res = await fetch("/api/bookings/review", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookingRef: toReview.bookingRef, mobile: searchedMobile, rating: stars, comment: comment || undefined }),
+        body: JSON.stringify({ bookingRef: reference, bookingId: toReview.id, mobile: searchedMobile, rating: stars, comment: comment || undefined }),
       });
       const json = await res.json();
       if (json.status === "success") {
@@ -150,7 +190,7 @@ export default function TrackPage() {
       const res = await fetch("/api/bookings/warranty-claim", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookingRef: toClaim.bookingRef, mobile: searchedMobile, issue }),
+        body: JSON.stringify({ bookingRef: reference, bookingId: toClaim.id, mobile: searchedMobile, issue }),
       });
       const json = await res.json();
       if (json.status === "success") {
@@ -216,17 +256,19 @@ export default function TrackPage() {
           const style = STATUS_STYLE[b.status];
           const Icon = style.icon;
           return (
-            <Card key={b.bookingRef}>
+            <Card key={b.id}>
               <CardContent className="p-4 grid gap-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-sm text-muted-foreground">{b.bookingRef}</span>
+                <div>
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${style.className}`}>
                     <Icon aria-hidden="true" className="h-4 w-4" />
                     {STATUS_LABELS[b.status]}
                   </span>
                 </div>
                 <div className="font-semibold">
-                  {b.serviceType} <span className="text-sm font-normal text-muted-foreground">({CATEGORY_LABELS[b.applianceCategory]}, {b.applianceSubType})</span>
+                  {b.serviceType}{" "}
+                  <span className="text-sm font-normal text-muted-foreground">
+                    ({CATEGORY_LABELS[b.applianceCategory]}, {b.applianceSubType})
+                  </span>
                 </div>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                   <dt className="text-muted-foreground">Requested for</dt>
@@ -252,7 +294,11 @@ export default function TrackPage() {
                 </dl>
                 {b.review && (
                   <p className="text-sm text-muted-foreground">
-                    Your review: <span aria-label={`${b.review.rating} out of 5 stars`}>{"★".repeat(b.review.rating)}{"☆".repeat(5 - b.review.rating)}</span>
+                    Your review:{" "}
+                    <span aria-label={`${b.review.rating} out of 5 stars`}>
+                      {"★".repeat(b.review.rating)}
+                      {"☆".repeat(5 - b.review.rating)}
+                    </span>
                     {b.review.comment ? ` "${b.review.comment}"` : ""}
                   </p>
                 )}
@@ -264,6 +310,7 @@ export default function TrackPage() {
                       onClick={() => {
                         setReviewError("");
                         setStars(0);
+                        setReference("");
                         setToReview(b);
                       }}
                     >
@@ -280,13 +327,9 @@ export default function TrackPage() {
                       <p>Your guarantee claim was approved. Your free re-service appears in this list.</p>
                     ) : b.warranty.daysLeft > 0 ? (
                       <p>
-                        Guaranteed until {formatDate(b.warranty.expiresAt.slice(0, 10))} ({b.warranty.daysLeft} {b.warranty.daysLeft === 1 ? "day" : "days"} left).
-                        {b.warranty.claim?.status === "REJECTED" && (
-                          <>
-                            {" "}
-                            Your last claim was declined: {b.warranty.claim.rejectReason}.
-                          </>
-                        )}
+                        Guaranteed until {formatDate(b.warranty.expiresAt.slice(0, 10))} ({b.warranty.daysLeft} {b.warranty.daysLeft === 1 ? "day" : "days"}{" "}
+                        left).
+                        {b.warranty.claim?.status === "REJECTED" && <> Your last claim was declined: {b.warranty.claim.rejectReason}.</>}
                       </p>
                     ) : (
                       <p>The guarantee on this service ended on {formatDate(b.warranty.expiresAt.slice(0, 10))}.</p>
@@ -298,6 +341,7 @@ export default function TrackPage() {
                         className="mt-2"
                         onClick={() => {
                           setClaimError("");
+                          setReference("");
                           setToClaim(b);
                         }}
                       >
@@ -308,7 +352,16 @@ export default function TrackPage() {
                 )}
                 {b.canCancel && (
                   <div className="pt-1">
-                    <Button variant="outline" size="sm" className="text-red-600" onClick={() => setToCancel(b)}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-red-600"
+                      onClick={() => {
+                        setCancelError("");
+                        setReference("");
+                        setToCancel(b);
+                      }}
+                    >
                       Cancel booking
                     </Button>
                   </div>
@@ -328,6 +381,7 @@ export default function TrackPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="grid gap-3">
+            <ReferenceField id="review-reference" value={reference} onChange={setReference} />
             <div role="radiogroup" aria-label="Rating" className="flex gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
@@ -347,7 +401,14 @@ export default function TrackPage() {
               <label htmlFor="review-comment" className="text-sm font-medium">
                 Comment (optional)
               </label>
-              <textarea id="review-comment" className="rounded-md border bg-background px-3 py-2 text-sm" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} rows={3} />
+              <textarea
+                id="review-comment"
+                className="rounded-md border bg-background px-3 py-2 text-sm"
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                maxLength={500}
+                rows={3}
+              />
             </div>
             {reviewError && (
               <p role="alert" className="text-sm text-red-600">
@@ -364,7 +425,7 @@ export default function TrackPage() {
                 e.preventDefault();
                 review();
               }}
-              disabled={reviewing || stars === 0}
+              disabled={reviewing || stars === 0 || !hasReference(reference)}
             >
               {reviewing ? "Sending..." : "Submit review"}
             </AlertDialogAction>
@@ -376,15 +437,22 @@ export default function TrackPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Claim a free re-service</AlertDialogTitle>
-            <AlertDialogDescription>
-              {toClaim?.serviceType} ({toClaim?.bookingRef}). Tell us what is wrong and we will review it.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{toClaim?.serviceType}. Tell us what is wrong and we will review it.</AlertDialogDescription>
           </AlertDialogHeader>
+          <ReferenceField id="claim-reference" value={reference} onChange={setReference} />
           <div className="grid gap-1.5">
             <label htmlFor="claim-issue" className="text-sm font-medium">
               What is the problem?
             </label>
-            <textarea id="claim-issue" className="rounded-md border bg-background px-3 py-2 text-sm" value={issue} onChange={(e) => setIssue(e.target.value)} maxLength={500} rows={4} aria-describedby={claimError ? "claim-error" : undefined} />
+            <textarea
+              id="claim-issue"
+              className="rounded-md border bg-background px-3 py-2 text-sm"
+              value={issue}
+              onChange={(e) => setIssue(e.target.value)}
+              maxLength={500}
+              rows={4}
+              aria-describedby={claimError ? "claim-error" : undefined}
+            />
             {claimError && (
               <p id="claim-error" role="alert" className="text-sm text-red-600">
                 {claimError}
@@ -400,7 +468,7 @@ export default function TrackPage() {
                 e.preventDefault();
                 claim();
               }}
-              disabled={claiming || issue.trim().length < 10}
+              disabled={claiming || issue.trim().length < 10 || !hasReference(reference)}
             >
               {claiming ? "Sending..." : "Send claim"}
             </AlertDialogAction>
@@ -416,6 +484,12 @@ export default function TrackPage() {
               {toCancel?.serviceType} on {toCancel && formatDate(toCancel.date)}, {toCancel?.time}. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <ReferenceField id="cancel-reference" value={reference} onChange={setReference} />
+          {cancelError && (
+            <p role="alert" className="text-sm text-red-600">
+              {cancelError}
+            </p>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setToCancel(null)} disabled={cancelling}>
               Keep booking
@@ -425,7 +499,7 @@ export default function TrackPage() {
                 e.preventDefault();
                 cancel();
               }}
-              disabled={cancelling}
+              disabled={cancelling || !hasReference(reference)}
             >
               {cancelling ? "Cancelling..." : "Yes, cancel"}
             </AlertDialogAction>

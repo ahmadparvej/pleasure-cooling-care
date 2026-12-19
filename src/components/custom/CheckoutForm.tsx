@@ -97,12 +97,17 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
 
   const chosenDate = watch("date");
   const chosenTime = watch("time");
-  const slots = useMemo(() => (chosenDate === today ? TIME_SLOTS.filter((t) => slotToMinutes(t) >= istMinutesOfDay() + MIN_LEAD_MINUTES) : [...TIME_SLOTS]), [chosenDate, today]);
+  const slots = useMemo(
+    () => (chosenDate === today ? TIME_SLOTS.filter((t) => slotToMinutes(t) >= istMinutesOfDay() + MIN_LEAD_MINUTES) : [...TIME_SLOTS]),
+    [chosenDate, today],
+  );
   useEffect(() => {
     if (slots.length && !slots.some((t) => t === chosenTime)) setValue("time", slots[0]);
   }, [slots, chosenTime, setValue]);
 
   const [pending, setPending] = useState<FormValues | null>(null);
+  // What the confirm window shows. Kept after the order goes through, so the window does not turn to "0 items" while it closes.
+  const [summary, setSummary] = useState<{ values: FormValues; items: number; total: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmedRefs, setConfirmedRefs] = useState<{ bookingRef: string; serviceType: string }[] | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -169,13 +174,27 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
         </div>
       </div>
 
-      <form onSubmit={handleSubmit((values) => setPending(values))} noValidate className="grid gap-3">
+      <form
+        onSubmit={handleSubmit((values) => {
+          setSummary({ values, items: resolvedLines.length, total: orderTotal });
+          setPending(values);
+        })}
+        noValidate
+        className="grid gap-3"
+      >
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="co-name" label="Full name" error={errors.customerName?.message}>
             <Input id="co-name" autoComplete="name" {...register("customerName")} />
           </Field>
           <Field id="co-mobile" label="Mobile number" error={errors.mobile?.message}>
-            <Input id="co-mobile" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10 digit number" {...register("mobile", { setValueAs: (v) => normalizeIndianMobile(String(v ?? "")) })} />
+            <Input
+              id="co-mobile"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              placeholder="10 digit number"
+              {...register("mobile", { setValueAs: (v) => normalizeIndianMobile(String(v ?? "")) })}
+            />
           </Field>
         </div>
 
@@ -239,15 +258,15 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
             <AlertDialogDescription asChild>
               <div className="grid gap-1 text-sm text-muted-foreground">
                 <span>
-                  {resolvedLines.length} {resolvedLines.length === 1 ? "item" : "items"}, ₹{orderTotal} total
+                  {summary?.items} {summary?.items === 1 ? "item" : "items"}, ₹{summary?.total} total
                 </span>
                 <span>
-                  {pending?.date} at {pending?.time}
+                  {summary?.values.date} at {summary?.values.time}
                 </span>
                 <span>
-                  {pending?.streetAddress}, {pending?.town} {pending?.pincode}
+                  {summary?.values.streetAddress}, {summary?.values.town} {summary?.values.pincode}
                 </span>
-                <span>Mobile: {pending?.mobile}</span>
+                <span>Mobile: {summary?.values.mobile}</span>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -256,7 +275,13 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
             <Button variant="outline" onClick={() => setPending(null)} disabled={submitting}>
               Edit details
             </Button>
-            <AlertDialogAction onClick={(e) => { e.preventDefault(); submit(); }} disabled={submitting || (!!TURNSTILE_SITE_KEY && !turnstileToken)}>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                submit();
+              }}
+              disabled={submitting || (!!TURNSTILE_SITE_KEY && !turnstileToken)}
+            >
               {submitting ? "Placing order..." : "Confirm order"}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -282,7 +307,10 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
                     </span>
                   ))}
                 </div>
-                <span>Keep these references. We will confirm shortly, and you can track them anytime with your mobile number.</span>
+                <span>
+                  Please save {confirmedRefs && confirmedRefs.length > 1 ? "these references" : "this reference"}. You need it to cancel, review or claim your
+                  guarantee. We will confirm shortly, and you can check the status anytime with your mobile number.
+                </span>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>

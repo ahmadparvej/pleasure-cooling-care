@@ -16,12 +16,12 @@ import { districtSlug, getStorefrontAreas, getStorefrontReviews, getStorefrontSe
 
 export const revalidate = 300;
 
-type Props = { params: { district: string; category: string } };
+type Props = { params: Promise<{ district: string; category: string }> };
 
 async function load(params: Props["params"]) {
-  const [areas, services] = await Promise.all([getStorefrontAreas(), getStorefrontServices()]);
-  const area = areas.find((a) => districtSlug(a.district) === params.district);
-  const category = categoryFromSlug(params.category);
+  const [{ district, category: categorySlug }, areas, services] = await Promise.all([params, getStorefrontAreas(), getStorefrontServices()]);
+  const area = areas.find((a) => districtSlug(a.district) === district);
+  const category = categoryFromSlug(categorySlug);
   const categoryServices = category ? services.filter((s) => s.applianceCategory === category) : [];
   return { areas, services, area, category, categoryServices };
 }
@@ -32,7 +32,7 @@ export async function generateStaticParams() {
     APPLIANCE_CATEGORIES.filter((c) => services.some((s) => s.applianceCategory === c)).map((c) => ({
       district: districtSlug(a.district),
       category: CATEGORY_SLUGS[c],
-    }))
+    })),
   );
 }
 
@@ -60,7 +60,11 @@ export default async function CategoryPage({ params }: Props) {
 
   const content = CATEGORY_CONTENT[category];
   const slug = districtSlug(area.district);
-  const faqs = buildFaqs(area.district, areas.map((a) => a.district), category);
+  const faqs = buildFaqs(
+    area.district,
+    areas.map((a) => a.district),
+    category,
+  );
   const reviewsData = await getStorefrontReviews();
   const categoryReviews = reviewsData.reviews.filter((r) => r.applianceCategory === category);
 
@@ -80,8 +84,14 @@ export default async function CategoryPage({ params }: Props) {
       <main>
         <section className="px-3 py-8 sm:w-1/2 sm:m-auto">
           <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground mb-3">
-            <Link href="/home" className="hover:underline">Home</Link> /{" "}
-            <Link href={`/${slug}`} className="hover:underline">{area.district}</Link> / <span>{CATEGORY_LABELS[category]}</span>
+            <Link href="/home" className="hover:underline">
+              Home
+            </Link>{" "}
+            /{" "}
+            <Link href={`/${slug}`} className="hover:underline">
+              {area.district}
+            </Link>{" "}
+            / <span>{CATEGORY_LABELS[category]}</span>
           </nav>
           <h1 className="text-3xl font-bold text-gray-800 mb-3">
             {content.heading} repair &amp; installation in {area.district}
@@ -93,7 +103,7 @@ export default async function CategoryPage({ params }: Props) {
           <h2 id="services-heading" className="text-2xl font-bold text-primary text-center mb-6">
             {CATEGORY_LABELS[category]} services and prices
           </h2>
-          <ServiceCard services={categoryServices} reviewCount={reviewsData.summary.count} />
+          <ServiceCard services={categoryServices} reviewCount={reviewsData.summary.count} averageRating={reviewsData.summary.average} />
         </section>
 
         <section aria-labelledby="problems-heading" className="px-3 py-8 sm:w-1/2 sm:m-auto">

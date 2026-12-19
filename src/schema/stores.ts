@@ -1,13 +1,19 @@
-import { z } from "zod";
+import { z } from "./z";
 
-const percent = (label: string) => z.number({ invalid_type_error: `Enter ${label}` }).finite().multipleOf(0.01, "At most 2 decimal places").min(0, "Cannot be negative").max(100, "Cannot be more than 100");
+const percent = (label: string) =>
+    z
+        .number({ error: `Enter ${label}` })
+        .finite()
+        .multipleOf(0.01, "At most 2 decimal places")
+        .min(0, "Cannot be negative")
+        .max(100, "Cannot be more than 100");
 const phone = z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10 digit mobile number");
 
 const StoreBase = z.object({
     name: z.string().trim().min(2, "Enter a store name").max(60),
     technicianRatePercent: percent("the technician percentage"),
     ownerRatePercent: percent("your percentage"),
-    flatAmount: z.number({ invalid_type_error: "Enter the flat amount" }).finite().multipleOf(0.01, "At most 2 decimal places").min(0, "Cannot be negative").max(100000),
+    flatAmount: z.number({ error: "Enter the flat amount" }).finite().multipleOf(0.01, "At most 2 decimal places").min(0, "Cannot be negative").max(100000),
     adminAlertPhone: z.union([phone, z.literal("")]).optional(),
 });
 
@@ -40,6 +46,10 @@ export const StoreAlertSchema = z.object({ adminAlertPhone: z.union([phone, z.li
 
 export const StorePaymentSchema = z.object({
     kind: z.enum(["PAYMENT", "ADJUSTMENT"]),
-    amount: z.number({ invalid_type_error: "Enter the amount" }).finite().multipleOf(0.01, "At most 2 decimal places").refine((v) => v !== 0, "Amount cannot be zero"),
+    amount: z
+        .number({ error: "Enter the amount" })
+        .finite()
+        .multipleOf(0.01, "At most 2 decimal places")
+        .refine((v) => v !== 0, "Amount cannot be zero"),
     note: z.string().trim().max(200).optional(),
 });

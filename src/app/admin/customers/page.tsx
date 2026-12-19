@@ -84,7 +84,15 @@ export default function CustomersPage() {
 
       {isOwner && (
         <div className="mb-3">
-          <Chips<View> label="Show" value={view} onChange={setView} options={[{ key: "all", label: "All customers" }, { key: "blocked", label: "Blocked numbers", count: blocked?.length }]} />
+          <Chips<View>
+            label="Show"
+            value={view}
+            onChange={setView}
+            options={[
+              { key: "all", label: "All customers" },
+              { key: "blocked", label: "Blocked numbers", count: blocked?.length },
+            ]}
+          />
         </div>
       )}
 
@@ -95,13 +103,22 @@ export default function CustomersPage() {
               Search customers
             </label>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-            <Input id="customer-search" className="h-11 bg-white pl-9" placeholder="Search name or phone" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <Input
+              id="customer-search"
+              className="h-11 bg-white pl-9"
+              placeholder="Search name or phone"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
 
           {!data ? (
             <ListSkeleton />
           ) : data.items.length === 0 ? (
-            <EmptyState title={search ? "No customers match your search" : "No customers yet"} text={search ? undefined : "Customers appear here after their first booking."} />
+            <EmptyState
+              title={search ? "No customers match your search" : "No customers yet"}
+              text={search ? undefined : "Customers appear here after their first booking."}
+            />
           ) : (
             <ul className="grid gap-2">
               {data.items.map((c) => (

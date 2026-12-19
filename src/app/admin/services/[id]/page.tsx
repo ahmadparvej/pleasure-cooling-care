@@ -1,11 +1,12 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
 import ServiceForm from "@/components/custom/admin/serviceForm";
 import { EmptyState, ListSkeleton } from "@/components/custom/admin/ui";
 import type { ServiceItem } from "@/types/service";
 
-export default function EditServicePage({ params }: { params: { id: string } }) {
+export default function EditServicePage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const [service, setService] = useState<ServiceItem | null>(null);
   const [missing, setMissing] = useState(false);
 

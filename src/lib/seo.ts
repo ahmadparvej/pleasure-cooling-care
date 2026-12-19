@@ -29,7 +29,13 @@ export function localBusinessJsonLd(areas: ServiceAreaItem[], reviews?: { review
         areaServed: areas.map((a) => ({ "@type": "AdministrativeArea", name: `${a.district}, ${a.state}` })),
         ...(rated
             ? {
-                  aggregateRating: { "@type": "AggregateRating", ratingValue: rated.summary.average, reviewCount: rated.summary.count, bestRating: 5, worstRating: 1 },
+                  aggregateRating: {
+                      "@type": "AggregateRating",
+                      ratingValue: rated.summary.average,
+                      reviewCount: rated.summary.count,
+                      bestRating: 5,
+                      worstRating: 1,
+                  },
                   review: rated.reviews.map((r) => ({
                       "@type": "Review",
                       author: { "@type": "Person", name: r.customerName },

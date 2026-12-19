@@ -10,7 +10,8 @@ import { Chips, EmptyState, ListSkeleton, PageTitle } from "@/components/custom/
 import { ACTIVITY_GROUPS, type ActivityGroupKey } from "@/constants/activity";
 import type { ActivityList } from "@/lib/domain/activity";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 // Who changed what, and when. Owner only.
 export default function ActivityPage() {
@@ -59,7 +60,13 @@ export default function ActivityPage() {
           Search the activity log
         </label>
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-        <Input id="activity-search" className="h-11 bg-white pl-9" placeholder="Search by action or reference" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <Input
+          id="activity-search"
+          className="h-11 bg-white pl-9"
+          placeholder="Search by action or reference"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
       </div>
 
       <div className="mb-3">

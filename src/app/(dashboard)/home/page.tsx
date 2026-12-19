@@ -35,14 +35,16 @@ const Home = async () => {
 
   return (
     <div>
-      <JsonLd data={localBusinessJsonLd(areas, reviews)} />
-      <HeroSection areas={areas} />
-      <ServicesBrowser services={services} reviewCount={reviews.summary.count} />
-      <CustomerExperience reviews={reviews.reviews} summary={reviews.summary} completedJobs={stats.completedJobs} areaCount={areas.length} />
-      <BrandsStrip />
-      <OurProfessionals technicians={technicians} />
-      <CoverageLinks areas={areas} services={services} />
-      <ReferAndEarn />
+      <main>
+        <JsonLd data={localBusinessJsonLd(areas, reviews)} />
+        <HeroSection areas={areas} />
+        <ServicesBrowser services={services} reviewCount={reviews.summary.count} averageRating={reviews.summary.average} />
+        <CustomerExperience reviews={reviews.reviews} summary={reviews.summary} completedJobs={stats.completedJobs} areaCount={areas.length} />
+        <BrandsStrip />
+        <OurProfessionals technicians={technicians} />
+        <CoverageLinks areas={areas} services={services} />
+        <ReferAndEarn />
+      </main>
       <Footer />
     </div>
   );

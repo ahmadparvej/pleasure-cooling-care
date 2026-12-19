@@ -13,11 +13,7 @@ const ITEMS = [
 export default function TechnicianNav() {
   const pathname = usePathname();
   return (
-    <nav
-      aria-label="Technician"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background"
-      style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-    >
+    <nav aria-label="Technician" className="fixed inset-x-0 bottom-0 z-40 border-t bg-background" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <ul className="mx-auto flex max-w-md">
         {ITEMS.map(({ href, label, Icon, match }) => {
           const active = match(pathname);

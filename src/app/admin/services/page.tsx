@@ -85,11 +85,14 @@ export default function ServicesPage() {
       (s) =>
         (category === "ALL" || s.applianceCategory === category) &&
         (status === "all" || (status === "shown" ? s.isActive : !s.isActive)) &&
-        (!q || `${s.serviceType} ${s.applianceSubType} ${CATEGORY_LABELS[s.applianceCategory]}`.toLowerCase().includes(q))
+        (!q || `${s.serviceType} ${s.applianceSubType} ${CATEGORY_LABELS[s.applianceCategory]}`.toLowerCase().includes(q)),
     );
   }, [services, category, status, query]);
 
-  const groups = useMemo(() => APPLIANCE_CATEGORIES.map((c) => ({ category: c, items: visible.filter((s) => s.applianceCategory === c) })).filter((g) => g.items.length > 0), [visible]);
+  const groups = useMemo(
+    () => APPLIANCE_CATEGORIES.map((c) => ({ category: c, items: visible.filter((s) => s.applianceCategory === c) })).filter((g) => g.items.length > 0),
+    [visible],
+  );
 
   const toggleActive = async (s: AdminServiceItem, isActive: boolean) => {
     setBusyId(s.id);
@@ -118,7 +121,9 @@ export default function ServicesPage() {
     try {
       const json = await call(`/api/services/${editing.id}`, "PATCH", { price: Number(editPrice), warrantyDurationDays: Number(editDays) });
       if (json.status === "success") {
-        setServices((list) => list && list.map((x) => (x.id === editing.id ? { ...x, price: json.data.price, warrantyDurationDays: json.data.warrantyDurationDays } : x)));
+        setServices(
+          (list) => list && list.map((x) => (x.id === editing.id ? { ...x, price: json.data.price, warrantyDurationDays: json.data.warrantyDurationDays } : x)),
+        );
         toast.success("Saved");
         setEditing(null);
       } else toast.error(json.message || "Could not save");
@@ -162,7 +167,11 @@ export default function ServicesPage() {
 
   const chosen = (services ?? []).filter((s) => selected.has(s.id));
   const numericValue = Number(value);
-  const valueOk = value.trim() !== "" && Number.isFinite(numericValue) && (mode !== "changePercent" || (numericValue >= -90 && numericValue <= 300)) && (mode === "changePercent" || Number.isInteger(numericValue));
+  const valueOk =
+    value.trim() !== "" &&
+    Number.isFinite(numericValue) &&
+    (mode !== "changePercent" || (numericValue >= -90 && numericValue <= 300)) &&
+    (mode === "changePercent" || Number.isInteger(numericValue));
   const preview = valueOk ? chosen.slice(0, 3).map((s) => ({ s, next: bulkPrice(s.price, mode, numericValue) })) : [];
 
   return (
@@ -216,7 +225,10 @@ export default function ServicesPage() {
       {services === null ? (
         <ListSkeleton />
       ) : groups.length === 0 ? (
-        <EmptyState title={query || category !== "ALL" || status !== "all" ? "No services match" : "No services yet"} text={services.length === 0 ? "Add your first service to show it on the website." : undefined} />
+        <EmptyState
+          title={query || category !== "ALL" || status !== "all" ? "No services match" : "No services yet"}
+          text={services.length === 0 ? "Add your first service to show it on the website." : undefined}
+        />
       ) : (
         <div className="grid gap-4">
           {groups.map((g) => (
@@ -226,11 +238,24 @@ export default function ServicesPage() {
               </h2>
               <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
                 {g.items.map((s) => (
-                  <li key={s.id} className={`rounded-xl border bg-white p-3 shadow-sm ${s.isActive ? "" : "bg-slate-50"} ${selected.has(s.id) ? "border-blue-600 ring-1 ring-blue-600" : ""}`}>
+                  <li
+                    key={s.id}
+                    className={`rounded-xl border bg-white p-3 shadow-sm ${s.isActive ? "" : "bg-slate-50"} ${selected.has(s.id) ? "border-blue-600 ring-1 ring-blue-600" : ""}`}
+                  >
                     <div className="flex items-start gap-2">
                       {selecting && (
-                        <button type="button" onClick={() => toggleSelect(s.id)} aria-label={`${selected.has(s.id) ? "Deselect" : "Select"} ${s.serviceType} ${s.applianceSubType}`} aria-pressed={selected.has(s.id)} className="mt-0.5 shrink-0 text-blue-700">
-                          {selected.has(s.id) ? <CheckSquare className="h-6 w-6" aria-hidden="true" /> : <Square className="h-6 w-6 text-slate-400" aria-hidden="true" />}
+                        <button
+                          type="button"
+                          onClick={() => toggleSelect(s.id)}
+                          aria-label={`${selected.has(s.id) ? "Deselect" : "Select"} ${s.serviceType} ${s.applianceSubType}`}
+                          aria-pressed={selected.has(s.id)}
+                          className="mt-0.5 shrink-0 text-blue-700"
+                        >
+                          {selected.has(s.id) ? (
+                            <CheckSquare className="h-6 w-6" aria-hidden="true" />
+                          ) : (
+                            <Square className="h-6 w-6 text-slate-400" aria-hidden="true" />
+                          )}
                         </button>
                       )}
                       <div className="min-w-0 flex-1">
@@ -238,7 +263,12 @@ export default function ServicesPage() {
                         <p className="text-xs text-slate-500">{s.applianceSubType}</p>
                       </div>
                       {canEdit ? (
-                        <button type="button" onClick={() => openEdit(s)} className="shrink-0 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-base font-bold text-blue-800" aria-label={`Change price of ${s.serviceType} ${s.applianceSubType}, now ₹${s.price}`}>
+                        <button
+                          type="button"
+                          onClick={() => openEdit(s)}
+                          className="shrink-0 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-base font-bold text-blue-800"
+                          aria-label={`Change price of ${s.serviceType} ${s.applianceSubType}, now ₹${s.price}`}
+                        >
                           ₹{s.price}
                         </button>
                       ) : (
@@ -251,17 +281,32 @@ export default function ServicesPage() {
                           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                           {s.warrantyDurationDays ? `${s.warrantyDurationDays}-day guarantee` : "No guarantee"}
                         </span>
-                        <span className="ml-2 text-slate-400">{s.bookingCount} {s.bookingCount === 1 ? "booking" : "bookings"}</span>
+                        <span className="ml-2 text-slate-400">
+                          {s.bookingCount} {s.bookingCount === 1 ? "booking" : "bookings"}
+                        </span>
                       </div>
                       {canEdit ? (
-                      <div className="flex shrink-0 items-center gap-2">
-                        <Link href={`/admin/services/${s.id}`} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100" aria-label={`Edit ${s.serviceType} ${s.applianceSubType}`}>
-                          <Pencil className="h-4 w-4" aria-hidden="true" />
-                        </Link>
-                        <Switch on={s.isActive} disabled={busyId === s.id} label={`${s.isActive ? "Hide" : "Show"} ${s.serviceType} ${s.applianceSubType} on the website`} onChange={(v) => toggleActive(s, v)} />
-                      </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <Link
+                            href={`/admin/services/${s.id}`}
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+                            aria-label={`Edit ${s.serviceType} ${s.applianceSubType}`}
+                          >
+                            <Pencil className="h-4 w-4" aria-hidden="true" />
+                          </Link>
+                          <Switch
+                            on={s.isActive}
+                            disabled={busyId === s.id}
+                            label={`${s.isActive ? "Hide" : "Show"} ${s.serviceType} ${s.applianceSubType} on the website`}
+                            onChange={(v) => toggleActive(s, v)}
+                          />
+                        </div>
                       ) : (
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${s.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}>{s.isActive ? "Shown" : "Hidden"}</span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${s.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}
+                        >
+                          {s.isActive ? "Shown" : "Hidden"}
+                        </span>
                       )}
                     </div>
                   </li>
@@ -303,13 +348,31 @@ export default function ServicesPage() {
               <label htmlFor="q-price" className="text-xs font-medium">
                 Price (₹)
               </label>
-              <Input id="q-price" type="number" inputMode="numeric" min={0} className="h-11" value={editPrice} onFocus={(e) => e.target.select()} onChange={(e) => setEditPrice(e.target.value)} />
+              <Input
+                id="q-price"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                className="h-11"
+                value={editPrice}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setEditPrice(e.target.value)}
+              />
             </div>
             <div className="grid gap-1">
               <label htmlFor="q-days" className="text-xs font-medium">
                 Guarantee (days, 0 for none)
               </label>
-              <Input id="q-days" type="number" inputMode="numeric" min={0} className="h-11" value={editDays} onFocus={(e) => e.target.select()} onChange={(e) => setEditDays(e.target.value)} />
+              <Input
+                id="q-days"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                className="h-11"
+                value={editDays}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setEditDays(e.target.value)}
+              />
             </div>
             <Button onClick={saveEdit} disabled={saving || editPrice === "" || editDays === ""} className="h-11">
               {saving ? "Saving..." : "Save"}
@@ -321,11 +384,21 @@ export default function ServicesPage() {
       <Sheet open={priceOpen} onOpenChange={setPriceOpen}>
         <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-2xl">
           <SheetHeader>
-            <SheetTitle>Change price of {selected.size} {selected.size === 1 ? "service" : "services"}</SheetTitle>
+            <SheetTitle>
+              Change price of {selected.size} {selected.size === 1 ? "service" : "services"}
+            </SheetTitle>
             <SheetDescription>{PRICE_MODES.find((m) => m.key === mode)?.hint}</SheetDescription>
           </SheetHeader>
           <div className="mt-3 grid gap-3">
-            <Chips<PriceMode> label="How" value={mode} onChange={(m) => { setMode(m); setValue(""); }} options={PRICE_MODES.map((m) => ({ key: m.key, label: m.label }))} />
+            <Chips<PriceMode>
+              label="How"
+              value={mode}
+              onChange={(m) => {
+                setMode(m);
+                setValue("");
+              }}
+              options={PRICE_MODES.map((m) => ({ key: m.key, label: m.label }))}
+            />
             <div className="grid gap-1">
               <label htmlFor="b-value" className="text-xs font-medium">
                 {mode === "changePercent" ? "Percent" : "Rupees"}
@@ -336,8 +409,12 @@ export default function ServicesPage() {
               <ul className="rounded-lg bg-slate-50 p-2 text-xs text-slate-700">
                 {preview.map(({ s, next }) => (
                   <li key={s.id} className="flex justify-between gap-2">
-                    <span className="truncate">{s.serviceType} ({s.applianceSubType})</span>
-                    <span className="shrink-0">₹{s.price} → <strong>₹{next}</strong></span>
+                    <span className="truncate">
+                      {s.serviceType} ({s.applianceSubType})
+                    </span>
+                    <span className="shrink-0">
+                      ₹{s.price} → <strong>₹{next}</strong>
+                    </span>
                   </li>
                 ))}
                 {chosen.length > preview.length && <li className="text-slate-500">and {chosen.length - preview.length} more</li>}

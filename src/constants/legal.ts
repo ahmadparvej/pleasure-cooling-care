@@ -4,7 +4,7 @@ import { BUSINESS } from "@/constants/business";
 // and update them whenever the app starts collecting or sharing something new.
 export const LEGAL_UPDATED = "26 September 2026";
 
-export interface LegalSection {
+interface LegalSection {
     heading: string;
     paragraphs?: string[];
     bullets?: string[];
@@ -82,7 +82,10 @@ export const PRIVACY: LegalDocument = {
         },
         {
             heading: "Changes and contact",
-            paragraphs: ["If we change this policy we will update the date at the top of this page.", `To ask a question, make a request or raise a complaint: ${contact}`],
+            paragraphs: [
+                "If we change this policy we will update the date at the top of this page.",
+                `To ask a question, make a request or raise a complaint: ${contact}`,
+            ],
         },
     ],
 };
@@ -115,12 +118,14 @@ export const TERMS: LegalDocument = {
         {
             heading: "Cancelling",
             paragraphs: [
-                "You can cancel online on the Track booking page until the technician is on the way. After that, please call us. We may cancel a booking if we cannot reach you, or if we cannot send a technician, and we will tell you.",
+                "You can cancel online on the Track booking page, with your booking reference, until the technician is on the way. After that, please call us. We may cancel a booking if we cannot reach you, or if we cannot send a technician, and we will tell you.",
             ],
         },
         {
             heading: "Guarantee",
-            paragraphs: ["Some services come with a guarantee, shown on the service. The Guarantee Terms page explains how it works and forms part of these terms."],
+            paragraphs: [
+                "Some services come with a guarantee, shown on the service. The Guarantee Terms page explains how it works and forms part of these terms.",
+            ],
         },
         {
             heading: "What we expect from you",
@@ -132,7 +137,9 @@ export const TERMS: LegalDocument = {
         },
         {
             heading: "Reviews",
-            paragraphs: ["You may review a completed job. Your name, rating and comment are shown publicly. Keep reviews honest and civil. We may hide a review that is abusive or not genuine."],
+            paragraphs: [
+                "You may review a completed job. Your name, rating and comment are shown publicly. Keep reviews honest and civil. We may hide a review that is abusive or not genuine.",
+            ],
         },
         {
             heading: "Our responsibility",
@@ -146,7 +153,10 @@ export const TERMS: LegalDocument = {
         },
         {
             heading: "Changes and contact",
-            paragraphs: ["We may update these terms. The date at the top shows the latest version, and the version in force when you booked applies to your booking.", `Questions: ${contact}`],
+            paragraphs: [
+                "We may update these terms. The date at the top shows the latest version, and the version in force when you booked applies to your booking.",
+                `Questions: ${contact}`,
+            ],
         },
     ],
 };
@@ -166,7 +176,7 @@ export const GUARANTEE: LegalDocument = {
         {
             heading: "How to claim",
             bullets: [
-                "Open Track booking on our website and enter the mobile number you booked with.",
+                "Open Track booking on our website and enter the mobile number you booked with. Keep your booking reference ready, because the claim form asks for it.",
                 "Find the completed job and choose Claim a free re-service. Tell us what is wrong.",
                 "We review the claim. If it is approved, we book a technician, usually the one who did the original job, and message you the time. If it is declined, we tell you why.",
             ],
@@ -191,7 +201,9 @@ export const GUARANTEE: LegalDocument = {
         },
         {
             heading: "Our decision",
-            paragraphs: ["We may need to look at the appliance before deciding. Our decision on a claim is made in good faith, and you can call us if you disagree."],
+            paragraphs: [
+                "We may need to look at the appliance before deciding. Our decision on a claim is made in good faith, and you can call us if you disagree.",
+            ],
         },
         {
             heading: "Contact",

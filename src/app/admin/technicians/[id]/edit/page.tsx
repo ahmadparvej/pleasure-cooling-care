@@ -1,11 +1,12 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import TechnicianForm from "@/components/custom/admin/technicianForm";
 import Loading from "@/components/custom/loading";
 import type { TechnicianDetail } from "@/lib/domain/technicians";
 
-export default function EditTechnicianPage({ params }: { params: { id: string } }) {
+export default function EditTechnicianPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const [technician, setTechnician] = useState<TechnicianDetail | null>(null);
 
   useEffect(() => {

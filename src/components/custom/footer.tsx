@@ -26,16 +26,30 @@ const Footer: React.FC = () => {
     <footer className="bg-blue-900 text-sm text-blue-50">
       <div className="mx-auto grid max-w-4xl gap-8 px-4 py-10 sm:grid-cols-3">
         <Column title="Company">
-          <Link href="/about" className="hover:underline">About us</Link>
-          <Link href="/terms" className="hover:underline">Terms &amp; conditions</Link>
-          <Link href="/privacy" className="hover:underline">Privacy policy</Link>
-          <Link href="/guarantee-terms" className="hover:underline">Guarantee terms</Link>
+          <Link href="/about" className="hover:underline">
+            About us
+          </Link>
+          <Link href="/terms" className="hover:underline">
+            Terms &amp; conditions
+          </Link>
+          <Link href="/privacy" className="hover:underline">
+            Privacy policy
+          </Link>
+          <Link href="/guarantee-terms" className="hover:underline">
+            Guarantee terms
+          </Link>
         </Column>
 
         <Column title="For customers">
-          <Link href="/track" className="hover:underline">Track booking</Link>
-          <Link href="/refer" className="hover:underline">Refer and earn</Link>
-          <Link href="/home#services" className="hover:underline">Our services</Link>
+          <Link href="/track" className="hover:underline">
+            Track booking
+          </Link>
+          <Link href="/refer" className="hover:underline">
+            Refer and earn
+          </Link>
+          <Link href="/home#services" className="hover:underline">
+            Our services
+          </Link>
         </Column>
 
         <Column title="Contact us">

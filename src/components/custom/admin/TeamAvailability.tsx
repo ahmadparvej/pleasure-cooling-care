@@ -39,7 +39,13 @@ export default function TeamAvailability({ showStore }: { showStore: boolean }) 
   return (
     <div className="grid gap-3">
       <div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={() => setDate(addDaysToDateString(date, -1))} disabled={date <= today} aria-label="Previous day" className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white disabled:opacity-40">
+        <button
+          type="button"
+          onClick={() => setDate(addDaysToDateString(date, -1))}
+          disabled={date <= today}
+          aria-label="Previous day"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white disabled:opacity-40"
+        >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="text-center" aria-live="polite">
@@ -50,7 +56,12 @@ export default function TeamAvailability({ showStore }: { showStore: boolean }) 
             </button>
           )}
         </div>
-        <button type="button" onClick={() => setDate(addDaysToDateString(date, 1))} aria-label="Next day" className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white">
+        <button
+          type="button"
+          onClick={() => setDate(addDaysToDateString(date, 1))}
+          aria-label="Next day"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white"
+        >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
@@ -82,7 +93,11 @@ export default function TeamAvailability({ showStore }: { showStore: boolean }) 
                   {data.slots.map((slot) => {
                     const taken = t.takenSlots.includes(slot);
                     return (
-                      <span key={slot} className={`rounded px-0.5 py-1 text-center text-[10px] leading-tight ${t.state === "OFF" ? "bg-slate-100 text-slate-400" : taken ? "bg-amber-500 font-semibold text-white" : "bg-emerald-50 text-emerald-800"}`} title={taken ? "Has a job" : "Free"}>
+                      <span
+                        key={slot}
+                        className={`rounded px-0.5 py-1 text-center text-[10px] leading-tight ${t.state === "OFF" ? "bg-slate-100 text-slate-400" : taken ? "bg-amber-500 font-semibold text-white" : "bg-emerald-50 text-emerald-800"}`}
+                        title={taken ? "Has a job" : "Free"}
+                      >
                         {slot.replace(":00 ", "").replace(" ", "")}
                       </span>
                     );

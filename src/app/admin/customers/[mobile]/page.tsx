@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { Ban, Phone } from "lucide-react";
@@ -14,7 +14,8 @@ import { CATEGORY_LABELS } from "@/constants/appliances";
 import { rupees } from "@/lib/money";
 import type { CustomerDetail } from "@/lib/domain/customers";
 
-export default function CustomerPage({ params }: { params: { mobile: string } }) {
+export default function CustomerPage(props: { params: Promise<{ mobile: string }> }) {
+  const params = use(props.params);
   const { me } = useAdmin();
   const isOwner = me?.isOwner ?? false;
   const [customer, setCustomer] = useState<CustomerDetail | null>(null);
@@ -42,7 +43,11 @@ export default function CustomerPage({ params }: { params: { mobile: string } })
   const block = async () => {
     setBusy(true);
     try {
-      const res = await fetch(`/api/admin/customers/${params.mobile}/block`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }) });
+      const res = await fetch(`/api/admin/customers/${params.mobile}/block`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason }),
+      });
       const json = await res.json();
       if (json.status === "success") {
         toast.success(json.message);
@@ -126,8 +131,17 @@ export default function CustomerPage({ params }: { params: { mobile: string } })
       <div className="mb-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
         <StatTile label="Bookings" value={t.bookings} note={`${t.completed} done · ${t.cancelled} cancelled`} tone="blue" />
         <StatTile label="Paid" value={rupees(t.spent)} note="Cash collected" tone="green" />
-        <StatTile label="Rating given" value={customer.averageRating ?? "-"} note={customer.averageRating ? "Average of their reviews" : "No reviews yet"} tone="amber" />
-        <StatTile label="Guarantee claims" value={t.claims} note={`Customer since ${new Date(customer.firstBookingAt).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}`} />
+        <StatTile
+          label="Rating given"
+          value={customer.averageRating ?? "-"}
+          note={customer.averageRating ? "Average of their reviews" : "No reviews yet"}
+          tone="amber"
+        />
+        <StatTile
+          label="Guarantee claims"
+          value={t.claims}
+          note={`Customer since ${new Date(customer.firstBookingAt).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}`}
+        />
       </div>
 
       <Panel title="Bookings" className="mb-3">
@@ -147,7 +161,8 @@ export default function CustomerPage({ params }: { params: { mobile: string } })
                   <AdminStatusBadge status={b.status} />
                 </div>
                 <p className="mt-1 text-xs text-slate-600">
-                  {b.bookingRef} · {b.town}, {b.district} · {b.technicianName ?? "No technician"} · {b.isWarrantyRedo ? "Free re-service" : rupees(b.amountCollected ?? b.price)}
+                  {b.bookingRef} · {b.town}, {b.district} · {b.technicianName ?? "No technician"} ·{" "}
+                  {b.isWarrantyRedo ? "Free re-service" : rupees(b.amountCollected ?? b.price)}
                   {b.rating ? ` · ${b.rating}★` : ""}
                 </p>
               </RowCard>
@@ -163,7 +178,14 @@ export default function CustomerPage({ params }: { params: { mobile: string } })
               <label htmlFor="block-reason" className="text-xs font-medium text-slate-700">
                 Why? (kept in the activity log)
               </label>
-              <Input id="block-reason" className="h-11" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Repeated fake bookings" />
+              <Input
+                id="block-reason"
+                className="h-11"
+                value={reason}
+                maxLength={200}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="e.g. Repeated fake bookings"
+              />
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setBlocking(false)} disabled={busy}>
                   Cancel
@@ -175,7 +197,9 @@ export default function CustomerPage({ params }: { params: { mobile: string } })
             </div>
           ) : (
             <>
-              <p className="text-sm text-slate-600">A blocked number cannot book on the website or through an assistant. Use this for repeated fake bookings or abuse.</p>
+              <p className="text-sm text-slate-600">
+                A blocked number cannot book on the website or through an assistant. Use this for repeated fake bookings or abuse.
+              </p>
               <Button variant="outline" size="sm" className="mt-2 text-red-700" onClick={() => setBlocking(true)}>
                 <Ban className="mr-1.5 h-4 w-4" aria-hidden="true" /> Block
               </Button>

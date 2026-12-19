@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Screen from "@/components/custom/Screen";
 import TechnicianNav from "@/components/custom/technician/TechnicianNav";
 
 export const metadata: Metadata = {
@@ -12,7 +13,9 @@ export default function TechnicianPortalLayout({ children }: { children: React.R
       <header className="sticky top-0 z-30 border-b bg-blue-800 text-white">
         <div className="mx-auto flex h-14 max-w-md items-center px-4 font-semibold">Pleasure Cooling Care</div>
       </header>
-      <main className="mx-auto max-w-md px-4 py-4">{children}</main>
+      <main className="mx-auto max-w-md px-4 py-4">
+        <Screen>{children}</Screen>
+      </main>
       <TechnicianNav />
     </div>
   );

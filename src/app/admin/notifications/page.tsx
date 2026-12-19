@@ -22,7 +22,8 @@ const STATUS_STYLE: Record<NotificationItem["status"], { label: string; badge: s
 
 const WHO_ICON: Record<NotificationItem["recipient"], React.ElementType> = { customer: UserRound, technician: Wrench, admin: Building2 };
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 export default function NotificationsPage() {
   const { me } = useAdmin();
@@ -185,7 +186,10 @@ export default function NotificationsPage() {
           {data === null ? (
             <ListSkeleton rows={4} />
           ) : data.items.length === 0 ? (
-            <EmptyState title="No messages here" text={q || status !== "ALL" || who !== "ALL" ? "Try clearing a filter." : "Messages show up as soon as the app sends one."} />
+            <EmptyState
+              title="No messages here"
+              text={q || status !== "ALL" || who !== "ALL" ? "Try clearing a filter." : "Messages show up as soon as the app sends one."}
+            />
           ) : (
             <ul className="grid gap-2">
               {data.items.map((m) => {
@@ -300,7 +304,8 @@ function Templates() {
           messages have their MSG91 template id set. {data.configured ? "The MSG91 key is set." : "The MSG91 key is not set yet."}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Register each text below with DLT and create it in MSG91 with the variables in the same order. Then put its template id in the server setting named under it.
+          Register each text below with DLT and create it in MSG91 with the variables in the same order. Then put its template id in the server setting named
+          under it.
         </p>
       </Panel>
       {data.items.map((t) => (
@@ -310,7 +315,11 @@ function Templates() {
               <p className="text-sm font-semibold">{t.label}</p>
               <p className="text-xs text-muted-foreground">To {t.recipient === "admin" ? "the office" : `the ${t.recipient}`}</p>
             </div>
-            <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${t.hasTemplateId ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{t.hasTemplateId ? "Ready" : "Needs id"}</span>
+            <span
+              className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${t.hasTemplateId ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}
+            >
+              {t.hasTemplateId ? "Ready" : "Needs id"}
+            </span>
           </div>
           <p className="break-words rounded-md bg-slate-50 p-2 text-sm">{t.text}</p>
           <p className="break-words text-xs text-muted-foreground">Variables in order: {t.vars.map((v, i) => `${i + 1} ${v}`).join(", ")}</p>

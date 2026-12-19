@@ -14,7 +14,7 @@ import { districtSlug, getStorefrontAreas, getStorefrontServices } from "@/lib/s
 
 export const revalidate = 300;
 
-type Props = { params: { district: string } };
+type Props = { params: Promise<{ district: string }> };
 
 async function findArea(slug: string) {
   const areas = await getStorefrontAreas();
@@ -27,7 +27,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { area } = await findArea(params.district);
+  const { area } = await findArea((await params).district);
   if (!area) return {};
   return {
     title: `Home Appliance Repair & Installation in ${area.district}`,
@@ -37,12 +37,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function DistrictPage({ params }: Props) {
-  const [{ areas, area }, services] = await Promise.all([findArea(params.district), getStorefrontServices()]);
+  const [{ areas, area }, services] = await Promise.all([findArea((await params).district), getStorefrontServices()]);
   if (!area) notFound();
 
   const categories = APPLIANCE_CATEGORIES.filter((c) => services.some((s) => s.applianceCategory === c));
   const slug = districtSlug(area.district);
-  const faqs = buildFaqs(area.district, areas.map((a) => a.district));
+  const faqs = buildFaqs(
+    area.district,
+    areas.map((a) => a.district),
+  );
 
   return (
     <div>
@@ -58,14 +61,15 @@ export default async function DistrictPage({ params }: Props) {
       <main>
         <section className="px-3 py-8 sm:w-1/2 sm:m-auto">
           <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground mb-3">
-            <Link href="/home" className="hover:underline">Home</Link> / <span>{area.district}</span>
+            <Link href="/home" className="hover:underline">
+              Home
+            </Link>{" "}
+            / <span>{area.district}</span>
           </nav>
-          <h1 className="text-3xl font-bold text-gray-800 mb-3">
-            Home appliance repair &amp; installation in {area.district}
-          </h1>
+          <h1 className="text-3xl font-bold text-gray-800 mb-3">Home appliance repair &amp; installation in {area.district}</h1>
           <p className="text-muted-foreground leading-relaxed">
-            Pleasure Cooling Care sends a technician to your home anywhere in {area.district} district, {area.state}. Choose your appliance below, pick a
-            date and time, and book online. You can check your booking any time with just your mobile number.
+            Pleasure Cooling Care sends a technician to your home anywhere in {area.district} district, {area.state}. Choose your appliance below, pick a date
+            and time, and book online. You can check your booking any time with just your mobile number.
           </p>
         </section>
 
@@ -77,11 +81,7 @@ export default async function DistrictPage({ params }: Props) {
             {categories.map((c) => {
               const prices = services.filter((s) => s.applianceCategory === c).map((s) => s.price);
               return (
-                <Link
-                  key={c}
-                  href={`/${slug}/${CATEGORY_SLUGS[c]}`}
-                  className="rounded-md border p-4 hover:bg-accent transition-colors"
-                >
+                <Link key={c} href={`/${slug}/${CATEGORY_SLUGS[c]}`} className="rounded-md border p-4 hover:bg-accent transition-colors">
                   <h3 className="font-semibold">{CATEGORY_LABELS[c]} repair &amp; installation</h3>
                   <p className="text-sm text-muted-foreground mt-1">{CATEGORY_CONTENT[c].intro(area.district).split(". ")[0]}.</p>
                   <p className="text-sm mt-2 font-medium">Starting from ₹{Math.min(...prices)}</p>

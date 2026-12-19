@@ -26,7 +26,10 @@ const STEPS = [
   { title: "Book online", text: "Pick your service, address, date and time. You see the price before you book, and you only need your mobile number." },
   { title: "We confirm", text: "We confirm your booking and assign a technician. You get a message with their name and arrival time." },
   { title: "Technician visits", text: "Your technician arrives, checks the appliance and does the work. You can track every step with your mobile number." },
-  { title: "Pay after the work", text: "Pay the technician in cash once the work is done. Some services come with a guarantee, shown on the service before you book." },
+  {
+    title: "Pay after the work",
+    text: "Pay the technician in cash once the work is done. Some services come with a guarantee, shown on the service before you book.",
+  },
 ];
 
 export default async function AboutPage() {
@@ -48,7 +51,8 @@ export default async function AboutPage() {
           <h1 className="text-3xl font-bold text-gray-800 mb-3">About {BUSINESS.name}</h1>
           <p className="text-muted-foreground leading-relaxed">
             We repair and install air conditioners, refrigerators, washing machines and geysers at your home
-            {areas.length > 0 && <> in {areas.map((a) => a.district).join(" and ")}</>}. Our technicians come to you, so you do not have to carry a heavy appliance anywhere.
+            {areas.length > 0 && <> in {areas.map((a) => a.district).join(" and ")}</>}. Our technicians come to you, so you do not have to carry a heavy
+            appliance anywhere.
           </p>
         </section>
 
@@ -62,18 +66,16 @@ export default async function AboutPage() {
                 <li key={c} className="rounded-md border p-3">
                   <p className="font-semibold">{CATEGORY_LABELS[c]}</p>
                   <p className="text-sm text-muted-foreground">
-                    {areas.length > 0 ? (
-                      areas.map((a, i) => (
-                        <span key={a.id}>
-                          {i > 0 && ", "}
-                          <Link href={`/${districtSlug(a.district)}/${CATEGORY_SLUGS[c]}`} className="underline">
-                            {a.district}
-                          </Link>
-                        </span>
-                      ))
-                    ) : (
-                      "Repair and installation"
-                    )}
+                    {areas.length > 0
+                      ? areas.map((a, i) => (
+                          <span key={a.id}>
+                            {i > 0 && ", "}
+                            <Link href={`/${districtSlug(a.district)}/${CATEGORY_SLUGS[c]}`} className="underline">
+                              {a.district}
+                            </Link>
+                          </span>
+                        ))
+                      : "Repair and installation"}
                   </p>
                 </li>
               ))}

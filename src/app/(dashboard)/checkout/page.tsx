@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const [services, areas] = await Promise.all([getStorefrontServices(), getStorefrontAreas()]);
   return (
-    <div>
+    <main>
       <h1 className="px-3 pb-2 pt-4 text-xl font-bold text-slate-900 sm:px-6">Checkout</h1>
       <CheckoutForm services={services} areas={areas} />
       {/* Always rendered (not gated on the cart being loaded) so this notice is present regardless of
@@ -27,6 +27,6 @@ export default async function CheckoutPage() {
         </Link>
         . We use your name, number and address only to arrange and contact you about this booking.
       </p>
-    </div>
+    </main>
   );
 }

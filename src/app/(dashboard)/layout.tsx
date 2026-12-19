@@ -1,4 +1,5 @@
 import CartProvider from "@/components/custom/CartProvider";
+import Screen from "@/components/custom/Screen";
 import StorefrontBottomNav from "@/components/custom/StorefrontBottomNav";
 
 export default function Dashboard({
@@ -8,7 +9,9 @@ export default function Dashboard({
 }>) {
   return (
     <CartProvider>
-      <div className="pb-20">{children}</div>
+      <div className="pb-20">
+        <Screen>{children}</Screen>
+      </div>
       <StorefrontBottomNav />
     </CartProvider>
   );

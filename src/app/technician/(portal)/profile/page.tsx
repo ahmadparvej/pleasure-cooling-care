@@ -29,7 +29,11 @@ export default function ProfilePage() {
     <div className="grid gap-4">
       <section className="flex items-center gap-3 rounded-lg border bg-background p-4 shadow-sm">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border bg-slate-100">
-          {me.photo ? <Image src={me.photo} alt="" fill sizes="64px" className="object-cover" unoptimized /> : <span className="flex h-full items-center justify-center text-xl font-semibold text-slate-400">{me.name[0]}</span>}
+          {me.photo ? (
+            <Image src={me.photo} alt="" fill sizes="64px" className="object-cover" unoptimized />
+          ) : (
+            <span className="flex h-full items-center justify-center text-xl font-semibold text-slate-400">{me.name[0]}</span>
+          )}
         </div>
         <div className="min-w-0">
           <h1 className="truncate text-xl font-bold">{me.name}</h1>

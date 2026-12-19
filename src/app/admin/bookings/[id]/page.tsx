@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { MdArrowBack, MdCall, MdDirections, MdWhatsapp } from "react-icons/md";
@@ -46,7 +46,12 @@ function Chips({ items, onPick }: { items: string[]; onPick: (v: string) => void
   return (
     <div className="flex flex-wrap gap-1.5">
       {items.map((r) => (
-        <button key={r} type="button" onClick={() => onPick(r)} className="rounded-full border bg-slate-50 px-2.5 py-1 text-xs text-slate-700 active:bg-slate-100">
+        <button
+          key={r}
+          type="button"
+          onClick={() => onPick(r)}
+          className="rounded-full border bg-slate-50 px-2.5 py-1 text-xs text-slate-700 active:bg-slate-100"
+        >
           {r}
         </button>
       ))}
@@ -54,7 +59,8 @@ function Chips({ items, onPick }: { items: string[]; onPick: (v: string) => void
   );
 }
 
-export default function BookingPage({ params }: { params: { id: string } }) {
+export default function BookingPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const [booking, setBooking] = useState<AdminBookingDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
 
@@ -178,7 +184,11 @@ export default function BookingPage({ params }: { params: { id: string } }) {
         body.date = edit.date;
         body.time = edit.time;
       }
-      const res = await fetch(`/api/admin/bookings/${booking.id}/edit`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(`/api/admin/bookings/${booking.id}/edit`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
       const json = await res.json();
       if (json.status === "success") {
         toast.success(json.message);
@@ -196,7 +206,11 @@ export default function BookingPage({ params }: { params: { id: string } }) {
     if (!booking) return;
     setNoteBusy(true);
     try {
-      const res = await fetch(`/api/admin/bookings/${booking.id}/note`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note }) });
+      const res = await fetch(`/api/admin/bookings/${booking.id}/note`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note }),
+      });
       const json = await res.json();
       if (json.status === "success") {
         setBooking(json.data);
@@ -301,7 +315,15 @@ export default function BookingPage({ params }: { params: { id: string } }) {
                   <label htmlFor="price-input" className="text-xs font-medium">
                     New price
                   </label>
-                  <Input id="price-input" type="number" inputMode="numeric" min={0} value={price} onFocus={(e) => e.target.select()} onChange={(e) => setPrice(e.target.value)} />
+                  <Input
+                    id="price-input"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={price}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => setPrice(e.target.value)}
+                  />
                   <label htmlFor="price-note" className="text-xs font-medium">
                     Reason (optional)
                   </label>
@@ -359,14 +381,26 @@ export default function BookingPage({ params }: { params: { id: string } }) {
                             <label htmlFor={`fix-${key}`} className="text-xs font-medium">
                               {label}
                             </label>
-                            <Input id={`fix-${key}`} type="number" inputMode="numeric" min={0} value={fix[key]} onChange={(e) => setFix({ ...fix, [key]: e.target.value })} />
+                            <Input
+                              id={`fix-${key}`}
+                              type="number"
+                              inputMode="numeric"
+                              min={0}
+                              value={fix[key]}
+                              onChange={(e) => setFix({ ...fix, [key]: e.target.value })}
+                            />
                           </div>
                         ))}
                       </div>
                       <label htmlFor="fix-note" className="sr-only">
                         Reason
                       </label>
-                      <Input id="fix-note" placeholder="Why are you correcting this?" value={fix.note} onChange={(e) => setFix({ ...fix, note: e.target.value })} />
+                      <Input
+                        id="fix-note"
+                        placeholder="Why are you correcting this?"
+                        value={fix.note}
+                        onChange={(e) => setFix({ ...fix, note: e.target.value })}
+                      />
                       {fixError && (
                         <p role="alert" className="text-sm text-red-600">
                           {fixError}
@@ -386,7 +420,12 @@ export default function BookingPage({ params }: { params: { id: string } }) {
                       size="sm"
                       variant="outline"
                       onClick={() => {
-                        setFix({ labor: String(booking.laborAmount), parts: String(booking.partsAmount), collected: String(booking.amountCollected ?? 0), note: "" });
+                        setFix({
+                          labor: String(booking.laborAmount),
+                          parts: String(booking.partsAmount),
+                          collected: String(booking.amountCollected ?? 0),
+                          note: "",
+                        });
                         setFixError("");
                         setFixOpen(true);
                       }}
@@ -407,7 +446,14 @@ export default function BookingPage({ params }: { params: { id: string } }) {
                   type="button"
                   className="text-xs font-medium text-blue-700"
                   onClick={() => {
-                    setEdit({ customerName: booking.customerName, streetAddress: booking.streetAddress, town: booking.town, pincode: booking.pincode, date: booking.date, time: booking.time });
+                    setEdit({
+                      customerName: booking.customerName,
+                      streetAddress: booking.streetAddress,
+                      town: booking.town,
+                      pincode: booking.pincode,
+                      date: booking.date,
+                      time: booking.time,
+                    });
                     setEditError("");
                     setEditOpen(true);
                   }}
@@ -431,7 +477,13 @@ export default function BookingPage({ params }: { params: { id: string } }) {
                       <label htmlFor={`edit-${key}`} className="text-xs font-medium">
                         {label}
                       </label>
-                      <Input id={`edit-${key}`} value={edit[key]} inputMode={key === "pincode" ? "numeric" : undefined} maxLength={key === "pincode" ? 6 : 200} onChange={(e) => setEdit({ ...edit, [key]: e.target.value })} />
+                      <Input
+                        id={`edit-${key}`}
+                        value={edit[key]}
+                        inputMode={key === "pincode" ? "numeric" : undefined}
+                        maxLength={key === "pincode" ? 6 : 200}
+                        onChange={(e) => setEdit({ ...edit, [key]: e.target.value })}
+                      />
                     </div>
                   ))}
                   {booking.canMoveVisit && (
@@ -440,13 +492,24 @@ export default function BookingPage({ params }: { params: { id: string } }) {
                         <label htmlFor="edit-date" className="text-xs font-medium">
                           Visit date
                         </label>
-                        <Input id="edit-date" type="date" min={istDateString()} value={edit.date} onChange={(e) => setEdit({ ...edit, date: e.target.value })} />
+                        <Input
+                          id="edit-date"
+                          type="date"
+                          min={istDateString()}
+                          value={edit.date}
+                          onChange={(e) => setEdit({ ...edit, date: e.target.value })}
+                        />
                       </div>
                       <div className="grid gap-1">
                         <label htmlFor="edit-time" className="text-xs font-medium">
                           Time
                         </label>
-                        <select id="edit-time" className="h-10 rounded-md border border-input bg-background px-2 text-sm" value={edit.time} onChange={(e) => setEdit({ ...edit, time: e.target.value })}>
+                        <select
+                          id="edit-time"
+                          className="h-10 rounded-md border border-input bg-background px-2 text-sm"
+                          value={edit.time}
+                          onChange={(e) => setEdit({ ...edit, time: e.target.value })}
+                        >
                           {TIME_SLOTS.map((t) => (
                             <option key={t}>{t}</option>
                           ))}
@@ -501,7 +564,11 @@ export default function BookingPage({ params }: { params: { id: string } }) {
                     <p className="text-muted-foreground">{fullAddress}</p>
                     <CopyButton className="shrink-0" textToCopy={fullAddress} />
                   </div>
-                  {maps && <p className="text-xs text-muted-foreground">{booking.lat !== null ? "Exact location shared by the customer" : "Map is based on the typed address"}</p>}
+                  {maps && (
+                    <p className="text-xs text-muted-foreground">
+                      {booking.lat !== null ? "Exact location shared by the customer" : "Map is based on the typed address"}
+                    </p>
+                  )}
                 </>
               )}
             </CardContent>
@@ -529,7 +596,9 @@ export default function BookingPage({ params }: { params: { id: string } }) {
                   {[...booking.history].reverse().map((h) => (
                     <li key={h.id} className="border-l-2 border-blue-200 pl-3 text-sm">
                       <p className="font-medium">
-                        {h.fromStatus && h.fromStatus !== h.toStatus ? `${ADMIN_STATUS_LABELS[h.fromStatus]} to ${ADMIN_STATUS_LABELS[h.toStatus]}` : ADMIN_STATUS_LABELS[h.toStatus]}
+                        {h.fromStatus && h.fromStatus !== h.toStatus
+                          ? `${ADMIN_STATUS_LABELS[h.fromStatus]} to ${ADMIN_STATUS_LABELS[h.toStatus]}`
+                          : ADMIN_STATUS_LABELS[h.toStatus]}
                       </p>
                       {h.note && <p className="break-words text-muted-foreground">{h.note}</p>}
                       <p className="text-xs text-muted-foreground">
@@ -563,7 +632,9 @@ export default function BookingPage({ params }: { params: { id: string } }) {
               ) : (
                 <p className="text-sm text-muted-foreground">No technician assigned yet.</p>
               )}
-              {booking.canAssign ? <AssignPanel key={booking.id + booking.status + (booking.technician?.id ?? "")} booking={booking} onChanged={setBooking} /> : null}
+              {booking.canAssign ? (
+                <AssignPanel key={booking.id + booking.status + (booking.technician?.id ?? "")} booking={booking} onChanged={setBooking} />
+              ) : null}
             </CardContent>
           </Card>
 

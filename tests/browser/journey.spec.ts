@@ -1,0 +1,103 @@
+import type { Page } from "@playwright/test";
+import { OWNER, book, db, newMobile } from "../flows/client";
+import { LAPTOP, PHONE, RAVI, expect, test } from "./fixtures";
+
+// The real screens, used the way people use them.
+
+const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });
+
+async function track(page: Page, mobile: string) {
+    await page.goto("/track");
+    await page.getByLabel("Mobile number").fill(mobile);
+    await button(page, "Track").click();
+}
+
+test("a job from booking to guarantee claim", async ({ openPage }) => {
+    test.setTimeout(90_000);
+    const customer = await openPage(PHONE);
+    const owner = await openPage(LAPTOP);
+    const technician = await openPage(PHONE);
+    const mobile = newMobile();
+    const name = `Journey ${mobile}`;
+
+    // Geyser repair carries a guarantee.
+    const service = await db.service.findFirstOrThrow({ where: { isActive: true, serviceType: "Geyser Repair", warrantyDurationDays: { gt: 0 } } });
+    await customer.goto(`/services/${service.id}`);
+    await customer.getByRole("button", { name: /^add/i }).first().click();
+    await expect(customer.getByText("Added to cart")).toBeVisible();
+    await customer.goto("/checkout");
+    await button(customer, "Review order").click();
+    await expect(customer.getByText("Enter your name")).toBeVisible();
+    await customer.locator("#co-name").fill(name);
+    await customer.locator("#co-mobile").fill(`+91 ${mobile}`);
+    await customer.locator("#co-district").selectOption({ label: "Bareilly" });
+    await customer.locator("#co-town").fill("Civil Lines");
+    await customer.locator("#co-pincode").fill("243001");
+    await customer.locator("#co-street").fill("5 Station Road");
+    await button(customer, "Review order").click();
+    await button(customer, "Confirm order").click();
+    await expect(customer.getByText("Order received")).toBeVisible();
+    const booking = await db.booking.findFirstOrThrow({ where: { mobile } });
+    await expect(customer.getByText(booking.bookingRef)).toBeVisible();
+
+    await owner.goto("/login");
+    await owner.getByLabel("Email").fill(OWNER.email);
+    await owner.getByLabel("Password").fill("wrong-one");
+    await button(owner, "Login").click();
+    await expect(owner.getByText("Invalid email or password")).toBeVisible();
+    await owner.getByLabel("Password").fill(OWNER.password);
+    await button(owner, "Login").click();
+    await owner.waitForURL("**/admin/dashboard");
+    await owner.goto(`/admin/bookings/${booking.id}`);
+    await button(owner, "Confirm and assign technician").click();
+    await owner.locator("label", { hasText: "Ravi Kumar" }).click();
+    await button(owner, "Confirm and assign").click();
+    await expect(button(owner, "Reassign or change arrival time")).toBeVisible();
+
+    await technician.goto("/technician/login");
+    await technician.locator("#tl-email").fill(RAVI.email);
+    await technician.locator("#tl-pin").fill(RAVI.pin);
+    await button(technician, "Log in").click();
+    await technician.getByRole("tab", { name: /New/ }).click();
+    await technician.getByText(name).click();
+    await button(technician, "I'm on my way").click();
+    await button(technician, "Confirm").click();
+    await button(technician, "Start work").click();
+    await button(technician, "Complete job").click();
+    await technician.locator("#c-labor").fill("400");
+    await technician.locator("#c-parts").fill("100");
+    await expect(technician.locator("#c-collected")).toHaveValue("500");
+    await button(technician, "Complete").click();
+    await expect.poll(async () => (await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).status).toBe("COMPLETED");
+
+    await track(customer, mobile);
+    await expect(customer.getByText("Completed")).toBeVisible();
+    await expect(customer.getByText(booking.bookingRef)).toHaveCount(0);
+    await button(customer, "Rate your technician").click();
+    await customer.getByRole("radio", { name: "5 stars" }).click();
+    await customer.getByLabel("Booking reference").fill(booking.bookingRef.slice(4).toLowerCase());
+    await button(customer, "Submit review").click();
+    await expect(customer.getByText(/Your review/)).toBeVisible();
+    await button(customer, "Problem again? Claim a free re-service").click();
+    await customer.getByLabel("Booking reference").fill(booking.bookingRef);
+    await customer.getByLabel("What is the problem?").fill("The water is cold again since morning");
+    await button(customer, "Send claim").click();
+    await expect(customer.getByText(/claim is with us/)).toBeVisible();
+
+    await owner.goto("/admin/warranty");
+    await expect(owner.getByText(booking.bookingRef).first()).toBeVisible();
+});
+
+test("cancelling needs the right booking reference", async ({ openPage }) => {
+    const booking = await book();
+    const page = await openPage(PHONE);
+    await track(page, booking.mobile);
+    await button(page, "Cancel booking").click();
+    await expect(button(page, "Yes, cancel")).toBeDisabled();
+    await page.getByLabel("Booking reference").fill("PCC-ZZZZZZ");
+    await button(page, "Yes, cancel").click();
+    await expect(page.getByText(/does not match this booking/)).toBeVisible();
+    await page.getByLabel("Booking reference").fill(booking.bookingRef);
+    await button(page, "Yes, cancel").click();
+    await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+});

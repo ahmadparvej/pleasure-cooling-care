@@ -56,7 +56,9 @@ export default function BookingCard({ b, overdue }: { b: AdminBookingListItem; o
       <div className="mt-2 flex items-center justify-between gap-2 border-t pt-2 text-xs text-slate-500">
         <span className="flex flex-wrap items-center gap-1.5">
           {b.technicianName ? <span className="text-slate-700">Technician: {b.technicianName}</span> : "No technician yet"}
-          {b.reassignRequested && <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-white">Cannot attend</span>}
+          {b.reassignRequested && (
+            <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-white">Cannot attend</span>
+          )}
         </span>
         <span className="flex shrink-0 items-center gap-2">
           {b.status === "NEW" && <span className={b.isStale ? "font-medium text-amber-700" : ""}>Waiting {waited(b.createdAt)}</span>}

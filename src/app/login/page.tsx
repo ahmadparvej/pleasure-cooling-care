@@ -1,31 +1,20 @@
 "use client";
-import { useEffect, useState } from "react"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage
-} from "@/components/ui/form";
+import { useEffect, useState } from "react";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { LoginSchema } from "@/schema/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
-import axios from 'axios';
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from 'next/navigation';
-import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { AiOutlineReload } from "react-icons/ai";
 import z from "zod";
-import toast from 'react-hot-toast';
+import toast from "react-hot-toast";
 
 const Login = () => {
-
-  const router = useRouter()
-  const [btnLoading, setBtnLoading] = useState(false)
+  const router = useRouter();
+  const [btnLoading, setBtnLoading] = useState(false);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("expired")) toast("Your session ended. Please log in again.");
@@ -35,34 +24,39 @@ const Login = () => {
     resolver: zodResolver(LoginSchema),
     defaultValues: {
       email: "",
-      password: ""
+      password: "",
     },
   });
 
   const onSubmit = async (values: z.infer<typeof LoginSchema>) => {
     setBtnLoading(true);
     try {
-      let res = await axios.post("api/users/login", values)
-      if(res.data.status == "success"){
-        router.push("/admin")
-      }else if(res.data.status == "failed"){
-        setBtnLoading(false)
-        toast.error(res.data.message)
+      const res = await fetch("/api/users/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const json = await res.json().catch(() => null);
+      if (json?.status === "success") {
+        router.push("/admin");
+        return;
       }
-    } catch (error: any) {
-      setBtnLoading(false)
-      toast.error(error?.response?.data?.message || "Something went wrong. Please try again.")
+      setBtnLoading(false);
+      toast.error(json?.message || "Something went wrong. Please try again.");
+    } catch {
+      setBtnLoading(false);
+      toast.error("Could not reach the server. Check your connection and try again.");
     }
   };
 
   return (
-    <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px]">
+    <main className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px]">
       <div className="hidden bg-muted lg:block">
         <Image
-          src="/pexels-ovan-57690.jpg"
-          alt="Image"
-          width="1920"
-          height="1080"
+          src="/images/appliances/ac-repair.png"
+          alt=""
+          width="1536"
+          height="1024"
           className="h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
         />
       </div>
@@ -70,16 +64,11 @@ const Login = () => {
         <div className="mx-auto grid w-[350px] gap-6">
           <div className="grid gap-2 text-center">
             <h1 className="text-3xl font-bold">Login</h1>
-            <p className="text-balance text-muted-foreground">
-              Enter your email below to login to your account
-            </p>
+            <p className="text-balance text-muted-foreground">Enter your email below to login to your account</p>
           </div>
           <div className="grid gap-4">
             <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-6"
-              >
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <div className="grid gap-2">
                   <FormField
                     control={form.control}
@@ -88,11 +77,7 @@ const Login = () => {
                       <FormItem>
                         <FormLabel>Email</FormLabel>
                         <FormControl>
-                          <Input
-                            {...field}
-                            placeholder="abcd@gmail.com"
-                            type="email"
-                          />
+                          <Input {...field} placeholder="abcd@gmail.com" type="email" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -107,11 +92,7 @@ const Login = () => {
                       <FormItem>
                         <FormLabel>Password</FormLabel>
                         <FormControl>
-                          <Input
-                            {...field}
-                            placeholder="******"
-                            type="password"
-                          />
+                          <Input {...field} placeholder="******" type="password" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -134,7 +115,7 @@ const Login = () => {
           <p className="mt-4 text-center text-sm text-muted-foreground">Accounts are created by the owner. Ask the owner if you need access.</p>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import type { AdminScope } from "@/lib/scope";
 import { getDataFromToken } from "./getDataFromToken";
 
-export const CITY_HEADER = "x-admin-city";
+const CITY_HEADER = "x-admin-city";
 
 // The admin behind a valid session, with what they may see. The token is verified before any database work so
 // unauthenticated requests never reach the database. Switched-off admins and co-admins without a store get nothing.
@@ -45,9 +45,4 @@ export function unauthorizedResponse() {
 
 export function forbiddenResponse() {
     return NextResponse.json({ status: "error", message: "Only the owner can do this" }, { status: 403 });
-}
-
-// Returns null when the request carries a valid admin session, otherwise a 401 response to return as-is.
-export async function requireAdmin(request: NextRequest): Promise<NextResponse | null> {
-    return (await getAdminId(request)) ? null : unauthorizedResponse();
 }

@@ -33,7 +33,11 @@ export default function CustomerExperience({
       </h2>
       <div className="mx-auto grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat Icon={CheckCircle2} value={compact(completedJobs)} label="Jobs completed" />
-        <Stat Icon={Star} value={summary.count > 0 ? summary.average.toFixed(1) : "New"} label={summary.count > 0 ? `${compact(summary.count)} reviews` : "No reviews yet"} />
+        <Stat
+          Icon={Star}
+          value={summary.count > 0 ? summary.average.toFixed(1) : "New"}
+          label={summary.count > 0 ? `${compact(summary.count)} reviews` : "No reviews yet"}
+        />
         <Stat Icon={ShieldCheck} value="Verified" label="Background-checked technicians" />
         <Stat Icon={MapPinned} value={areaCount} label={areaCount === 1 ? "City covered" : "Cities covered"} />
       </div>

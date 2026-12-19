@@ -17,7 +17,17 @@ export function PageTitle({ title, sub, action }: { title: string; sub?: React.R
   );
 }
 
-export function Panel({ title, action, children, className = "" }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Panel({
+  title,
+  action,
+  children,
+  className = "",
+}: {
+  title?: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <section className={`rounded-xl border bg-white shadow-sm ${className}`}>
       {(title || action) && (

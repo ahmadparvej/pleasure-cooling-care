@@ -30,10 +30,21 @@ export default function AvailabilityCard() {
   }, [load]);
 
   const toggle = async (d: MyDay) => {
-    if (!d.off && d.jobs > 0 && !window.confirm(`You have ${d.jobs} ${d.jobs === 1 ? "job" : "jobs"} on ${friendlyDay(d.date)}. Marking the day as not available does not cancel them. Tell the office. Continue?`)) return;
+    if (
+      !d.off &&
+      d.jobs > 0 &&
+      !window.confirm(
+        `You have ${d.jobs} ${d.jobs === 1 ? "job" : "jobs"} on ${friendlyDay(d.date)}. Marking the day as not available does not cancel them. Tell the office. Continue?`,
+      )
+    )
+      return;
     setBusy(d.date);
     try {
-      const json = await techFetch("/api/technician/availability", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: d.date, available: d.off }) });
+      const json = await techFetch("/api/technician/availability", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: d.date, available: d.off }),
+      });
       if (json.status === "success") {
         setDays((list) => list && list.map((x) => (x.date === d.date ? { ...x, off: json.data.off } : x)));
         toast.success(json.message);
@@ -54,7 +65,9 @@ export default function AvailabilityCard() {
         <span className="flex items-center gap-2 text-sm font-semibold">
           <CalendarOff className="h-4 w-4 text-blue-800" aria-hidden="true" /> My availability
         </span>
-        <span className="text-xs text-muted-foreground">{off.length === 0 ? "Working every day" : `Off: ${off.map((d) => `${dayName(d.date)} ${Number(d.date.slice(8))}`).join(", ")}`}</span>
+        <span className="text-xs text-muted-foreground">
+          {off.length === 0 ? "Working every day" : `Off: ${off.map((d) => `${dayName(d.date)} ${Number(d.date.slice(8))}`).join(", ")}`}
+        </span>
       </button>
 
       {open && (

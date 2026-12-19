@@ -16,22 +16,15 @@ function nextSlotToday(): string | null {
 // behaviour in every combination; `compact` tightens the spacing/type scale for the aspect-locked hero,
 // and `tone` switches between white-on-dark (a scrim/solid background behind it) and blue-on-light (sitting
 // directly on a light photo, no scrim).
-export default function StorefrontTopBar({
-  areas,
-  compact = false,
-  tone = "light",
-}: {
-  areas: ServiceAreaItem[];
-  compact?: boolean;
-  tone?: "light" | "dark";
-}) {
+export default function StorefrontTopBar({ areas, compact = false, tone = "light" }: { areas: ServiceAreaItem[]; compact?: boolean; tone?: "light" | "dark" }) {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => setReady(true), []);
 
   const districts = areas.map((a) => a.district);
-  const locationLabel = districts.length === 0 ? "Coming soon" : districts.length <= 2 ? districts.join(" & ") : `${districts[0]} & ${districts.length - 1} more`;
+  const locationLabel =
+    districts.length === 0 ? "Coming soon" : districts.length <= 2 ? districts.join(" & ") : `${districts[0]} & ${districts.length - 1} more`;
   const slot = ready ? nextSlotToday() : null;
   const whenLabel = !ready ? "Same-day service" : slot ? `Next slot today: ${slot}` : "Book for tomorrow";
   const whenColor = tone === "dark" ? "text-blue-900" : "text-white";
@@ -52,7 +45,11 @@ export default function StorefrontTopBar({
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border bg-white p-3 text-left shadow-lg" role="dialog" aria-label="Where we serve">
+        <div
+          className="absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border bg-white p-3 text-left shadow-lg"
+          role="dialog"
+          aria-label="Where we serve"
+        >
           <div className="mb-2 flex items-center justify-between">
             <p className="text-sm font-semibold text-slate-900">Where we serve</p>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="rounded p-1 text-slate-500 hover:bg-slate-100">

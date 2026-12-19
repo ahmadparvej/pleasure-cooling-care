@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
@@ -10,10 +10,12 @@ import { rupees } from "@/lib/money";
 import type { StoreLedger } from "@/lib/domain/finance";
 
 const TYPE_LABEL: Record<string, string> = { OWNER_SHARE_OWED: "Owner's share of a job", STORE_PAYMENT: "Paid to the owner", ADJUSTMENT: "Adjustment" };
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 // What a store owes the owner: the owner's share of every job, less what the store has paid.
-export default function StoreLedgerPage({ params }: { params: { id: string } }) {
+export default function StoreLedgerPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const { me } = useAdmin();
   const isOwner = me?.isOwner ?? false;
   const [ledger, setLedger] = useState<StoreLedger | null>(null);
@@ -48,7 +50,11 @@ export default function StoreLedgerPage({ params }: { params: { id: string } }) 
     const signed = kind === "ADJUSTMENT" && direction === "subtract" ? -value : value;
     setSaving(true);
     try {
-      const res = await fetch(`/api/admin/stores/${params.id}/ledger`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, amount: signed, note: note || undefined }) });
+      const res = await fetch(`/api/admin/stores/${params.id}/ledger`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, amount: signed, note: note || undefined }),
+      });
       const json = await res.json();
       if (json.status === "success") {
         toast.success("Recorded");
@@ -79,7 +85,17 @@ export default function StoreLedgerPage({ params }: { params: { id: string } }) 
       />
 
       <div className={`mb-3 rounded-xl border p-3 ${ledger.balance > 0 ? "border-amber-300 bg-amber-50" : "bg-white"}`}>
-        <p className="text-xs text-slate-600">{ledger.balance > 0 ? (isOwner ? "Owes you" : "Your store owes the owner") : ledger.balance < 0 ? (isOwner ? "You owe the store" : "The owner owes your store") : "Settled"}</p>
+        <p className="text-xs text-slate-600">
+          {ledger.balance > 0
+            ? isOwner
+              ? "Owes you"
+              : "Your store owes the owner"
+            : ledger.balance < 0
+              ? isOwner
+                ? "You owe the store"
+                : "The owner owes your store"
+              : "Settled"}
+        </p>
         <p className={`text-2xl font-bold ${ledger.balance > 0 ? "text-red-700" : ""}`}>{rupees(Math.abs(ledger.balance))}</p>
       </div>
 
@@ -90,7 +106,12 @@ export default function StoreLedgerPage({ params }: { params: { id: string } }) 
               <label htmlFor="kind" className="text-xs font-medium">
                 What happened
               </label>
-              <select id="kind" value={kind} onChange={(e) => setKind(e.target.value as "PAYMENT" | "ADJUSTMENT")} className="h-11 rounded-md border bg-background px-3 text-sm">
+              <select
+                id="kind"
+                value={kind}
+                onChange={(e) => setKind(e.target.value as "PAYMENT" | "ADJUSTMENT")}
+                className="h-11 rounded-md border bg-background px-3 text-sm"
+              >
                 <option value="PAYMENT">The store paid me</option>
                 <option value="ADJUSTMENT">Adjustment (add or subtract)</option>
               </select>
@@ -99,14 +120,29 @@ export default function StoreLedgerPage({ params }: { params: { id: string } }) 
               <label htmlFor="amount" className="text-xs font-medium">
                 Amount (₹)
               </label>
-              <Input id="amount" type="number" inputMode="decimal" step="0.01" min={0} className="h-11" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+              <Input
+                id="amount"
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                min={0}
+                className="h-11"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                required
+              />
             </div>
             {kind === "ADJUSTMENT" && (
               <div className="grid gap-1">
                 <label htmlFor="direction" className="text-xs font-medium">
                   Effect
                 </label>
-                <select id="direction" value={direction} onChange={(e) => setDirection(e.target.value as "add" | "subtract")} className="h-11 rounded-md border bg-background px-3 text-sm">
+                <select
+                  id="direction"
+                  value={direction}
+                  onChange={(e) => setDirection(e.target.value as "add" | "subtract")}
+                  className="h-11 rounded-md border bg-background px-3 text-sm"
+                >
                   <option value="add">The store owes me more</option>
                   <option value="subtract">The store owes me less</option>
                 </select>

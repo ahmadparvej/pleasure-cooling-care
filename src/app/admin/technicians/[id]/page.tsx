@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import toast from "react-hot-toast";
@@ -15,7 +15,12 @@ import { rupees } from "@/lib/money";
 import type { ProfileJob, TechnicianProfile } from "@/lib/domain/technicianProfile";
 
 const RANK_LABEL = { BRONZE: "Bronze", SILVER: "Silver", GOLD: "Gold", DIAMOND: "Diamond" } as const;
-const RANK_STYLE = { BRONZE: "bg-amber-100 text-amber-900", SILVER: "bg-slate-200 text-slate-800", GOLD: "bg-yellow-100 text-yellow-900", DIAMOND: "bg-cyan-100 text-cyan-900" } as const;
+const RANK_STYLE = {
+  BRONZE: "bg-amber-100 text-amber-900",
+  SILVER: "bg-slate-200 text-slate-800",
+  GOLD: "bg-yellow-100 text-yellow-900",
+  DIAMOND: "bg-cyan-100 text-cyan-900",
+} as const;
 
 function JobRow({ j }: { j: ProfileJob }) {
   return (
@@ -39,7 +44,8 @@ function JobRow({ j }: { j: ProfileJob }) {
   );
 }
 
-export default function TechnicianProfilePage({ params }: { params: { id: string } }) {
+export default function TechnicianProfilePage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const { me } = useAdmin();
   const [data, setData] = useState<TechnicianProfile | null>(null);
   const [missing, setMissing] = useState(false);
@@ -81,7 +87,11 @@ export default function TechnicianProfilePage({ params }: { params: { id: string
 
       <div className="mb-3 flex items-center gap-3 rounded-xl border bg-white p-3 shadow-sm">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border bg-slate-100">
-          {t.photo ? <Image src={t.photo} alt="" fill sizes="64px" className="object-cover" unoptimized /> : <span className="flex h-full items-center justify-center text-xl font-semibold text-slate-400">{t.name[0]}</span>}
+          {t.photo ? (
+            <Image src={t.photo} alt="" fill sizes="64px" className="object-cover" unoptimized />
+          ) : (
+            <span className="flex h-full items-center justify-center text-xl font-semibold text-slate-400">{t.name[0]}</span>
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -90,7 +100,9 @@ export default function TechnicianProfilePage({ params }: { params: { id: string
               <Star className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
               {t.ratingCount > 0 ? `${t.averageRating.toFixed(1)} (${t.ratingCount})` : "No ratings yet"}
             </span>
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${t.isLocked ? "bg-red-100 text-red-800" : t.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}>
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-medium ${t.isLocked ? "bg-red-100 text-red-800" : t.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}
+            >
               {t.isLocked ? "Locked" : t.isActive ? "Active" : "Inactive"}
             </span>
           </div>
@@ -98,7 +110,9 @@ export default function TechnicianProfilePage({ params }: { params: { id: string
             {me?.isOwner && <strong className="font-medium text-slate-800">{t.storeName} · </strong>}
             {t.specializations.map((c) => CATEGORY_LABELS[c]).join(", ") || "No appliances set"}
           </p>
-          <p className="text-xs text-slate-500">{t.phone} · {t.workEmail}</p>
+          <p className="text-xs text-slate-500">
+            {t.phone} · {t.workEmail}
+          </p>
         </div>
       </div>
 
@@ -122,7 +136,13 @@ export default function TechnicianProfilePage({ params }: { params: { id: string
         <StatTile label="Jobs done" value={s.jobsDone} note={`${s.openJobs} open now`} Icon={ShieldCheck} tone="blue" />
         <StatTile label="This month" value={s.monthJobs} note={`${rupees(s.monthCollected)} collected`} tone="green" />
         <StatTile label="Commission" value={rupees(s.monthCommission)} note="This month" />
-        <StatTile label={s.balance > 0 ? "Owes the store" : "Balance"} value={rupees(Math.abs(s.balance))} note={s.balance > 0 ? "Still to pay in" : s.balance < 0 ? "Store owes them" : "Settled"} tone={s.balance > 0 ? "amber" : "slate"} href={`/admin/finance/technicians/${t.id}`} />
+        <StatTile
+          label={s.balance > 0 ? "Owes the store" : "Balance"}
+          value={rupees(Math.abs(s.balance))}
+          note={s.balance > 0 ? "Still to pay in" : s.balance < 0 ? "Store owes them" : "Settled"}
+          tone={s.balance > 0 ? "amber" : "slate"}
+          href={`/admin/finance/technicians/${t.id}`}
+        />
       </div>
 
       {data.offDays.length > 0 && (
@@ -188,7 +208,8 @@ export default function TechnicianProfilePage({ params }: { params: { id: string
       </Panel>
 
       <p className="text-xs text-slate-500">
-        ID document: {data.hasIdProof ? "on file" : "not added"}. Districts: {t.serviceAreaIds.length ? "set" : "none"}. Joined {new Date(t.joinedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}.
+        ID document: {data.hasIdProof ? "on file" : "not added"}. Districts: {t.serviceAreaIds.length ? "set" : "none"}. Joined{" "}
+        {new Date(t.joinedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}.
       </p>
     </div>
   );

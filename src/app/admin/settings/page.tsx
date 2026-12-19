@@ -59,7 +59,11 @@ export default function SettingsPage() {
   const save = async (section: string, body: object) => {
     setSaving(section);
     try {
-      const res = await fetch("/api/admin/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ section, ...body }) });
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ section, ...body }),
+      });
       const json = await res.json();
       (json.status === "success" ? toast.success : toast.error)(json.message || "Could not save");
     } catch {
@@ -79,7 +83,12 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto grid max-w-3xl gap-3">
-      <PageTitle title="Settings" sub={canEdit ? "Rules for the whole business. Each section saves on its own." : "Your store's alert number. The business-wide rules are set by the owner."} />
+      <PageTitle
+        title="Settings"
+        sub={
+          canEdit ? "Rules for the whole business. Each section saves on its own." : "Your store's alert number. The business-wide rules are set by the owner."
+        }
+      />
 
       <Panel title={`New booking alert${data.store ? ` · ${data.store.name}` : ""}`}>
         <form
@@ -90,7 +99,15 @@ export default function SettingsPage() {
           }}
         >
           <Field id="alert-phone" label="Send me an SMS on every new booking" hint="Leave empty to turn these alerts off.">
-            <Input id="alert-phone" type="tel" inputMode="numeric" className="h-11" placeholder="10 digit mobile number" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Input
+              id="alert-phone"
+              type="tel"
+              inputMode="numeric"
+              className="h-11"
+              placeholder="10 digit mobile number"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
           </Field>
           <p className={`rounded-md px-2.5 py-1.5 text-xs ${data.smsConfigured ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
             {data.smsConfigured ? "SMS is switched on." : "SMS is not set up on the server yet, so alerts are recorded in Messages but not sent."}
@@ -148,14 +165,20 @@ export default function SettingsPage() {
                 });
               }}
             >
-              <p className="text-[11px] text-slate-500">A technician needs both the completed jobs and the average rating. Everyone starts at Bronze. Saving updates all technicians straight away.</p>
+              <p className="text-[11px] text-slate-500">
+                A technician needs both the completed jobs and the average rating. Everyone starts at Bronze. Saving updates all technicians straight away.
+              </p>
               {(["silver", "gold", "diamond"] as const).map((tier) => (
                 <div key={tier} className="grid grid-cols-2 gap-2">
                   <Field id={`${tier}-jobs`} label={`${tier[0].toUpperCase()}${tier.slice(1)}: completed jobs`}>
                     {numberInput(`${tier}-jobs`, ranks[`${tier}Jobs`], (v) => setRanks({ ...ranks, [`${tier}Jobs`]: v }), { min: 1 })}
                   </Field>
                   <Field id={`${tier}-rating`} label="Average rating">
-                    {numberInput(`${tier}-rating`, ranks[`${tier}Rating`], (v) => setRanks({ ...ranks, [`${tier}Rating`]: v }), { step: "0.1", min: 1, max: 5 })}
+                    {numberInput(`${tier}-rating`, ranks[`${tier}Rating`], (v) => setRanks({ ...ranks, [`${tier}Rating`]: v }), {
+                      step: "0.1",
+                      min: 1,
+                      max: 5,
+                    })}
                   </Field>
                 </div>
               ))}

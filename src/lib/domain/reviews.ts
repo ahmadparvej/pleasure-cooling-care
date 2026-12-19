@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
+import { WRONG_REFERENCE, normalizeBookingRef } from "@/lib/bookingRef";
 import { normalizeIndianMobile } from "@/lib/phone";
 import { istDateString } from "@/lib/time";
 import { rankFor, DEFAULT_THRESHOLDS, type RankThresholds } from "@/lib/rank";
@@ -10,7 +11,7 @@ import { storeOnlyWhere, technicianWhere, type AdminScope } from "@/lib/scope";
 import { fail, ok, type Result } from "./result";
 
 // A review can be left this long after the job was completed.
-export const REVIEW_WINDOW_DAYS = 60;
+const REVIEW_WINDOW_DAYS = 60;
 
 type Tx = Prisma.TransactionClient;
 
@@ -48,11 +49,14 @@ export async function submitReview(raw: unknown): Promise<Result<{ bookingRef: s
         raw && typeof raw === "object" && "mobile" in raw ? { ...raw, mobile: normalizeIndianMobile(String((raw as { mobile: unknown }).mobile ?? "")) } : raw;
     const parsed = ReviewInputSchema.safeParse(normalized);
     if (!parsed.success) return fail("invalid", parsed.error.issues[0].message);
-    const { bookingRef, mobile, rating, comment } = parsed.data;
+    const { bookingRef, bookingId, mobile, rating, comment } = parsed.data;
 
-    const booking = await db.booking.findFirst({ where: { bookingRef: bookingRef.toUpperCase(), mobile }, include: { review: { select: { id: true } } } });
+    const booking = await db.booking.findFirst({
+        where: { bookingRef: normalizeBookingRef(bookingRef), mobile, ...(bookingId ? { id: bookingId } : {}) },
+        include: { review: { select: { id: true } } },
+    });
     // Same answer for "no such booking" and "not your booking" so references cannot be probed.
-    if (!booking) return fail("not_found", "Booking not found");
+    if (!booking) return fail("not_found", WRONG_REFERENCE);
     if (booking.status !== "COMPLETED" || !booking.technicianId) return fail("not_completed", "You can review a booking once the work is complete");
     if (booking.review) return fail("already_reviewed", "You have already reviewed this booking");
     if (booking.completedAt && Date.now() - booking.completedAt.getTime() > REVIEW_WINDOW_DAYS * 86400000) {
@@ -102,8 +106,10 @@ export interface ReviewSummary {
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
-export async function getPublicReviews(limit = 12): Promise<{ reviews: PublicReview[]; summary: ReviewSummary }> {
-    const [rows, agg] = await Promise.all([
+export async function getPublicReviews(
+    limit = 12,
+): Promise<{ reviews: PublicReview[]; summary: ReviewSummary; byCategory: Partial<Record<ApplianceCategoryValue, ReviewSummary>> }> {
+    const [rows, agg, perCategory] = await Promise.all([
         db.review.findMany({
             where: { isPublic: true },
             orderBy: { createdAt: "desc" },
@@ -111,9 +117,14 @@ export async function getPublicReviews(limit = 12): Promise<{ reviews: PublicRev
             include: { technician: { select: { name: true } }, booking: { select: { applianceCategory: true, serviceType: true } } },
         }),
         db.review.aggregate({ where: { isPublic: true }, _avg: { rating: true }, _count: { _all: true } }),
+        db.$queryRaw<{ category: ApplianceCategoryValue; count: number; average: number }[]>`
+            SELECT b."applianceCategory"::text AS category, count(*)::int AS count, round(avg(r.rating), 1)::float AS average
+            FROM reviews r JOIN bookings b ON b.id = r."bookingId"
+            WHERE r."isPublic" GROUP BY b."applianceCategory"`,
     ]);
 
     return {
+        byCategory: Object.fromEntries(perCategory.map((c) => [c.category, { count: c.count, average: c.average }])),
         reviews: rows.map((r) => ({
             id: r.id,
             customerName: r.customerName,
@@ -138,7 +149,10 @@ export interface AdminReview extends PublicReview {
 }
 
 export async function listReviewsForAdmin(scope: AdminScope, filter: "all" | "hidden" | "low" = "all"): Promise<AdminReview[]> {
-    const where: Prisma.ReviewWhereInput = { technician: technicianWhere(scope), ...(filter === "hidden" ? { isPublic: false } : filter === "low" ? { rating: { lte: 2 } } : {}) };
+    const where: Prisma.ReviewWhereInput = {
+        technician: technicianWhere(scope),
+        ...(filter === "hidden" ? { isPublic: false } : filter === "low" ? { rating: { lte: 2 } } : {}),
+    };
     const rows = await db.review.findMany({
         where,
         orderBy: { createdAt: "desc" },

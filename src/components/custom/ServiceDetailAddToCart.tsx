@@ -25,7 +25,7 @@ export default function ServiceDetailAddToCart({ group }: { group: ServiceGroup 
           </Link>
         </span>
       ),
-      { duration: 3000 }
+      { duration: 3000 },
     );
   };
 

@@ -5,7 +5,6 @@ import { MAX_CUSTOMER_SMS_PER_DAY, SMS_TEMPLATES, renderSms, type SmsTemplateKey
 import { sendSms, smsIsConfigured, type SmsResult } from "@/lib/sms/msg91";
 import { absoluteUrl } from "@/lib/site";
 import { formatIst, formatIstDay } from "@/lib/time";
-import { normalizeIndianMobile } from "@/lib/phone";
 import { storeOnlyWhere, type AdminScope } from "@/lib/scope";
 import { fail, ok, type Result } from "./result";
 
@@ -26,7 +25,7 @@ async function loadBooking(bookingId: string): Promise<BookingForSms | null> {
 }
 
 // The number that gets a text for every new booking in this store. The owner's main store can also fall back to a server setting.
-export async function getAdminAlertPhone(storeId: string): Promise<string | null> {
+async function getAdminAlertPhone(storeId: string): Promise<string | null> {
     const store = await db.store.findUnique({ where: { id: storeId }, select: { adminAlertPhone: true, isMain: true } });
     return store?.adminAlertPhone || (store?.isMain ? process.env.ADMIN_ALERT_PHONE?.trim() : undefined) || null;
 }
@@ -92,9 +91,19 @@ export async function notifyBookingReceived(bookingId: string): Promise<void> {
         if (!b) return;
         const adminPhone = await getAdminAlertPhone(b.storeId);
         await Promise.all([
-            dispatch({ template: "BOOKING_RECEIVED", to: b.mobile, bookingId, vars: [firstName(b.customerName), b.bookingRef, b.serviceType, requestedWhen(b), trackUrl()] }),
+            dispatch({
+                template: "BOOKING_RECEIVED",
+                to: b.mobile,
+                bookingId,
+                vars: [firstName(b.customerName), b.bookingRef, b.serviceType, requestedWhen(b), trackUrl()],
+            }),
             adminPhone
-                ? dispatch({ template: "ADMIN_NEW_BOOKING", to: adminPhone, bookingId, vars: [b.bookingRef, b.serviceType, b.serviceArea.district, firstName(b.customerName), absoluteUrl("/admin/bookings")] })
+                ? dispatch({
+                      template: "ADMIN_NEW_BOOKING",
+                      to: adminPhone,
+                      bookingId,
+                      vars: [b.bookingRef, b.serviceType, b.serviceArea.district, firstName(b.customerName), absoluteUrl("/admin/bookings")],
+                  })
                 : Promise.resolve(),
         ]);
     });
@@ -108,12 +117,23 @@ export async function notifyAssigned(bookingId: string, previousTechnicianId: st
         const arrival = b.confirmedArrivalAt ? formatIst(b.confirmedArrivalAt) : requestedWhen(b);
 
         const jobs: Promise<void>[] = [
-            dispatch({ template: "BOOKING_CONFIRMED", to: b.mobile, bookingId, vars: [firstName(b.customerName), b.bookingRef, b.technician.name, arrival, trackUrl()] }),
-            dispatch({ template: "TECHNICIAN_ASSIGNED", to: b.technician.phone, bookingId, vars: [b.bookingRef, b.serviceType, b.town, arrival, absoluteUrl("/technician")] }),
+            dispatch({
+                template: "BOOKING_CONFIRMED",
+                to: b.mobile,
+                bookingId,
+                vars: [firstName(b.customerName), b.bookingRef, b.technician.name, arrival, trackUrl()],
+            }),
+            dispatch({
+                template: "TECHNICIAN_ASSIGNED",
+                to: b.technician.phone,
+                bookingId,
+                vars: [b.bookingRef, b.serviceType, b.town, arrival, absoluteUrl("/technician")],
+            }),
         ];
         if (previousTechnicianId && previousTechnicianId !== b.technician.id) {
             const previous = await db.technician.findUnique({ where: { id: previousTechnicianId }, select: { phone: true } });
-            if (previous) jobs.push(dispatch({ template: "TECHNICIAN_REMOVED", to: previous.phone, bookingId, vars: [b.bookingRef, absoluteUrl("/technician")] }));
+            if (previous)
+                jobs.push(dispatch({ template: "TECHNICIAN_REMOVED", to: previous.phone, bookingId, vars: [b.bookingRef, absoluteUrl("/technician")] }));
         }
         await Promise.all(jobs);
     });
@@ -140,7 +160,12 @@ export async function notifyCompleted(bookingId: string): Promise<void> {
     await safely("completed", async () => {
         const b = await loadBooking(bookingId);
         if (!b) return;
-        await dispatch({ template: "BOOKING_COMPLETED", to: b.mobile, bookingId, vars: [firstName(b.customerName), b.bookingRef, String(b.amountCollected ?? b.price), trackUrl()] });
+        await dispatch({
+            template: "BOOKING_COMPLETED",
+            to: b.mobile,
+            bookingId,
+            vars: [firstName(b.customerName), b.bookingRef, String(b.amountCollected ?? b.price), trackUrl()],
+        });
     });
 }
 
@@ -150,7 +175,12 @@ export async function notifyCancelled(bookingId: string): Promise<void> {
         const b = await loadBooking(bookingId);
         if (!b) return;
         const jobs: Promise<void>[] = [
-            dispatch({ template: "BOOKING_CANCELLED", to: b.mobile, bookingId, vars: [firstName(b.customerName), b.bookingRef, absoluteUrl("/home"), BUSINESS.phone] }),
+            dispatch({
+                template: "BOOKING_CANCELLED",
+                to: b.mobile,
+                bookingId,
+                vars: [firstName(b.customerName), b.bookingRef, absoluteUrl("/home"), BUSINESS.phone],
+            }),
         ];
         if (b.technician) {
             jobs.push(dispatch({ template: "TECHNICIAN_REMOVED", to: b.technician.phone, bookingId, vars: [b.bookingRef, absoluteUrl("/technician")] }));
@@ -163,7 +193,12 @@ export async function notifyPriceChanged(bookingId: string, oldPrice: number): P
     await safely("price", async () => {
         const b = await loadBooking(bookingId);
         if (!b) return;
-        await dispatch({ template: "PRICE_CHANGED", to: b.mobile, bookingId, vars: [firstName(b.customerName), b.bookingRef, String(oldPrice), String(b.price), BUSINESS.phone] });
+        await dispatch({
+            template: "PRICE_CHANGED",
+            to: b.mobile,
+            bookingId,
+            vars: [firstName(b.customerName), b.bookingRef, String(oldPrice), String(b.price), BUSINESS.phone],
+        });
     });
 }
 
@@ -190,7 +225,12 @@ export async function notifyWarrantyClaim(claimId: string): Promise<void> {
         const b = claim.originalBooking;
         const adminPhone = await getAdminAlertPhone(b.storeId);
         if (!adminPhone) return;
-        await dispatch({ template: "ADMIN_WARRANTY_CLAIM", to: adminPhone, bookingId: b.id, vars: [b.bookingRef, firstName(b.customerName), absoluteUrl("/admin/warranty")] });
+        await dispatch({
+            template: "ADMIN_WARRANTY_CLAIM",
+            to: adminPhone,
+            bookingId: b.id,
+            vars: [b.bookingRef, firstName(b.customerName), absoluteUrl("/admin/warranty")],
+        });
     });
 }
 
@@ -209,7 +249,12 @@ export async function notifyWarrantyApproved(claimId: string): Promise<void> {
                 bookingId: redo.id,
                 vars: [firstName(redo.customerName), claim.originalBooking.bookingRef, redo.bookingRef, redo.technician.name, arrival, trackUrl()],
             }),
-            dispatch({ template: "TECHNICIAN_ASSIGNED", to: redo.technician.phone, bookingId: redo.id, vars: [redo.bookingRef, redo.serviceType, redo.town, arrival, absoluteUrl("/technician")] }),
+            dispatch({
+                template: "TECHNICIAN_ASSIGNED",
+                to: redo.technician.phone,
+                bookingId: redo.id,
+                vars: [redo.bookingRef, redo.serviceType, redo.town, arrival, absoluteUrl("/technician")],
+            }),
         ]);
     });
 }
@@ -219,7 +264,12 @@ export async function notifyWarrantyRejected(claimId: string): Promise<void> {
         const claim = await db.warrantyClaim.findUnique({ where: { id: claimId }, include: { originalBooking: true } });
         if (!claim) return;
         const b = claim.originalBooking;
-        await dispatch({ template: "WARRANTY_REJECTED", to: b.mobile, bookingId: b.id, vars: [firstName(b.customerName), b.bookingRef, claim.rejectReason ?? "Not covered", BUSINESS.phone] });
+        await dispatch({
+            template: "WARRANTY_REJECTED",
+            to: b.mobile,
+            bookingId: b.id,
+            vars: [firstName(b.customerName), b.bookingRef, claim.rejectReason ?? "Not covered", BUSINESS.phone],
+        });
     });
 }
 
@@ -262,7 +312,11 @@ export async function listNotifications(
     const q = options.q?.trim();
     if (q) {
         // A phone number (or part of it) or a booking reference such as PCC-AB12CD.
-        const refs = await db.booking.findMany({ where: { bookingRef: { contains: q, mode: "insensitive" }, ...storeOnlyWhere(scope) }, select: { id: true }, take: 50 });
+        const refs = await db.booking.findMany({
+            where: { bookingRef: { contains: q, mode: "insensitive" }, ...storeOnlyWhere(scope) },
+            select: { id: true },
+            take: 50,
+        });
         filters.push({ OR: [{ to: { contains: q.replace(/\D/g, "") || q } }, ...(refs.length ? [{ bookingId: { in: refs.map((r) => r.id) } }] : [])] });
     }
     const where: Prisma.NotificationLogWhereInput = { ...base, ...(filters.length ? { AND: filters } : {}) };
@@ -295,7 +349,7 @@ export async function listNotifications(
                 body: r.body,
                 attempts: r.attempts,
                 bookingId: r.bookingId,
-                bookingRef: r.bookingId ? refOf.get(r.bookingId) ?? null : null,
+                bookingRef: r.bookingId ? (refOf.get(r.bookingId) ?? null) : null,
             };
         }),
         counts: { all: count("SENT") + count("FAILED") + count("SKIPPED"), SENT: count("SENT"), FAILED: count("FAILED"), SKIPPED: count("SKIPPED") },
@@ -307,7 +361,12 @@ export async function listNotifications(
 
 // Tries every failed message again, oldest first, up to a limit so one tap cannot run for long. Messages that were not sent because SMS is off are left alone.
 export async function resendAllFailed(scope: AdminScope): Promise<{ tried: number; sent: number }> {
-    const rows = await db.notificationLog.findMany({ where: { ...storeOnlyWhere(scope), status: "FAILED" }, orderBy: { createdAt: "asc" }, take: 20, select: { id: true } });
+    const rows = await db.notificationLog.findMany({
+        where: { ...storeOnlyWhere(scope), status: "FAILED" },
+        orderBy: { createdAt: "asc" },
+        take: 20,
+        select: { id: true },
+    });
     let sent = 0;
     for (const row of rows) {
         const result = await resendNotification(scope, row.id);

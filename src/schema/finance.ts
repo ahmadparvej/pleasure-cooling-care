@@ -1,7 +1,10 @@
-import { z } from "zod";
+import { z } from "./z";
 
 const money = (label: string) =>
-    z.number({ invalid_type_error: `Enter ${label}` }).finite().multipleOf(0.01, "At most 2 decimal places");
+    z
+        .number({ error: `Enter ${label}` })
+        .finite()
+        .multipleOf(0.01, "At most 2 decimal places");
 
 export const ExpenseInputSchema = z.object({
     category: z.string().trim().min(2, "Enter a category").max(60),
@@ -21,8 +24,8 @@ export const SettlementInputSchema = z.object({
 });
 
 export const AmountsCorrectionSchema = z.object({
-    laborAmount: z.number({ invalid_type_error: "Enter the service charge" }).int("Whole rupees only").min(0).max(1000000),
-    partsAmount: z.number({ invalid_type_error: "Enter the parts amount" }).int("Whole rupees only").min(0).max(1000000),
-    amountCollected: z.number({ invalid_type_error: "Enter the cash collected" }).int("Whole rupees only").min(0).max(1000000),
+    laborAmount: z.number({ error: "Enter the service charge" }).int("Whole rupees only").min(0).max(1000000),
+    partsAmount: z.number({ error: "Enter the parts amount" }).int("Whole rupees only").min(0).max(1000000),
+    amountCollected: z.number({ error: "Enter the cash collected" }).int("Whole rupees only").min(0).max(1000000),
     note: z.string().trim().min(3, "Tell us why the amounts are being corrected").max(200),
 });

@@ -102,8 +102,7 @@ function toDetail(b: NonNullable<BookingRow>): JobDetail {
     };
 }
 
-const byWhen = (a: JobListItem, b: JobListItem) =>
-    a.date === b.date ? slotToMinutes(a.time) - slotToMinutes(b.time) : a.date.localeCompare(b.date);
+const byWhen = (a: JobListItem, b: JobListItem) => (a.date === b.date ? slotToMinutes(a.time) - slotToMinutes(b.time) : a.date.localeCompare(b.date));
 
 export async function listJobs(technicianId: string): Promise<{ upcoming: JobListItem[]; ongoing: JobListItem[]; completed: JobListItem[] }> {
     const [open, completed] = await Promise.all([
@@ -150,9 +149,7 @@ export async function updateJobStatus(technicianId: string, id: string, raw: unk
         data = { technicianNotes: update.reason };
         note = update.reason;
     } else if (update.status === "COMPLETED") {
-        const service = current.serviceId
-            ? await db.service.findUnique({ where: { id: current.serviceId }, select: { warrantyDurationDays: true } })
-            : null;
+        const service = current.serviceId ? await db.service.findUnique({ where: { id: current.serviceId }, select: { warrantyDurationDays: true } }) : null;
         const days = service?.warrantyDurationDays ?? 0;
         // The store's terms at this moment. A free guarantee re-service earns nothing.
         const terms = await getStoreTerms(current.storeId, !!current.warrantyClaimOfId);
@@ -190,13 +187,26 @@ export async function updateJobStatus(technicianId: string, id: string, raw: unk
             await recomputeTechnicianStats(tx, technicianId);
             if (commission > 0) {
                 await tx.ledgerEntry.create({
-                    data: { technicianId, storeId: current.storeId, bookingId: id, type: "COMMISSION_OWED", amount: commission.toFixed(2), note: commissionText },
+                    data: {
+                        technicianId,
+                        storeId: current.storeId,
+                        bookingId: id,
+                        type: "COMMISSION_OWED",
+                        amount: commission.toFixed(2),
+                        note: commissionText,
+                    },
                 });
             }
             // A co-admin's store also owes the owner their share. In the owner's own store there is no second step.
             if (!inMainStore && ownerShare > 0) {
                 await tx.storeLedgerEntry.create({
-                    data: { storeId: current.storeId, bookingId: id, type: "OWNER_SHARE_OWED", amount: ownerShare.toFixed(2), note: `Owner share of ${current.bookingRef}` },
+                    data: {
+                        storeId: current.storeId,
+                        bookingId: id,
+                        type: "OWNER_SHARE_OWED",
+                        amount: ownerShare.toFixed(2),
+                        note: `Owner share of ${current.bookingRef}`,
+                    },
                 });
             }
         }
@@ -221,7 +231,8 @@ export async function requestReassignment(technicianId: string, id: string, raw:
 
     const current = await loadRow(technicianId, id);
     if (!current) return fail("not_found", "Job not found");
-    if (!CAN_HAND_BACK.includes(current.status)) return fail("too_late", "Work has already started on this job, so it cannot be handed back. Please call the office.");
+    if (!CAN_HAND_BACK.includes(current.status))
+        return fail("too_late", "Work has already started on this job, so it cannot be handed back. Please call the office.");
     if (current.reassignRequestedAt) return fail("already_requested", "The office already knows. They will reassign this job.");
 
     const flagged = await db.$transaction(async (tx) => {
@@ -232,13 +243,27 @@ export async function requestReassignment(technicianId: string, id: string, raw:
         });
         if (result.count === 0) return false;
         await tx.bookingStatusHistory.create({
-            data: { bookingId: id, fromStatus: current.status, toStatus: current.status, changedByType: "technician", changedById: technicianId, note: `Cannot attend, asked the office to reassign: ${parsed.data.reason}` },
+            data: {
+                bookingId: id,
+                fromStatus: current.status,
+                toStatus: current.status,
+                changedByType: "technician",
+                changedById: technicianId,
+                note: `Cannot attend, asked the office to reassign: ${parsed.data.reason}`,
+            },
         });
         return true;
     });
     if (!flagged) return fail("conflict", "This job was just updated. Please refresh.");
 
-    await logAudit({ actorType: "technician", actorId: technicianId, action: "booking.reassignRequest", entity: "Booking", entityId: id, after: { reason: parsed.data.reason } });
+    await logAudit({
+        actorType: "technician",
+        actorId: technicianId,
+        action: "booking.reassignRequest",
+        entity: "Booking",
+        entityId: id,
+        after: { reason: parsed.data.reason },
+    });
     await notifyReassignRequest(id);
 
     const fresh = await loadRow(technicianId, id);

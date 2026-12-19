@@ -21,7 +21,11 @@ const RANK_STYLE: Record<TechnicianListItem["rank"], string> = {
 const RANK_LABEL: Record<TechnicianListItem["rank"], string> = { BRONZE: "Bronze", SILVER: "Silver", GOLD: "Gold", DIAMOND: "Diamond" };
 
 function StatusPill({ t }: { t: TechnicianListItem }) {
-  const [label, cls] = t.isLocked ? ["Locked", "bg-red-100 text-red-800"] : t.isActive ? ["Active", "bg-emerald-100 text-emerald-800"] : ["Inactive", "bg-slate-200 text-slate-700"];
+  const [label, cls] = t.isLocked
+    ? ["Locked", "bg-red-100 text-red-800"]
+    : t.isActive
+      ? ["Active", "bg-emerald-100 text-emerald-800"]
+      : ["Inactive", "bg-slate-200 text-slate-700"];
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${cls}`}>{label}</span>;
 }
 
@@ -53,7 +57,15 @@ export default function TechniciansPage() {
       />
 
       <div className="mb-3">
-        <Chips<"team" | "free"> label="View" value={view} onChange={setView} options={[{ key: "team", label: "Team" }, { key: "free", label: "Who is free" }]} />
+        <Chips<"team" | "free">
+          label="View"
+          value={view}
+          onChange={setView}
+          options={[
+            { key: "team", label: "Team" },
+            { key: "free", label: "Who is free" },
+          ]}
+        />
       </div>
 
       {view === "free" ? (

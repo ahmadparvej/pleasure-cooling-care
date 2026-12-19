@@ -18,7 +18,8 @@ const FILTERS: { key: ClaimStatusValue; label: string }[] = [
 
 const REJECT_REASONS = ["Not related to our work", "Outside the guarantee terms", "Already fixed", "Could not reach the customer"];
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 function ClaimCard({ claim, onDone }: { claim: ClaimItem; onDone: () => void }) {
   const [mode, setMode] = useState<"none" | "approve" | "reject">("none");
@@ -72,7 +73,10 @@ function ClaimCard({ claim, onDone }: { claim: ClaimItem; onDone: () => void }) 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold text-slate-900">
-            {claim.serviceType} <span className="font-normal text-slate-500">({CATEGORY_LABELS[claim.applianceCategory]}, {claim.town})</span>
+            {claim.serviceType}{" "}
+            <span className="font-normal text-slate-500">
+              ({CATEGORY_LABELS[claim.applianceCategory]}, {claim.town})
+            </span>
           </p>
           <Link href={`/admin/bookings/${claim.originalBookingId}`} className="font-mono text-xs text-blue-700 hover:underline">
             {claim.bookingRef}
@@ -144,7 +148,12 @@ function ClaimCard({ claim, onDone }: { claim: ClaimItem; onDone: () => void }) 
               <label htmlFor={`tech-${claim.id}`} className="text-xs font-medium">
                 The original technician is not available. Choose another.
               </label>
-              <select id={`tech-${claim.id}`} value={technicianId} onChange={(e) => setTechnicianId(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm">
+              <select
+                id={`tech-${claim.id}`}
+                value={technicianId}
+                onChange={(e) => setTechnicianId(e.target.value)}
+                className="h-10 rounded-md border bg-background px-3 text-sm"
+              >
                 <option value="">Choose a technician</option>
                 {technicians.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -176,12 +185,7 @@ function ClaimCard({ claim, onDone }: { claim: ClaimItem; onDone: () => void }) 
             Reason (sent to the customer)
           </label>
           <Input id={`reason-${claim.id}`} className="h-10" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />
-          <Chips
-            label="Quick reasons"
-            value={reason}
-            onChange={setReason}
-            options={REJECT_REASONS.map((r) => ({ key: r, label: r }))}
-          />
+          <Chips label="Quick reasons" value={reason} onChange={setReason} options={REJECT_REASONS.map((r) => ({ key: r, label: r }))} />
           {error && (
             <p role="alert" className="text-xs text-red-600">
               {error}

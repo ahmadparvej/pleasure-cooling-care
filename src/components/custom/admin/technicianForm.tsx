@@ -4,7 +4,15 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
-import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { MdWhatsapp } from "react-icons/md";
 import { BUSINESS } from "@/constants/business";
@@ -20,7 +28,8 @@ import type { StoreItem } from "@/lib/domain/stores";
 const selectClass =
   "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
-const randomPin = () => String(Math.floor(100000 + Math.random() * 900000));
+// The browser's secure random numbers: Math.random can be predicted, and this PIN opens a technician's account.
+const randomPin = () => String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -299,10 +308,24 @@ export default function TechnicianForm({ technician }: { technician?: Technician
         <CardContent className="grid gap-4 px-3 pb-3 sm:grid-cols-2">
           <div className="flex items-center gap-3 sm:col-span-2">
             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border bg-slate-100">
-              {form.photo ? <Image src={form.photo} alt="" fill sizes="80px" className="object-cover" unoptimized /> : <span className="flex h-full items-center justify-center text-2xl font-semibold text-slate-400">{form.name.trim()[0]?.toUpperCase() ?? "?"}</span>}
+              {form.photo ? (
+                <Image src={form.photo} alt="" fill sizes="80px" className="object-cover" unoptimized />
+              ) : (
+                <span className="flex h-full items-center justify-center text-2xl font-semibold text-slate-400">
+                  {form.name.trim()[0]?.toUpperCase() ?? "?"}
+                </span>
+              )}
             </div>
             <div className="grid gap-1">
-              <input ref={photoRef} id="t-photo" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
+              <input
+                ref={photoRef}
+                id="t-photo"
+                aria-label="Technician photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])}
+              />
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={uploading === "photo"} onClick={() => photoRef.current?.click()}>
                   <ImagePlus className="mr-1 h-4 w-4" aria-hidden="true" /> {uploading === "photo" ? "Uploading..." : form.photo ? "Change photo" : "Add photo"}
@@ -365,7 +388,11 @@ export default function TechnicianForm({ technician }: { technician?: Technician
             <Field
               id="t-pin"
               label={technician ? "New PIN" : "PIN"}
-              hint={technician ? "Leave blank to keep the current PIN. Setting one signs the technician out everywhere." : "6 to 10 digits. Tell the technician; it cannot be viewed again."}
+              hint={
+                technician
+                  ? "Leave blank to keep the current PIN. Setting one signs the technician out everywhere."
+                  : "6 to 10 digits. Tell the technician; it cannot be viewed again."
+              }
             >
               <div className="flex gap-2">
                 <Input id="t-pin" inputMode="numeric" autoComplete="off" {...bind("pin")} />
@@ -395,7 +422,12 @@ export default function TechnicianForm({ technician }: { technician?: Technician
 
           {isOwner && stores.length > 1 && (
             <Field id="t-store" label="Store" hint="Which store this technician belongs to. They pay this store, and work only in its cities.">
-              <select id="t-store" value={form.storeId} onChange={(e) => changeStore(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+              <select
+                id="t-store"
+                value={form.storeId}
+                onChange={(e) => changeStore(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
                 {stores.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -469,7 +501,15 @@ export default function TechnicianForm({ technician }: { technician?: Technician
             {technician ? (
               <>
                 <p className="mb-2 text-xs text-muted-foreground">Private. Only admins who can see this technician can open it.</p>
-                <input ref={idRef} id="t-idfile" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadId(e.target.files[0])} />
+                <input
+                  ref={idRef}
+                  id="t-idfile"
+                  aria-label="ID document photo"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={(e) => e.target.files?.[0] && uploadId(e.target.files[0])}
+                />
                 <div className="flex flex-wrap items-center gap-2">
                   {hasIdProof && (
                     <Button asChild type="button" variant="outline" size="sm">
@@ -511,7 +551,12 @@ export default function TechnicianForm({ technician }: { technician?: Technician
           <span />
         )}
         <div className="flex gap-3">
-          <Button type="button" variant="outline" onClick={() => router.push(technician ? `/admin/technicians/${technician.id}` : "/admin/technicians")} disabled={saving}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.push(technician ? `/admin/technicians/${technician.id}` : "/admin/technicians")}
+            disabled={saving}
+          >
             Cancel
           </Button>
           <Button type="submit" disabled={saving}>

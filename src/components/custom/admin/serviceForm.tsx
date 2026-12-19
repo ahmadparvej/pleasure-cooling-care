@@ -14,7 +14,8 @@ import type { ServiceItem } from "@/types/service";
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
 const GUARANTEE_CHOICES = [0, 7, 15, 30, 90];
-const fieldClass = "flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const fieldClass =
+  "flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function Field({ id, label, error, hint, children }: { id?: string; label: string; error?: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -55,10 +56,12 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
   const [uploading, setUploading] = useState(false);
   const [dirty, setDirty] = useState(!!copyOf);
 
-  const touch = <T,>(set: (v: T) => void) => (v: T) => {
-    set(v);
-    setDirty(true);
-  };
+  const touch =
+    <T,>(set: (v: T) => void) =>
+    (v: T) => {
+      set(v);
+      setDirty(true);
+    };
 
   const pickCategory = (c: ApplianceCategoryValue) => {
     setCategory(c);
@@ -101,7 +104,15 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const desc = bullets.map((b) => b.trim()).filter(Boolean);
-    const common = { applianceCategory: category, serviceType: name, price: price === "" ? NaN : Number(price), warrantyDurationDays: days === "" ? NaN : Number(days), image, desc, isActive };
+    const common = {
+      applianceCategory: category,
+      serviceType: name,
+      price: price === "" ? NaN : Number(price),
+      warrantyDurationDays: days === "" ? NaN : Number(days),
+      image,
+      desc,
+      isActive,
+    };
     const payload = editing ? { ...common, applianceSubType: subTypes[0] } : { ...common, applianceSubTypes: subTypes };
 
     const parsed = (editing ? ServiceInputSchema : ServiceCreateSchema).safeParse(payload);
@@ -170,7 +181,10 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
       <button type="button" onClick={cancel} className="mb-1 inline-flex items-center gap-1 text-sm text-blue-700">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Services
       </button>
-      <PageTitle title={editing ? "Edit service" : copyOf ? "Copy service" : "Add service"} sub={copyOf ? `Copied from ${copyOf.serviceType} (${copyOf.applianceSubType}). Choose the type it is for.` : undefined} />
+      <PageTitle
+        title={editing ? "Edit service" : copyOf ? "Copy service" : "Add service"}
+        sub={copyOf ? `Copied from ${copyOf.serviceType} (${copyOf.applianceSubType}). Choose the type it is for.` : undefined}
+      />
 
       <div className="grid gap-3">
         <Panel title="What it is">
@@ -185,7 +199,11 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
               </select>
             </Field>
 
-            <Field label={editing ? "Type" : "Types this service is for"} error={errors.applianceSubTypes ?? errors.applianceSubType} hint={editing ? undefined : "Tick every type it applies to. One service is created for each."}>
+            <Field
+              label={editing ? "Type" : "Types this service is for"}
+              error={errors.applianceSubTypes ?? errors.applianceSubType}
+              hint={editing ? undefined : "Tick every type it applies to. One service is created for each."}
+            >
               <div className="flex flex-wrap gap-2" role="group" aria-label="Types">
                 {SUB_TYPES[category].map((t) => {
                   const on = subTypes.includes(t);
@@ -208,7 +226,12 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
               <Input id="name" className="h-11" placeholder="e.g. AC Repair" value={name} onChange={(e) => touch(setName)(e.target.value)} maxLength={80} />
               <div className="mt-1 flex flex-wrap gap-1.5">
                 {SERVICE_TYPE_SUGGESTIONS[category].map((s) => (
-                  <button key={s} type="button" onClick={() => touch(setName)(s)} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-200">
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => touch(setName)(s)}
+                    className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-200"
+                  >
                     {s}
                   </button>
                 ))}
@@ -220,13 +243,41 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
         <Panel title="Price and guarantee">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field id="price" label="Price (₹)" error={errors.price}>
-              <Input id="price" type="number" inputMode="numeric" min={0} className="h-11" value={price} onFocus={(e) => e.target.select()} onChange={(e) => touch(setPrice)(e.target.value)} />
+              <Input
+                id="price"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                className="h-11"
+                value={price}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => touch(setPrice)(e.target.value)}
+              />
             </Field>
-            <Field id="days" label="Guarantee (days)" error={errors.warrantyDurationDays} hint="0 means no guarantee. Customers can claim a free re-service while it runs.">
-              <Input id="days" type="number" inputMode="numeric" min={0} className="h-11" value={days} onFocus={(e) => e.target.select()} onChange={(e) => touch(setDays)(e.target.value)} />
+            <Field
+              id="days"
+              label="Guarantee (days)"
+              error={errors.warrantyDurationDays}
+              hint="0 means no guarantee. Customers can claim a free re-service while it runs."
+            >
+              <Input
+                id="days"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                className="h-11"
+                value={days}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => touch(setDays)(e.target.value)}
+              />
               <div className="mt-1 flex flex-wrap gap-1.5">
                 {GUARANTEE_CHOICES.map((d) => (
-                  <button key={d} type="button" onClick={() => touch(setDays)(String(d))} className={`rounded-full px-2.5 py-1 text-xs ${Number(days) === d && days !== "" ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700"}`}>
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => touch(setDays)(String(d))}
+                    className={`rounded-full px-2.5 py-1 text-xs ${Number(days) === d && days !== "" ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700"}`}
+                  >
                     {d === 0 ? "None" : `${d} days`}
                   </button>
                 ))}
@@ -242,7 +293,14 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
                 <label htmlFor={`bullet-${i}`} className="sr-only">
                   Point {i + 1}
                 </label>
-                <Input id={`bullet-${i}`} className="h-11" value={b} maxLength={300} placeholder="e.g. Free visit and diagnosis" onChange={(e) => setBullet(i, e.target.value)} />
+                <Input
+                  id={`bullet-${i}`}
+                  className="h-11"
+                  value={b}
+                  maxLength={300}
+                  placeholder="e.g. Free visit and diagnosis"
+                  onChange={(e) => setBullet(i, e.target.value)}
+                />
                 <button
                   type="button"
                   aria-label={`Remove point ${i + 1}`}
@@ -275,13 +333,29 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
               <Image src={image || FALLBACK_IMAGE} alt="" fill sizes="96px" className="object-cover" unoptimized />
             </div>
             <div className="grid min-w-0 flex-1 gap-2">
-              <input ref={fileRef} id="service-image" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+              <input
+                ref={fileRef}
+                id="service-image"
+                aria-label="Service photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
+              />
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
                   <ImagePlus className="mr-1 h-4 w-4" aria-hidden="true" /> {uploading ? "Uploading..." : image ? "Change photo" : "Upload photo"}
                 </Button>
                 {image && (
-                  <Button type="button" variant="ghost" size="sm" onClick={() => { setImage(""); setDirty(true); }}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setImage("");
+                      setDirty(true);
+                    }}
+                  >
                     Remove
                   </Button>
                 )}
@@ -292,7 +366,13 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
               </button>
               {useLink && (
                 <Field id="image-link" label="Image link" error={errors.image}>
-                  <Input id="image-link" className="h-11" placeholder="https://... or /image.jpg" value={image} onChange={(e) => touch(setImage)(e.target.value)} />
+                  <Input
+                    id="image-link"
+                    className="h-11"
+                    placeholder="https://... or /image.jpg"
+                    value={image}
+                    onChange={(e) => touch(setImage)(e.target.value)}
+                  />
                 </Field>
               )}
               {!useLink && errors.image && (
@@ -310,7 +390,14 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
               <span className="font-medium">{isActive ? "Shown on the website and open for bookings" : "Hidden from the website"}</span>
               <span className="block text-xs text-slate-500">Hide a service you do not offer for now. You can show it again any time.</span>
             </span>
-            <button type="button" role="switch" aria-checked={isActive} aria-label="Show on the website" onClick={() => touch(setIsActive)(!isActive)} className={`relative h-7 w-12 shrink-0 rounded-full ${isActive ? "bg-emerald-600" : "bg-slate-300"}`}>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isActive}
+              aria-label="Show on the website"
+              onClick={() => touch(setIsActive)(!isActive)}
+              className={`relative h-7 w-12 shrink-0 rounded-full ${isActive ? "bg-emerald-600" : "bg-slate-300"}`}
+            >
               <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${isActive ? "left-[22px]" : "left-0.5"}`} />
             </button>
           </label>

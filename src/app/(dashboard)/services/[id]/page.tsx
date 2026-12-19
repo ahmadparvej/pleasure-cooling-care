@@ -18,10 +18,6 @@ import { discountPercent, groupPriceLabel, groupServices, strikeoutPrice, type S
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
 
-// The owner's stated target rating — a fixed marketing number, independent of the real review count.
-// Kept the same value used on the card grid so the two never disagree.
-const RATING = 4.5;
-
 const PROCESS_STEPS = [
   { title: "Add to cart", text: "Choose this service (and quantity, if you need more than one) and add it to your cart." },
   { title: "Checkout once", text: "Share your address, date and time once for everything in your cart." },
@@ -29,7 +25,7 @@ const PROCESS_STEPS = [
   { title: "Technician visits", text: "Our technician arrives, checks the appliance, and completes the work." },
 ];
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 async function loadGroup(id: string): Promise<{ group: ServiceGroup; allGroups: ServiceGroup[] } | null> {
   const services = await getStorefrontServices();
@@ -39,7 +35,7 @@ async function loadGroup(id: string): Promise<{ group: ServiceGroup; allGroups: 
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const data = await loadGroup(params.id);
+  const data = await loadGroup((await params).id);
   if (!data) return {};
   const { group } = data;
   return {
@@ -51,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ServiceDetailsPage({ params }: Props) {
-  const data = await loadGroup(params.id);
+  const data = await loadGroup((await params).id);
   if (!data) notFound();
   const { group } = data;
 
@@ -59,18 +55,19 @@ export default async function ServiceDetailsPage({ params }: Props) {
 
   const pricesVary = !group.prices.every((p) => p === group.prices[0]);
   const categoryReviews = reviewsData.reviews.filter((r) => r.applianceCategory === group.category);
-  const categorySummary = {
-    count: categoryReviews.length,
-    average: categoryReviews.length ? Math.round((categoryReviews.reduce((s, r) => s + r.rating, 0) / categoryReviews.length) * 10) / 10 : 0,
-  };
+  const categorySummary = reviewsData.byCategory[group.category] ?? { count: 0, average: 0 };
   const categoryTechnicians = technicians.filter((t) => t.specializations.includes(group.category));
   const content = CATEGORY_CONTENT[group.category];
   const where = areas.map((a) => a.district).join(" & ") || "your area";
-  const faqs = buildFaqs(where, areas.map((a) => a.district), group.category);
+  const faqs = buildFaqs(
+    where,
+    areas.map((a) => a.district),
+    group.category,
+  );
   const isWallMounted = (["AC", "GEYSER"] as ApplianceCategoryValue[]).includes(group.category);
 
   return (
-    <div>
+    <main>
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/home" },
@@ -105,7 +102,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
           {categorySummary.count > 0 && (
             <div className="mt-1 flex items-center gap-1">
               <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
-              <span className="text-sm font-semibold text-slate-700">{RATING}</span>
+              <span className="text-sm font-semibold text-slate-700">{categorySummary.average.toFixed(1)}</span>
               <span className="text-sm text-muted-foreground">
                 ({categorySummary.count} {categorySummary.count === 1 ? "review" : "reviews"})
               </span>
@@ -194,14 +191,16 @@ export default async function ServiceDetailsPage({ params }: Props) {
           What&apos;s included
         </h2>
         <ul className="mt-2 grid gap-1.5">
-          {["Diagnosis by a trained technician before any repair starts", "Spare parts cost (if needed) confirmed with you before work begins", "Clean-up of the work area once the job is done"].map(
-            (line) => (
-              <li key={line} className="flex items-start gap-2 text-sm text-slate-700">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-                <span>{line}</span>
-              </li>
-            )
-          )}
+          {[
+            "Diagnosis by a trained technician before any repair starts",
+            "Spare parts cost (if needed) confirmed with you before work begins",
+            "Clean-up of the work area once the job is done",
+          ].map((line) => (
+            <li key={line} className="flex items-start gap-2 text-sm text-slate-700">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span>{line}</span>
+            </li>
+          ))}
         </ul>
       </section>
 
@@ -241,6 +240,6 @@ export default async function ServiceDetailsPage({ params }: Props) {
       <OurProfessionals technicians={categoryTechnicians} />
       <FaqList faqs={faqs} />
       <ReviewsSection reviews={categoryReviews} summary={categorySummary} heading={`${CATEGORY_LABELS[group.category]} customer reviews`} />
-    </div>
+    </main>
   );
 }
