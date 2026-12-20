@@ -45,7 +45,7 @@ function AlertForm({ data }: { data: Loaded }) {
           {...form.bind("alert-phone", "adminAlertPhone", asTrimmed)}
         />
       </Field>
-      <p className={`rounded-md px-2.5 py-1.5 text-xs ${data.smsConfigured ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
+      <p className={`rounded-md px-2.5 py-1.5 text-xs ${data.smsConfigured ? "bg-slate-50 text-slate-700" : "bg-blue-50 text-blue-900"}`}>
         {data.smsConfigured ? "SMS is switched on." : "SMS is not set up on the server yet, so alerts are recorded in Messages but not sent."}
       </p>
       <SaveButton saving={saving} />

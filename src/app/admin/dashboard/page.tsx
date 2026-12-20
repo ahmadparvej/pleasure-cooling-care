@@ -27,7 +27,7 @@ const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 function Alert({ href, Icon, children }: { href: string; Icon: React.ElementType; children: React.ReactNode }) {
   return (
-    <Link href={href} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
+    <Link href={href} className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-900">
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="min-w-0 flex-1">{children}</span>
       <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -50,7 +50,7 @@ function Bars({ data }: { data: DashboardStats["chart"] }) {
           </div>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-slate-500">
+      <div className="mt-1 flex justify-between text-[11px] text-slate-500">
         <span>{data[0]?.date}</span>
         <span>Today</span>
       </div>
@@ -117,7 +117,7 @@ export default function Dashboard() {
           value={stats.counts.new}
           note="Waiting for a technician"
           Icon={ClipboardList}
-          tone={stats.counts.new > 0 ? "blue" : "slate"}
+          tone={stats.counts.new > 0 ? "strong" : "plain"}
           href="/admin/bookings"
         />
         <StatTile
@@ -125,7 +125,7 @@ export default function Dashboard() {
           value={stats.counts.active}
           note={`${stats.technicians.busy} of ${stats.technicians.active} technicians busy`}
           Icon={CalendarClock}
-          tone="amber"
+          tone="strong"
           href="/admin/bookings"
         />
         <StatTile
@@ -133,7 +133,7 @@ export default function Dashboard() {
           value={rupees(stats.today.collected)}
           note={`${stats.today.completed} done · ${stats.today.newBookings} new today`}
           Icon={IndianRupee}
-          tone="green"
+          tone="strong"
           href="/admin/finance"
         />
         <StatTile
@@ -141,7 +141,7 @@ export default function Dashboard() {
           value={rupees(stats.month.collected)}
           note={`${stats.month.completed} jobs completed`}
           Icon={TrendingUp}
-          tone="slate"
+          tone="plain"
           href="/admin/finance"
         />
       </div>
@@ -208,7 +208,7 @@ export default function Dashboard() {
                         <span className="truncate font-medium">{t.name}</span>
                       </span>
                       <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${t.openJobs > 0 ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${t.openJobs > 0 ? "bg-blue-100 text-blue-800" : "bg-emerald-100 text-emerald-800"}`}
                       >
                         {t.openJobs > 0 ? `${t.openJobs} open` : "Free"}
                       </span>

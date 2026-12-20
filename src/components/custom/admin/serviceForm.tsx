@@ -291,7 +291,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
               aria-checked={isActive}
               aria-label="Show on the website"
               onClick={() => change("isActive", !isActive)}
-              className={`relative h-7 w-12 shrink-0 rounded-full ${isActive ? "bg-emerald-600" : "bg-slate-300"}`}
+              className={`relative h-7 w-12 shrink-0 rounded-full ${isActive ? "bg-blue-700" : "bg-slate-300"}`}
             >
               <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${isActive ? "left-[22px]" : "left-0.5"}`} />
             </button>
@@ -304,7 +304,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
               <p className="text-sm font-semibold">
                 {name || "Service name"} <span className="text-xs font-normal text-slate-500">({subTypes.join(" / ") || "type"})</span>
               </p>
-              <p className="text-sm font-semibold text-green-600">₹ {price || 0}</p>
+              <p className="text-sm font-semibold text-slate-900">₹ {price || 0}</p>
               {days > 0 && (
                 <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-600">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> {days}-day guarantee

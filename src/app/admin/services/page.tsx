@@ -34,7 +34,7 @@ function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: 
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!on)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${on ? "bg-emerald-600" : "bg-slate-300"}`}
+      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${on ? "bg-blue-700" : "bg-slate-300"}`}
     >
       <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
     </button>
@@ -250,7 +250,7 @@ export default function ServicesPage() {
               <h2 id={`h-${g.category}`} className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 {CATEGORY_LABELS[g.category]} · {g.items.length}
               </h2>
-              <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
                 {g.items.map((s) => (
                   <li
                     key={s.id}
@@ -295,7 +295,7 @@ export default function ServicesPage() {
                           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                           {s.warrantyDurationDays ? `${s.warrantyDurationDays}-day guarantee` : "No guarantee"}
                         </span>
-                        <span className="ml-2 text-slate-400">
+                        <span className="ml-2 text-slate-600">
                           {s.bookingCount} {s.bookingCount === 1 ? "booking" : "bookings"}
                         </span>
                       </div>

@@ -257,7 +257,7 @@ export default function TrackPage() {
           const Icon = style.icon;
           return (
             <Card key={b.id}>
-              <CardContent className="p-4 grid gap-2">
+              <CardContent className="grid grid-cols-1 gap-2 p-4">
                 <div>
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${style.className}`}>
                     <Icon aria-hidden="true" className="h-4 w-4" />
@@ -338,7 +338,7 @@ export default function TrackPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="mt-2"
+                        className="mt-2 h-auto min-h-9 whitespace-normal py-1.5"
                         onClick={() => {
                           setClaimError("");
                           setReference("");

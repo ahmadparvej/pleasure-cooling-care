@@ -73,7 +73,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
       </div>
 
       {booking.reassignReason && (
-        <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900">
+        <div role="alert" className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
           <p className="font-semibold">{booking.technician?.name ?? "The technician"} cannot attend this job</p>
           <p>{booking.reassignReason}</p>
           <p className="mt-1 text-xs">Choose someone else below. Until you do, the job stays with them.</p>
@@ -81,7 +81,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
       )}
 
       {booking.status === "CANCELLED" && booking.cancelReason && (
-        <p className="rounded-md border border-gray-300 bg-gray-50 p-3 text-sm">Cancelled: {booking.cancelReason}</p>
+        <p className="rounded-md border border-slate-300 bg-slate-50 p-3 text-sm">Cancelled: {booking.cancelReason}</p>
       )}
 
       <div className="grid gap-3 lg:grid-cols-3">
@@ -100,7 +100,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
                     <>
                       <p className="text-lg font-bold">₹{booking.price}</p>
                       {booking.canEditPrice && (
-                        <button type="button" className="text-xs font-medium text-blue-700" onClick={() => setEditingPrice(true)}>
+                        <button type="button" className="tap text-xs font-medium text-blue-700" onClick={() => setEditingPrice(true)}>
                           Change price
                         </button>
                       )}
@@ -149,7 +149,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
             <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 p-3 pb-1">
               <CardTitle className="text-base">Customer</CardTitle>
               {booking.canEdit && !editOpen && (
-                <button type="button" className="text-xs font-medium text-blue-700" onClick={() => setEditOpen(true)}>
+                <button type="button" className="tap text-xs font-medium text-blue-700" onClick={() => setEditOpen(true)}>
                   Edit
                 </button>
               )}
@@ -161,7 +161,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
                 <>
                   <div>
                     <p className="font-medium">
-                      <Link href={`/admin/customers/${booking.mobile}`} className="text-blue-800 underline-offset-2 hover:underline">
+                      <Link href={`/admin/customers/${booking.mobile}`} className="text-blue-700 underline-offset-2 hover:underline">
                         {booking.customerName}
                       </Link>
                     </p>
@@ -237,11 +237,11 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
               {booking.technician ? (
                 <div className="text-sm">
                   <p className="font-medium">
-                    <Link href={`/admin/technicians/${booking.technician.id}`} className="text-blue-800 hover:underline">
+                    <Link href={`/admin/technicians/${booking.technician.id}`} className="inline-block min-h-6 text-blue-700 hover:underline">
                       {booking.technician.name}
                     </Link>
                   </p>
-                  <a className="text-blue-700" href={`tel:+91${booking.technician.phone}`}>
+                  <a className="inline-block min-h-6 text-blue-700" href={`tel:+91${booking.technician.phone}`}>
                     {booking.technician.phone}
                   </a>
                 </div>

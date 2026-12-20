@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const [services, areas] = await Promise.all([getStorefrontServices(), getStorefrontAreas()]);
   return (
-    <main>
+    <main className="mx-auto max-w-2xl">
       <h1 className="px-3 pb-2 pt-4 text-xl font-bold text-slate-900 sm:px-6">Checkout</h1>
       <CheckoutForm services={services} areas={areas} />
       {/* Always rendered (not gated on the cart being loaded) so this notice is present regardless of

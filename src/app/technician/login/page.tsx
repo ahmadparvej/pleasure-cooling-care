@@ -36,7 +36,7 @@ export default function TechnicianLoginPage() {
   });
 
   return (
-    <main className="min-h-screen bg-blue-800 px-4 py-10">
+    <main className="min-h-screen bg-blue-700 px-4 py-10">
       <div className="mx-auto max-w-sm">
         <p className="text-center text-sm text-blue-100">Pleasure Cooling Care</p>
         <h1 className="mt-1 mb-6 text-center text-2xl font-bold text-white">Technician login</h1>

@@ -123,7 +123,7 @@ export default function ExpensesPage() {
                 <p className="font-semibold text-slate-900">
                   {i.category}{" "}
                   <span
-                    className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-medium ${i.type === "AD_SPEND" ? "bg-violet-100 text-violet-800" : "bg-slate-100 text-slate-700"}`}
+                    className={`ml-1 rounded px-1.5 py-0.5 text-[11px] font-medium ${i.type === "AD_SPEND" ? "bg-blue-100 text-blue-800" : "bg-slate-100 text-slate-700"}`}
                   >
                     {i.type === "AD_SPEND" ? "Ad spend" : "Expense"}
                   </span>

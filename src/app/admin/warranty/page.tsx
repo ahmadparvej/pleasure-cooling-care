@@ -61,7 +61,7 @@ function ApproveForm({ claim, onClose }: { claim: ClaimItem; onClose: () => void
         </Field>
       )}
       <FieldError>{form.errors.root?.message}</FieldError>
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" size="sm" variant="outline" onClick={onClose} disabled={save.saving}>
           Back
         </Button>
@@ -93,7 +93,7 @@ function RejectForm({ claim, onClose }: { claim: ClaimItem; onClose: () => void 
       <Input className="h-10" maxLength={200} {...form.bind(`reason-${claim.id}`, "reason")} />
       <Chips label="Quick reasons" value={reason} onChange={(v) => form.setValue("reason", v)} options={REJECT_REASONS.map((r) => ({ key: r, label: r }))} />
       <FieldError>{form.error("reason") ?? form.errors.root?.message}</FieldError>
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" size="sm" variant="outline" onClick={onClose} disabled={save.saving}>
           Back
         </Button>
@@ -108,8 +108,8 @@ function RejectForm({ claim, onClose }: { claim: ClaimItem; onClose: () => void 
 function ClaimCard({ claim }: { claim: ClaimItem }) {
   const [mode, setMode] = useState<"none" | "approve" | "reject">("none");
   const STATUS_STYLE: Record<ClaimStatusValue, { edge: string; badge: string; label: string; Icon: React.ElementType }> = {
-    PENDING: { edge: "border-l-amber-400", badge: "bg-amber-100 text-amber-800", label: "Waiting", Icon: Clock },
-    APPROVED: { edge: "border-l-emerald-500", badge: "bg-emerald-100 text-emerald-800", label: "Approved", Icon: ShieldCheck },
+    PENDING: { edge: "border-l-blue-700", badge: "bg-amber-100 text-amber-800", label: "Waiting", Icon: Clock },
+    APPROVED: { edge: "border-l-blue-300", badge: "bg-emerald-100 text-emerald-800", label: "Approved", Icon: ShieldCheck },
     REJECTED: { edge: "border-l-slate-400", badge: "bg-slate-100 text-slate-700", label: "Declined", Icon: ShieldX },
   };
   const st = STATUS_STYLE[claim.status];
@@ -139,7 +139,7 @@ function ClaimCard({ claim }: { claim: ClaimItem }) {
         <dt className="text-muted-foreground">Customer</dt>
         <dd className="flex items-center gap-1.5">
           {claim.customerName}
-          <a className="inline-flex items-center gap-0.5 text-blue-700" href={`tel:+91${claim.mobile}`}>
+          <a className="inline-flex items-center gap-0.5 whitespace-nowrap text-blue-700" href={`tel:+91${claim.mobile}`}>
             <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" /> {claim.mobile}
           </a>
         </dd>

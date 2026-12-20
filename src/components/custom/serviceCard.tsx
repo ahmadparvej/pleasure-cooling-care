@@ -53,7 +53,7 @@ export function AddToCartButton({ group }: { group: ServiceGroup }) {
 
   if (group.subTypes.length > 1) {
     return (
-      <Button asChild variant="default" className="h-7 shrink-0 whitespace-nowrap px-3 text-[10px] sm:h-8 sm:text-xs">
+      <Button asChild variant="default" className="tap h-7 shrink-0 whitespace-nowrap px-3 text-[11px] sm:h-8 sm:text-xs">
         <Link href={`/services/${group.serviceIds[0]}`}>Add</Link>
       </Button>
     );
@@ -62,7 +62,7 @@ export function AddToCartButton({ group }: { group: ServiceGroup }) {
   return (
     <Button
       variant="default"
-      className="h-7 shrink-0 whitespace-nowrap px-3 text-[10px] sm:h-8 sm:text-xs"
+      className="tap h-7 shrink-0 whitespace-nowrap px-3 text-[11px] sm:h-8 sm:text-xs"
       onClick={() => {
         addToCart(group.serviceIds[0]);
         addedToast();
@@ -101,7 +101,7 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
 
             <div className="flex flex-1 flex-col gap-1 p-2.5">
               {showCategory && (
-                <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground sm:text-[10px]">{CATEGORY_LABELS[element.category]}</span>
+                <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground ">{CATEGORY_LABELS[element.category]}</span>
               )}
               <p className="text-xs font-semibold leading-tight text-slate-900 sm:text-sm">
                 {element.serviceType} <span className="font-normal text-muted-foreground">({element.subTypes.join(" / ")})</span>
@@ -109,10 +109,10 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
 
               <div className="mt-0.5 flex items-center justify-between gap-2">
                 <div>
-                  <p className={`text-[9px] leading-tight text-slate-400 sm:text-[10px] ${multi ? "" : "invisible"}`}>starts from</p>
+                  <p className={`text-[11px] leading-tight text-slate-500  ${multi ? "" : "invisible"}`}>starts from</p>
                   <div className="flex items-baseline gap-1.5">
                     <span className="whitespace-nowrap text-sm font-bold text-slate-900 sm:text-base">₹{minPrice}</span>
-                    <span className="whitespace-nowrap text-[10px] font-normal text-muted-foreground line-through sm:text-xs">
+                    <span className="whitespace-nowrap text-[11px] font-normal text-muted-foreground line-through sm:text-xs">
                       ₹{strikeoutPrice(element.prices)}
                     </span>
                   </div>
@@ -123,8 +123,8 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
               {reviewCount > 0 && (
                 <div className="mt-0.5 flex items-center gap-1">
                   <Star className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span className="text-[10px] font-semibold text-slate-700 sm:text-xs">{averageRating.toFixed(1)}</span>
-                  <span className="text-[10px] font-normal text-muted-foreground sm:text-xs">
+                  <span className="text-[11px] font-semibold text-slate-700 sm:text-xs">{averageRating.toFixed(1)}</span>
+                  <span className="text-[11px] font-normal text-muted-foreground sm:text-xs">
                     ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
                   </span>
                 </div>
@@ -133,7 +133,7 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
               {SHORT_FEATURES[element.serviceType] && (
                 <ul className="mt-0.5 grid gap-0.5">
                   {SHORT_FEATURES[element.serviceType].map((line) => (
-                    <li key={line} className="flex items-center gap-1 whitespace-nowrap text-[10px] font-normal text-slate-600 sm:text-xs">
+                    <li key={line} className="flex items-center gap-1 whitespace-nowrap text-[11px] font-normal text-slate-600 sm:text-xs">
                       <Check className="h-2.5 w-2.5 shrink-0 text-emerald-600" aria-hidden="true" />
                       <span>{line}</span>
                     </li>
@@ -141,15 +141,15 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
                 </ul>
               )}
 
-              <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 pt-1">
                 {element.warrantyDays > 0 ? (
-                  <span className="whitespace-nowrap text-[10px] font-medium text-emerald-600 sm:text-xs">{element.warrantyDays}-day guarantee</span>
+                  <span className="whitespace-nowrap text-[11px] font-medium text-emerald-700 sm:text-xs">{element.warrantyDays}-day guarantee</span>
                 ) : (
                   <span />
                 )}
                 <Link
                   href={`/services/${element.serviceIds[0]}`}
-                  className="whitespace-nowrap text-[10px] font-semibold text-blue-700 hover:underline sm:text-xs"
+                  className="tap whitespace-nowrap text-[11px] font-semibold text-blue-700 hover:underline sm:text-xs"
                 >
                   Details <span aria-hidden="true">&rarr;</span>
                 </Link>

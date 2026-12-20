@@ -210,8 +210,8 @@ export default function StoresPage() {
                   <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
                     <Building2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
                     {s.name}
-                    {s.isMain && <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-blue-800">Yours</span>}
-                    {!s.isActive && <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-700">Off</span>}
+                    {s.isMain && <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-blue-800">Yours</span>}
+                    {!s.isActive && <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-slate-700">Off</span>}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-600">{terms(s)}</p>
                 </div>
@@ -248,11 +248,11 @@ export default function StoresPage() {
               {!s.isMain && (
                 <Link
                   href={`/admin/stores/${s.id}`}
-                  className={`mt-2 flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${s.owesOwner > 0 ? "border-amber-300 bg-amber-50" : "bg-slate-50"}`}
+                  className={`mt-2 flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${s.owesOwner > 0 ? "border-blue-200 bg-blue-50" : "bg-slate-50"}`}
                 >
                   <span>
                     {isOwner ? "Owes you" : "Your store owes the owner"}
-                    <strong className={`ml-2 ${s.owesOwner > 0 ? "text-red-700" : ""}`}>{rupees(s.owesOwner)}</strong>
+                    <strong className={`ml-2 ${s.owesOwner > 0 ? "text-blue-900" : ""}`}>{rupees(s.owesOwner)}</strong>
                   </span>
                   <span className="inline-flex items-center gap-0.5 text-xs font-medium text-blue-700">
                     {isOwner ? "Record payment" : "See details"} <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -287,7 +287,7 @@ export default function StoresPage() {
                             </span>
                           </span>
                           <span className="flex shrink-0 items-center gap-2">
-                            {!ad.isActive && <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-700">Off</span>}
+                            {!ad.isActive && <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-slate-700">Off</span>}
                             {isOwner && (
                               <Button size="sm" variant="outline" onClick={() => setAdminSheet({ open: true, store: s, admin: ad })}>
                                 Edit

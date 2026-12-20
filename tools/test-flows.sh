@@ -40,6 +40,8 @@ npx tsx prisma/demo.ts >>"$LOG" 2>&1 || { tail -20 "$LOG"; exit 1; }
 echo "Database ready with sample data."
 
 # Always a new build: built pages remember the services of the database they were built with.
+# The same goes for answers kept from an earlier build, which belong to a database that is gone.
+rm -rf .next/cache/fetch-cache
 npx next build >"$LOG" 2>&1 || { tail -40 "$LOG"; exit 1; }
 echo "App built."
 npx next start -p "$PORT" -H 127.0.0.1 >"$LOG" 2>&1 &

@@ -46,9 +46,9 @@ export default function TechnicianLedgerPage(props: { params: Promise<{ id: stri
         }
       />
 
-      <div className={`mb-3 rounded-xl border p-3 ${ledger.balance > 0 ? "border-amber-300 bg-amber-50" : "bg-white"}`}>
+      <div className={`mb-3 rounded-xl border p-3 ${ledger.balance > 0 ? "border-blue-200 bg-blue-50" : "bg-white"}`}>
         <p className="text-xs text-slate-600">{ledger.balance > 0 ? "Owes the office" : ledger.balance < 0 ? "Office owes them" : "Settled"}</p>
-        <p className={`text-2xl font-bold ${ledger.balance > 0 ? "text-red-700" : ""}`}>{rupees(Math.abs(ledger.balance))}</p>
+        <p className={`text-2xl font-bold ${ledger.balance > 0 ? "text-blue-900" : ""}`}>{rupees(Math.abs(ledger.balance))}</p>
       </div>
 
       <Panel title="Record a payment" className="mb-3">

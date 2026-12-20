@@ -27,7 +27,7 @@ function JobRow({ j }: { j: ProfileJob }) {
     <RowCard href={`/admin/bookings/${j.id}`} tone={j.reassignRequested ? "alert" : undefined}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-blue-800">
+          <p className="text-sm font-semibold text-blue-700">
             {friendlyDay(j.date)}, {j.time}
           </p>
           <p className="text-sm font-medium leading-tight text-slate-900">
@@ -121,20 +121,20 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
       </div>
 
       <div className="mb-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <StatTile label="Jobs done" value={s.jobsDone} note={`${s.openJobs} open now`} Icon={ShieldCheck} tone="blue" />
-        <StatTile label="This month" value={s.monthJobs} note={`${rupees(s.monthCollected)} collected`} tone="green" />
+        <StatTile label="Jobs done" value={s.jobsDone} note={`${s.openJobs} open now`} Icon={ShieldCheck} tone="strong" />
+        <StatTile label="This month" value={s.monthJobs} note={`${rupees(s.monthCollected)} collected`} tone="strong" />
         <StatTile label="Commission" value={rupees(s.monthCommission)} note="This month" />
         <StatTile
           label={s.balance > 0 ? "Owes the store" : "Balance"}
           value={rupees(Math.abs(s.balance))}
           note={s.balance > 0 ? "Still to pay in" : s.balance < 0 ? "Store owes them" : "Settled"}
-          tone={s.balance > 0 ? "amber" : "slate"}
+          tone={s.balance > 0 ? "strong" : "plain"}
           href={`/admin/finance/technicians/${t.id}`}
         />
       </div>
 
       {data.offDays.length > 0 && (
-        <div className="mb-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="mb-3 flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
           <CalendarOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>
             <strong>Not available:</strong> {data.offDays.map((d) => friendlyDay(d)).join(", ")}
@@ -174,7 +174,7 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
             {data.reviews.map((r) => (
               <li key={r.id} className={`rounded-lg border p-2.5 ${r.isPublic ? "" : "bg-slate-50"}`}>
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-amber-600" aria-label={`${r.rating} out of 5`}>
+                  <span className="font-semibold text-amber-500" aria-label={`${r.rating} out of 5`}>
                     {"★".repeat(r.rating)}
                     {"☆".repeat(5 - r.rating)}
                   </span>

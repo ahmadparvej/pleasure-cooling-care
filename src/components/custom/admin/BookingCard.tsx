@@ -33,7 +33,7 @@ export default function BookingCard({ b, overdue }: { b: AdminBookingListItem; o
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold leading-5 text-slate-900">
               {friendlyDay(b.date)}, {b.time}
-              {overdue && <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-white">Overdue</span>}
+              {overdue && <span className="rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-semibold uppercase leading-none text-white">Overdue</span>}
             </p>
             <p className="text-sm leading-tight text-slate-700">
               <span className="font-medium text-slate-900">{b.serviceType}</span> · {CATEGORY_LABELS[b.applianceCategory]}
@@ -57,11 +57,11 @@ export default function BookingCard({ b, overdue }: { b: AdminBookingListItem; o
         <span className="flex flex-wrap items-center gap-1.5">
           {b.technicianName ? <span className="text-slate-700">Technician: {b.technicianName}</span> : "No technician yet"}
           {b.reassignRequested && (
-            <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-white">Cannot attend</span>
+            <span className="rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-semibold uppercase leading-none text-white">Cannot attend</span>
           )}
         </span>
         <span className="flex shrink-0 items-center gap-2">
-          {b.status === "NEW" && <span className={b.isStale ? "font-medium text-amber-700" : ""}>Waiting {waited(b.createdAt)}</span>}
+          {b.status === "NEW" && <span className={b.isStale ? "font-medium text-blue-700" : ""}>Waiting {waited(b.createdAt)}</span>}
           <span className="font-semibold text-slate-900">₹{b.price}</span>
         </span>
       </div>

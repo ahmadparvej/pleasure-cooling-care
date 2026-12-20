@@ -10,7 +10,7 @@ import type { TeamAvailability as Data } from "@/lib/domain/availability";
 
 const STATE_STYLE = {
   FREE: { label: "Free", cls: "bg-emerald-100 text-emerald-800" },
-  BUSY: { label: "Busy", cls: "bg-amber-100 text-amber-900" },
+  BUSY: { label: "Busy", cls: "bg-blue-100 text-blue-800" },
   OFF: { label: "Not available", cls: "bg-slate-200 text-slate-700" },
 } as const;
 
@@ -55,7 +55,7 @@ export default function TeamAvailability({ showStore }: { showStore: boolean }) 
       ) : data.items.length === 0 ? (
         <EmptyState title="No active technicians" />
       ) : (
-        <ul className="grid gap-2 md:grid-cols-2">
+        <ul className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
           {data.items.map((t) => {
             const st = STATE_STYLE[t.state];
             return (
@@ -79,7 +79,7 @@ export default function TeamAvailability({ showStore }: { showStore: boolean }) 
                     return (
                       <span
                         key={slot}
-                        className={`rounded px-0.5 py-1 text-center text-[10px] leading-tight ${t.state === "OFF" ? "bg-slate-100 text-slate-400" : taken ? "bg-amber-500 font-semibold text-white" : "bg-emerald-50 text-emerald-800"}`}
+                        className={`rounded px-0.5 py-1 text-center text-[11px] leading-tight ${t.state === "OFF" ? "bg-slate-100 text-slate-400" : taken ? "bg-blue-700 font-semibold text-white" : "bg-blue-50 text-blue-800"}`}
                         title={taken ? "Has a job" : "Free"}
                       >
                         {slot.replace(":00 ", "").replace(" ", "")}

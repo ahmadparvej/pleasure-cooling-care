@@ -43,7 +43,7 @@ export default function ReviewsPage() {
           {reviews.map((r) => (
             <li
               key={r.id}
-              className={`grid gap-2 rounded-xl border border-l-4 bg-white p-3 shadow-sm ${r.isPublic ? "border-l-emerald-500" : "border-l-slate-300"}`}
+              className={`grid gap-2 rounded-xl border border-l-4 bg-white p-3 shadow-sm ${r.isPublic ? "border-l-blue-700" : "border-l-slate-300"}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Stars value={r.rating} />
@@ -53,12 +53,12 @@ export default function ReviewsPage() {
               <p className="text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">{r.customerName}</span> · {r.serviceType} ({CATEGORY_LABELS[r.applianceCategory]}) · Technician{" "}
                 {r.technicianName} ·{" "}
-                <Link href={`/admin/bookings/${r.bookingId}`} className="text-blue-700 hover:underline">
+                <Link href={`/admin/bookings/${r.bookingId}`} className="text-blue-700 underline">
                   {r.bookingRef}
                 </Link>
               </p>
               <div className="flex items-center justify-between gap-2 border-t pt-2">
-                <span className={`inline-flex items-center gap-1 text-xs font-medium ${r.isPublic ? "text-emerald-700" : "text-amber-700"}`}>
+                <span className={`inline-flex items-center gap-1 text-xs font-medium ${r.isPublic ? "text-emerald-700" : "text-slate-600"}`}>
                   {r.isPublic ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
                   {r.isPublic ? "Shown on the website" : "Hidden"}
                 </span>

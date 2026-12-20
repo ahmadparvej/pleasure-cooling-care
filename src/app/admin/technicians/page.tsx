@@ -69,7 +69,7 @@ export default function TechniciansPage() {
         <EmptyState title="No technicians yet" text="Add the first technician to start assigning jobs." />
       ) : (
         <>
-          <div className="grid gap-2 md:grid-cols-2 lg:hidden">
+          <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 lg:hidden">
             {technicians.map((t) => (
               <RowCard key={t.id} href={`/admin/technicians/${t.id}`}>
                 <div className="flex items-start justify-between gap-2">
@@ -86,7 +86,7 @@ export default function TechniciansPage() {
                     {t.ratingCount > 0 ? `${t.averageRating.toFixed(1)} (${t.ratingCount})` : "No ratings"}
                   </span>
                   <span>{t.jobsCompletedCount} done</span>
-                  <span className={t.activeJobs > 0 ? "font-medium text-amber-700" : ""}>{t.activeJobs > 0 ? `${t.activeJobs} open` : "Free"}</span>
+                  <span className={t.activeJobs > 0 ? "font-medium text-blue-700" : ""}>{t.activeJobs > 0 ? `${t.activeJobs} open` : "Free"}</span>
                 </div>
                 <p className="mt-1 truncate text-xs text-slate-500">
                   {me?.isOwner && <strong className="font-medium text-slate-700">{t.storeName} · </strong>}

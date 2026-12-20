@@ -42,9 +42,9 @@ export default function AvailabilityCard() {
 
   return (
     <section className="mb-4 rounded-lg border bg-background p-3 shadow-sm" aria-label="My availability">
-      <button type="button" className="flex w-full items-center justify-between gap-2 text-left" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+      <button type="button" className="tap flex w-full items-center justify-between gap-2 text-left" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         <span className="flex items-center gap-2 text-sm font-semibold">
-          <CalendarOff className="h-4 w-4 text-blue-800" aria-hidden="true" /> My availability
+          <CalendarOff className="h-4 w-4 text-blue-700" aria-hidden="true" /> My availability
         </span>
         <span className="text-xs text-muted-foreground">
           {off.length === 0 ? "Working every day" : `Off: ${off.map((d) => `${dayName(d.date)} ${Number(d.date.slice(8))}`).join(", ")}`}
@@ -63,11 +63,11 @@ export default function AvailabilityCard() {
                 onClick={() => toggle(d)}
                 aria-pressed={d.off}
                 aria-label={`${friendlyDay(d.date)}${d.off ? ", not available" : ""}${d.jobs ? `, ${d.jobs} jobs` : ""}`}
-                className={`flex min-h-[56px] flex-col items-center justify-center rounded-lg border text-xs ${d.off ? "border-red-300 bg-red-50 text-red-800" : d.date === today ? "border-blue-300 bg-blue-50" : "bg-background"}`}
+                className={`flex min-h-[56px] flex-col items-center justify-center rounded-lg border text-xs ${d.off ? "border-blue-700 bg-blue-700 text-white" : d.date === today ? "border-blue-300 bg-blue-50" : "bg-background"}`}
               >
                 <span className="text-muted-foreground">{dayName(d.date)}</span>
                 <span className="text-sm font-semibold">{Number(d.date.slice(8))}</span>
-                <span className="text-[10px] leading-none">{d.off ? "Off" : d.jobs ? `${d.jobs} job${d.jobs > 1 ? "s" : ""}` : ""}</span>
+                <span className="text-[11px] leading-none">{d.off ? "Off" : d.jobs ? `${d.jobs} job${d.jobs > 1 ? "s" : ""}` : ""}</span>
               </button>
             ))}
           </div>

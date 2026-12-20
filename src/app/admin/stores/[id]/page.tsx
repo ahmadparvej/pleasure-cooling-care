@@ -36,7 +36,7 @@ export default function StoreLedgerPage(props: { params: Promise<{ id: string }>
         }
       />
 
-      <div className={`mb-3 rounded-xl border p-3 ${ledger.balance > 0 ? "border-amber-300 bg-amber-50" : "bg-white"}`}>
+      <div className={`mb-3 rounded-xl border p-3 ${ledger.balance > 0 ? "border-blue-200 bg-blue-50" : "bg-white"}`}>
         <p className="text-xs text-slate-600">
           {ledger.balance > 0
             ? isOwner
@@ -48,7 +48,7 @@ export default function StoreLedgerPage(props: { params: Promise<{ id: string }>
                 : "The owner owes your store"
               : "Settled"}
         </p>
-        <p className={`text-2xl font-bold ${ledger.balance > 0 ? "text-red-700" : ""}`}>{rupees(Math.abs(ledger.balance))}</p>
+        <p className={`text-2xl font-bold ${ledger.balance > 0 ? "text-blue-900" : ""}`}>{rupees(Math.abs(ledger.balance))}</p>
       </div>
 
       {isOwner && (

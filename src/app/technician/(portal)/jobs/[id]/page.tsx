@@ -90,7 +90,7 @@ function CompleteForm({ price, saving, onBack, onSend }: StepProps & { price: nu
         <Button type="button" variant="outline" className="h-12" onClick={onBack} disabled={saving}>
           Back
         </Button>
-        <Button type="submit" className="h-12 bg-green-600 hover:bg-green-700" disabled={saving}>
+        <Button type="submit" className="h-12" disabled={saving}>
           {saving ? "Saving..." : "Complete"}
         </Button>
       </div>
@@ -190,7 +190,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
             </p>
           </div>
         </div>
-        {job.isWarrantyRedo && <p className="mt-2 text-sm font-medium text-purple-700">Free re-service under guarantee</p>}
+        {job.isWarrantyRedo && <p className="mt-2 text-sm font-medium text-green-700">Free re-service under guarantee</p>}
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted-foreground">Quoted price</dt>
           <dd>₹{job.price}</dd>
@@ -274,7 +274,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
                 </Button>
               )}
               {can("COMPLETED") && (
-                <Button className="h-12 bg-green-600 text-base hover:bg-green-700" onClick={() => setMode("complete")}>
+                <Button className="h-12 text-base" onClick={() => setMode("complete")}>
                   Complete job
                 </Button>
               )}
@@ -296,7 +296,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
                     type="button"
                     aria-pressed={eta === m}
                     onClick={() => setEta(m)}
-                    className={`min-h-[44px] rounded-md border px-4 text-sm font-medium ${eta === m ? "border-blue-800 bg-blue-800 text-white" : ""}`}
+                    className={`min-h-[44px] rounded-md border px-4 text-sm font-medium ${eta === m ? "border-blue-700 bg-blue-700 text-white" : ""}`}
                   >
                     {m} min
                   </button>
@@ -325,7 +325,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
       )}
 
       {job.reassignRequested ? (
-        <section className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="status">
+        <section className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900" role="status">
           <p className="font-semibold">You told the office you cannot attend</p>
           <p className="mt-1">They will give this job to someone else. Until they do, it is still yours. Call the office if it is urgent.</p>
         </section>

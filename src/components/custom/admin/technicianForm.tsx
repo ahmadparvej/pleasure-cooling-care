@@ -187,7 +187,7 @@ export default function TechnicianForm({ technician }: { technician?: Technician
 
       {technician && (
         <div className="flex flex-wrap gap-2 text-sm">
-          <Badge className="bg-amber-600">{technician.rank}</Badge>
+          <Badge>{technician.rank}</Badge>
           <Badge variant="outline">{technician.jobsCompletedCount} jobs completed</Badge>
           <Badge variant="outline">
             {technician.ratingCount > 0 ? `${technician.averageRating.toFixed(2)} rating (${technician.ratingCount})` : "No ratings yet"}

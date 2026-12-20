@@ -53,7 +53,7 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
                         type="button"
                         onClick={() => setQty(line.serviceId, line.qty - 1)}
                         aria-label="Decrease quantity"
-                        className="flex h-7 w-7 items-center justify-center text-slate-600"
+                        className="tap flex h-7 w-7 items-center justify-center text-slate-600"
                       >
                         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -63,7 +63,7 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
                         onClick={() => setQty(line.serviceId, line.qty + 1)}
                         disabled={line.qty >= MAX_QTY_PER_LINE || atCap}
                         aria-label="Increase quantity"
-                        className="flex h-7 w-7 items-center justify-center text-slate-600 disabled:opacity-40"
+                        className="tap flex h-7 w-7 items-center justify-center text-slate-600 disabled:opacity-40"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -75,7 +75,7 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
                 <p className="text-sm text-amber-700">This service is no longer available.</p>
               )}
             </div>
-            <button type="button" onClick={() => remove(line.serviceId)} aria-label="Remove" className="shrink-0 p-1 text-slate-400 hover:text-red-600">
+            <button type="button" onClick={() => remove(line.serviceId)} aria-label="Remove" className="tap shrink-0 p-1 text-slate-500 hover:text-red-600">
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
           </li>

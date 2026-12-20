@@ -37,7 +37,7 @@ export default function StorefrontTopBar({ areas, compact = false, tone = "light
         type="button"
         onClick={() => setOpen(true)}
         disabled={districts.length === 0}
-        className={`mt-0.5 flex items-center gap-1 font-medium ${whereColor} disabled:opacity-70 ${compact ? "text-[10px] sm:text-xs" : "text-xs"}`}
+        className={`tap mt-0.5 flex items-center gap-1 font-medium ${whereColor} disabled:opacity-70 ${compact ? "text-[11px] sm:text-xs" : "text-xs"}`}
       >
         <MapPin className={compact ? "h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" : "h-3.5 w-3.5 shrink-0"} aria-hidden="true" />
         {locationLabel}

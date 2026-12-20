@@ -81,7 +81,7 @@ function Frame({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-slate-50 md:pl-60">
       {/* Laptop and tablet: every destination in the side bar. */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r bg-white md:flex" aria-label="Admin">
-        <div className="flex h-14 items-center gap-2 border-b px-4 font-semibold text-blue-800">
+        <div className="flex h-14 items-center gap-2 border-b px-4 font-semibold text-blue-700">
           <Snowflake className="h-5 w-5" aria-hidden="true" /> Pleasure Cooling Care
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">

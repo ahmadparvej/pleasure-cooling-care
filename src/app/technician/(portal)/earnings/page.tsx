@@ -46,7 +46,7 @@ export default function EarningsPage() {
         <>
           <section className="rounded-lg border bg-background p-4 shadow-sm" aria-label="Month totals">
             <p className="text-sm text-muted-foreground">You keep</p>
-            <p className="text-3xl font-bold text-green-700">{rupees(data.totals.net)}</p>
+            <p className="text-3xl font-bold text-blue-900">{rupees(data.totals.net)}</p>
             <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 text-sm">
               <dt className="text-muted-foreground">Cash collected from customers</dt>
               <dd className="text-right">{rupees(data.totals.collected)}</dd>
@@ -58,7 +58,7 @@ export default function EarningsPage() {
           </section>
 
           <section
-            className={`rounded-lg border p-4 shadow-sm ${data.balance > 0 ? "border-amber-300 bg-amber-50" : "bg-background"}`}
+            className={`rounded-lg border p-4 shadow-sm ${data.balance > 0 ? "border-blue-200 bg-blue-50" : "bg-background"}`}
             aria-label="Balance with the office"
           >
             <p className="text-sm text-muted-foreground">

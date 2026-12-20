@@ -78,12 +78,12 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
           ))}
           <Link
             href="#services"
-            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-blue-900 underline-offset-4 hover:underline sm:mt-2 sm:text-sm"
+            className="tap inline-flex min-h-6 items-center gap-1 text-xs font-semibold text-blue-900 underline-offset-4 hover:underline sm:mt-1 sm:text-sm"
           >
             Book now <span aria-hidden="true">&rarr;</span>
           </Link>
 
-          <div className="mt-1 flex gap-1 sm:mt-2" role="tablist" aria-label="Hero slides">
+          <div className="-mb-2.5 -ml-0.5 -mt-2 flex sm:-mt-0.5" role="tablist" aria-label="Hero slides">
             {SLIDES.map((slide, i) => (
               <button
                 key={slide.category}
@@ -92,8 +92,10 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
                 aria-selected={i === active}
                 aria-label={`Show ${slide.category.toLowerCase().replace("_", " ")} slide`}
                 onClick={() => setActive(i)}
-                className={`h-1 rounded-full transition-all ${i === active ? "w-4 bg-blue-900" : "w-1 bg-blue-900/40"}`}
-              />
+                className="flex h-6 items-center px-0.5"
+              >
+                <span className={`h-1 rounded-full transition-all ${i === active ? "w-4 bg-blue-900" : "w-1 bg-blue-900/40"}`} />
+              </button>
             ))}
           </div>
         </div>

@@ -109,7 +109,7 @@ export default function BookingsPage() {
           ) : (
             <>
               {/* Phone and tablet: one card per booking, earliest visit first. */}
-              <div className="grid gap-2 md:grid-cols-2 lg:hidden">
+              <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 lg:hidden">
                 {data.items.map((b) => (
                   <BookingCard key={b.id} b={b} />
                 ))}
@@ -135,7 +135,7 @@ export default function BookingsPage() {
                       return (
                         <TableRow
                           key={b.id}
-                          className={`cursor-pointer ${b.isStale ? "bg-red-50 hover:bg-red-100" : ""}`}
+                          className={`cursor-pointer ${b.isStale ? "bg-blue-50 hover:bg-blue-100" : ""}`}
                           onClick={() => router.push(`/admin/bookings/${b.id}`)}
                         >
                           <TableCell className="p-2">
@@ -159,7 +159,7 @@ export default function BookingsPage() {
                             <div className="truncate">{b.town}</div>
                             <div className="text-xs text-muted-foreground">{b.district}</div>
                           </TableCell>
-                          <TableCell className="truncate p-2">{b.technicianName ?? <span className="text-amber-700">Not assigned</span>}</TableCell>
+                          <TableCell className="truncate p-2">{b.technicianName ?? <span className="font-medium text-blue-700">Not assigned</span>}</TableCell>
                           <TableCell className="p-2 text-right">₹{b.price}</TableCell>
                           <TableCell className="p-2">
                             <AdminStatusBadge status={b.status} />

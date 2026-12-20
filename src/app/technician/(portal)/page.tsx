@@ -55,9 +55,9 @@ export default function JobsPage() {
             role="tab"
             aria-selected={tab === key}
             onClick={() => setTab(key)}
-            className={`min-h-[44px] rounded-md text-sm font-medium ${tab === key ? "bg-blue-800 text-white" : "text-muted-foreground"}`}
+            className={`min-h-[44px] rounded-md text-sm font-medium ${tab === key ? "bg-blue-700 text-white" : "text-muted-foreground"}`}
           >
-            {label} <span className="opacity-80">({jobs[key].length})</span>
+            {label} <span className="font-normal">({jobs[key].length})</span>
           </button>
         ))}
       </div>
@@ -83,7 +83,7 @@ export default function JobsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <JobStatusBadge status={job.status} />
-                    {job.isWarrantyRedo && <span className="text-xs font-medium text-purple-700">Free re-service</span>}
+                    {job.isWarrantyRedo && <span className="text-xs font-medium text-green-700">Free re-service</span>}
                     {job.reassignRequested && <span className="text-xs font-medium text-red-700">Waiting for the office</span>}
                   </div>
                   <p className="text-lg font-semibold">

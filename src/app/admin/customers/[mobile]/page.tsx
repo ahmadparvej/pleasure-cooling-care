@@ -93,7 +93,7 @@ export default function CustomerPage(props: { params: Promise<{ mobile: string }
       </div>
 
       {customer.isBlocked && (
-        <div role="status" className="mb-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-900">
+        <div role="status" className="mb-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
           <p className="flex items-center gap-1.5 font-semibold">
             <Ban className="h-4 w-4" aria-hidden="true" /> This number is blocked and cannot book
           </p>
@@ -107,13 +107,13 @@ export default function CustomerPage(props: { params: Promise<{ mobile: string }
       )}
 
       <div className="mb-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <StatTile label="Bookings" value={t.bookings} note={`${t.completed} done · ${t.cancelled} cancelled`} tone="blue" />
-        <StatTile label="Paid" value={rupees(t.spent)} note="Cash collected" tone="green" />
+        <StatTile label="Bookings" value={t.bookings} note={`${t.completed} done · ${t.cancelled} cancelled`} tone="strong" />
+        <StatTile label="Paid" value={rupees(t.spent)} note="Cash collected" tone="strong" />
         <StatTile
           label="Rating given"
           value={customer.averageRating ?? "-"}
           note={customer.averageRating ? "Average of their reviews" : "No reviews yet"}
-          tone="amber"
+          tone="strong"
         />
         <StatTile
           label="Guarantee claims"
@@ -129,7 +129,7 @@ export default function CustomerPage(props: { params: Promise<{ mobile: string }
               <RowCard href={`/admin/bookings/${b.id}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-blue-800">
+                    <p className="text-sm font-semibold text-blue-700">
                       {friendlyDay(b.date)}, {b.time}
                     </p>
                     <p className="truncate text-sm font-medium text-slate-900">

@@ -24,7 +24,7 @@ function defaultArrival(b: AdminBookingDetail): string {
 }
 
 function Badge({ tone, children }: { tone: "good" | "warn" | "plain"; children: React.ReactNode }) {
-  const cls = tone === "good" ? "bg-green-100 text-green-800" : tone === "warn" ? "bg-amber-100 text-amber-800" : "bg-gray-100 text-gray-700";
+  const cls = tone === "good" ? "bg-green-100 text-green-800" : tone === "warn" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700";
   return <span className={`rounded-full px-2 py-0.5 text-xs ${cls}`}>{children}</span>;
 }
 
@@ -135,7 +135,7 @@ export default function AssignPanel({ booking, onChanged }: { booking: AdminBook
         </Button>
       </div>
       {booking.status !== "NEW" && booking.status !== "CONFIRMED" && (
-        <p className="text-xs text-amber-700">This job has already started. Saving sends it back to Confirmed for the technician you choose.</p>
+        <p className="text-xs text-blue-800">This job has already started. Saving sends it back to Confirmed for the technician you choose.</p>
       )}
     </form>
   );

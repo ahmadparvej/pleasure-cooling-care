@@ -79,7 +79,7 @@ export default function SchedulePanel() {
                 <span className={active ? "text-blue-100" : "text-slate-500"}>{dayName(d.date)}</span>
                 <span className="text-sm font-semibold">{dayNumber(d.date)}</span>
                 <span
-                  className={`mt-0.5 h-1.5 min-w-[6px] rounded-full px-1 text-[9px] leading-[6px] ${d.count === 0 ? "" : active ? "bg-white" : d.count >= 5 ? "bg-red-500" : d.count >= 3 ? "bg-amber-500" : "bg-emerald-500"}`}
+                  className={`mt-0.5 h-1.5 min-w-[6px] rounded-full px-1 text-[9px] leading-[6px] ${d.count === 0 ? "" : active ? "bg-white" : d.count >= 5 ? "bg-blue-900" : d.count >= 3 ? "bg-blue-600" : "bg-blue-300"}`}
                   aria-hidden="true"
                 />
               </button>
@@ -120,9 +120,9 @@ export default function SchedulePanel() {
             <section key={slot} aria-label={slot}>
               <h3 className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 {slot}
-                <span className="rounded-full bg-slate-200 px-1.5 text-[10px] text-slate-700">{list.length}</span>
+                <span className="rounded-full bg-slate-200 px-1.5 text-[11px] text-slate-700">{list.length}</span>
               </h3>
-              <div className="grid gap-2 md:grid-cols-2">
+              <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                 {list.map((b) => (
                   <BookingCard key={b.id} b={b} />
                 ))}

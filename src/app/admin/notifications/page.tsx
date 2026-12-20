@@ -17,9 +17,9 @@ type Who = "ALL" | NotificationItem["recipient"];
 type Tab = "log" | "templates";
 
 const STATUS_STYLE: Record<NotificationItem["status"], { label: string; badge: string; edge: string; Icon: React.ElementType }> = {
-  SENT: { label: "Sent", badge: "bg-emerald-100 text-emerald-800", edge: "border-l-emerald-500", Icon: CheckCircle2 },
-  FAILED: { label: "Failed", badge: "bg-red-100 text-red-800", edge: "border-l-red-500", Icon: XCircle },
-  SKIPPED: { label: "Not sent", badge: "bg-amber-100 text-amber-800", edge: "border-l-amber-500", Icon: TriangleAlert },
+  SENT: { label: "Sent", badge: "bg-emerald-100 text-emerald-800", edge: "border-l-blue-700", Icon: CheckCircle2 },
+  FAILED: { label: "Failed", badge: "bg-red-100 text-red-800", edge: "border-l-red-600", Icon: XCircle },
+  SKIPPED: { label: "Not sent", badge: "bg-amber-100 text-amber-800", edge: "border-l-slate-300", Icon: TriangleAlert },
 };
 
 const WHO_ICON: Record<NotificationItem["recipient"], React.ElementType> = { customer: UserRound, technician: Wrench, admin: Building2 };
@@ -73,7 +73,7 @@ export default function NotificationsPage() {
           {data && (
             <p
               role="status"
-              className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${data.smsConfigured ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}
+              className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${data.smsConfigured ? "bg-slate-50 text-slate-700" : "border-blue-200 bg-blue-50 text-blue-900"}`}
             >
               <Smartphone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               {data.smsConfigured
@@ -120,17 +120,11 @@ export default function NotificationsPage() {
           />
 
           {failed > 0 && (
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900">
               <span>
                 {failed} {failed === 1 ? "message" : "messages"} failed
               </span>
-              <Button
-                size="sm"
-                variant="outline"
-                className="border-red-300"
-                disabled={all.saving}
-                onClick={() => all.send("POST", "/api/admin/notifications/resend-failed")}
-              >
+              <Button size="sm" variant="outline" disabled={all.saving} onClick={() => all.send("POST", "/api/admin/notifications/resend-failed")}>
                 {all.saving ? "Sending..." : "Resend all failed"}
               </Button>
             </div>

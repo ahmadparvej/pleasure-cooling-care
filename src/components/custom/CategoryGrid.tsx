@@ -20,7 +20,11 @@ export default function CategoryGrid({ services, value, onChange }: { services: 
         <h2 id="category-heading" className="text-lg font-bold text-blue-950 sm:text-xl">
           What do you need help with?
         </h2>
-        <button type="button" onClick={() => onChange("all")} className="flex items-center gap-1 text-sm font-medium text-blue-700">
+        <button
+          type="button"
+          onClick={() => onChange("all")}
+          className="tap flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-medium text-blue-700"
+        >
           View all <span aria-hidden="true">&rarr;</span>
         </button>
       </div>
@@ -55,7 +59,9 @@ export default function CategoryGrid({ services, value, onChange }: { services: 
           <div className="flex w-full min-h-0 flex-1 items-center justify-center">
             <PhoneCall className="h-6 w-6 text-slate-500 sm:h-7 sm:w-7" aria-hidden="true" />
           </div>
-          <p className="line-clamp-2 h-7 w-full shrink-0 text-xs font-bold leading-tight text-blue-900 sm:h-8 sm:text-sm">Free consultation call</p>
+          <p className="min-h-7 w-full shrink-0 text-xs font-bold leading-tight text-blue-900 max-[389px]:text-[11px] max-[389px]:tracking-tight sm:min-h-8 sm:text-sm">
+            Free consultation call
+          </p>
         </a>
       </div>
     </section>

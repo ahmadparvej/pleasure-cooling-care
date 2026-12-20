@@ -44,7 +44,7 @@ export default function FinancePage() {
               value={rupees(summary.profit)}
               note={summary.viewer === "OWNER" ? "Your income − costs − ads" : "Your share − store costs"}
               Icon={PiggyBank}
-              tone={summary.profit >= 0 ? "green" : "red"}
+              tone="strong"
             />
             <StatTile
               label={summary.viewer === "OWNER" ? "Your income" : "Your share"}
@@ -55,14 +55,14 @@ export default function FinancePage() {
                   : `Of ${rupees(summary.commissionEarned)} technicians paid`
               }
               Icon={TrendingUp}
-              tone="blue"
+              tone="strong"
             />
             <StatTile
               label="Technicians owe"
               value={rupees(summary.outstandingCommission)}
               note="Still to pay in to the store"
               Icon={Wallet}
-              tone={summary.outstandingCommission > 0 ? "amber" : "slate"}
+              tone={summary.outstandingCommission > 0 ? "strong" : "plain"}
             />
             {summary.stores.some((s) => !s.isMain) && (
               <StatTile
@@ -70,7 +70,7 @@ export default function FinancePage() {
                 value={rupees(summary.owedToOwner)}
                 note="Owner's share not yet paid"
                 Icon={Wallet}
-                tone={summary.owedToOwner > 0 ? "amber" : "slate"}
+                tone={summary.owedToOwner > 0 ? "strong" : "plain"}
                 href={summary.viewer === "OWNER" ? "/admin/stores" : me?.store ? `/admin/stores/${me.store.id}` : undefined}
               />
             )}
@@ -102,10 +102,10 @@ export default function FinancePage() {
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-semibold text-slate-900">
                         {s.name}{" "}
-                        {s.isMain && <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-blue-800">Yours</span>}
+                        {s.isMain && <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-blue-800">Yours</span>}
                       </p>
                       {!s.isMain && s.owesOwner > 0 && (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Owes {rupees(s.owesOwner)}</span>
+                        <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">Owes {rupees(s.owesOwner)}</span>
                       )}
                     </div>
                     <p className="mt-1 text-xs text-slate-600">
@@ -133,7 +133,7 @@ export default function FinancePage() {
                     <RowCard key={t.technicianId} href={`/admin/finance/technicians/${t.technicianId}`}>
                       <div className="flex items-start justify-between gap-2">
                         <p className="truncate font-semibold text-slate-900">{t.name}</p>
-                        <p className={`shrink-0 text-sm font-bold ${t.balance > 0 ? "text-red-700" : "text-slate-700"}`}>
+                        <p className={`shrink-0 text-sm font-bold ${t.balance > 0 ? "text-blue-700" : "text-slate-700"}`}>
                           {t.balance > 0 ? `Owes ${rupees(t.balance)}` : rupees(t.balance)}
                         </p>
                       </div>
@@ -165,7 +165,7 @@ export default function FinancePage() {
                           <TableCell className="p-2 text-right">{t.jobs}</TableCell>
                           <TableCell className="p-2 text-right">{rupees(t.collected)}</TableCell>
                           <TableCell className="p-2 text-right">{rupees(t.commission)}</TableCell>
-                          <TableCell className={`p-2 text-right font-medium ${t.balance > 0 ? "text-red-700" : ""}`}>{rupees(t.balance)}</TableCell>
+                          <TableCell className={`p-2 text-right font-medium ${t.balance > 0 ? "text-blue-700" : ""}`}>{rupees(t.balance)}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

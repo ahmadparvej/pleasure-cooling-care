@@ -20,7 +20,7 @@
     --secondary-foreground: 222.2 47.4% 11.2%;
 
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215.4 18% 41%;
 
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
@@ -124,7 +124,30 @@
     animation: none;
   }
 }
+/* An iPhone zooms the whole page in when a box with letters under 16px is tapped, and stays zoomed. */
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 @layer components {
+  /* Small controls that look the same but can be hit with a thumb. */
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 40px);
+    height: max(100%, 40px);
+    transform: translate(-50%, -50%);
+  }
+
   /* A grid without explicit columns sizes its one column to the widest content, which pushes cards past the
      screen edge on narrow phones. Give it a shrinkable column. Utility classes such as grid-cols-2 still win. */
   :where(.admin-main) .grid {

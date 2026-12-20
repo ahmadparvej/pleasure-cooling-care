@@ -16,10 +16,10 @@ export const CATEGORY_ICONS: Record<ApplianceCategoryValue, LucideIcon> = {
 };
 
 export const CATEGORY_TONE: Record<ApplianceCategoryValue, string> = {
-  AC: "bg-sky-100 text-sky-700",
-  REFRIGERATOR: "bg-cyan-100 text-cyan-700",
-  WASHING_MACHINE: "bg-indigo-100 text-indigo-700",
-  GEYSER: "bg-orange-100 text-orange-700",
+  AC: "bg-blue-100 text-blue-700",
+  REFRIGERATOR: "bg-blue-100 text-blue-700",
+  WASHING_MACHINE: "bg-blue-100 text-blue-700",
+  GEYSER: "bg-blue-100 text-blue-700",
 };
 
 // Short enough to fit on a tab; "Air Conditioner" does not.

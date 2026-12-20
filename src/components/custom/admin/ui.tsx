@@ -41,21 +41,16 @@ export function Panel({
   );
 }
 
-type Tone = "blue" | "green" | "amber" | "red" | "slate";
-const TONES: Record<Tone, { box: string; icon: string }> = {
-  blue: { box: "bg-blue-50 border-blue-100", icon: "bg-blue-600 text-white" },
-  green: { box: "bg-emerald-50 border-emerald-100", icon: "bg-emerald-600 text-white" },
-  amber: { box: "bg-amber-50 border-amber-100", icon: "bg-amber-500 text-white" },
-  red: { box: "bg-red-50 border-red-200", icon: "bg-red-600 text-white" },
-  slate: { box: "bg-white border-slate-200", icon: "bg-slate-700 text-white" },
-};
+// The colours of the customer site. "strong" marks the numbers that ask for something to be done.
+type Tone = "strong" | "plain";
+const TONES: Record<Tone, string> = { strong: "bg-blue-50 border-blue-100", plain: "bg-white border-slate-200" };
 
 export function StatTile({
   label,
   value,
   note,
   Icon,
-  tone = "slate",
+  tone = "plain",
   href,
 }: {
   label: string;
@@ -65,18 +60,19 @@ export function StatTile({
   tone?: Tone;
   href?: string;
 }) {
-  const t = TONES[tone];
+  // A long amount gets smaller letters rather than breaking in the middle of the number.
+  const long = typeof value === "string" && value.length > 9;
   const body = (
-    <div className={`flex h-full items-center gap-2 rounded-xl border p-2 ${t.box}`}>
+    <div className={`flex h-full items-center gap-2 rounded-xl border p-2 ${TONES[tone]}`}>
       {Icon && (
-        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${t.icon}`}>
+        <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white min-[360px]:flex">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
       )}
       <div className="min-w-0">
-        <p className="text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500">{label}</p>
-        <p className="text-xl font-bold leading-6 text-slate-900">{value}</p>
-        {note && <p className="text-[11px] leading-tight text-slate-500">{note}</p>}
+        <p className="text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-600">{label}</p>
+        <p className={`whitespace-nowrap font-bold leading-6 text-slate-900 ${long ? "text-base sm:text-xl" : "text-xl"}`}>{value}</p>
+        {note && <p className="text-[11px] leading-tight text-slate-600">{note}</p>}
       </div>
     </div>
   );
@@ -138,10 +134,10 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
 }
 
 // A row that becomes a card on a phone. Whole card is the tap target. "alert" is a single restrained
-// signal (a slim amber edge), not a full-card recolor — the badges inside (Overdue, Cannot attend)
+// signal (a slim blue edge), not a full-card recolor — the badges inside (Overdue, Cannot attend)
 // already carry the actual urgency in red, so the card itself doesn't need to shout too.
 export function RowCard({ href, onClick, children, tone }: { href?: string; onClick?: () => void; children: React.ReactNode; tone?: "alert" }) {
-  const cls = `flex items-stretch gap-2 rounded-xl border bg-white p-3 shadow-sm ${tone === "alert" ? "border-l-4 border-l-amber-400" : ""}`;
+  const cls = `flex items-stretch gap-2 rounded-xl border bg-white p-3 shadow-sm ${tone === "alert" ? "border-l-4 border-l-blue-700" : ""}`;
   const chevron = <ChevronRight className="mt-1 h-5 w-5 shrink-0 self-start text-slate-400" aria-hidden="true" />;
   if (href)
     return (
