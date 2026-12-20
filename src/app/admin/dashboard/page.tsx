@@ -1,7 +1,6 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
-import toast from "react-hot-toast";
 import {
   AlertTriangle,
   CalendarClock,
@@ -16,6 +15,7 @@ import {
   UserX,
   Users,
 } from "lucide-react";
+import { useApi } from "@/components/custom/data/useApi";
 import BookingCard from "@/components/custom/admin/BookingCard";
 import CitySwitcher from "@/components/custom/admin/CitySwitcher";
 import { EmptyState, ListSkeleton, Panel, StatTile } from "@/components/custom/admin/ui";
@@ -59,14 +59,7 @@ function Bars({ data }: { data: DashboardStats["chart"] }) {
 }
 
 export default function Dashboard() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-
-  useEffect(() => {
-    fetch("/api/admin/dashboard")
-      .then((r) => r.json())
-      .then((json) => (json.status === "success" ? setStats(json.data) : toast.error(json.message || "Could not load the dashboard")))
-      .catch(() => toast.error("Could not load the dashboard"));
-  }, []);
+  const { data: stats } = useApi<DashboardStats>("/api/admin/dashboard", { fail: "Could not load the dashboard" });
 
   if (!stats) return <ListSkeleton rows={5} />;
 

@@ -1,11 +1,12 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import toast from "react-hot-toast";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
+import { useApi } from "@/components/custom/data/useApi";
+import { usePagedSearch } from "@/components/custom/data/usePagedSearch";
 import { Chips, EmptyState, ListSkeleton, PageTitle } from "@/components/custom/admin/ui";
 import { ACTIVITY_GROUPS, type ActivityGroupKey } from "@/constants/activity";
 import type { ActivityList } from "@/lib/domain/activity";
@@ -17,39 +18,12 @@ const when = (iso: string) =>
 export default function ActivityPage() {
   const { me } = useAdmin();
   const [group, setGroup] = useState<ActivityGroupKey>("all");
-  const [query, setQuery] = useState("");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState<ActivityList | null>(null);
-  const [denied, setDenied] = useState(false);
+  const { query, setQuery, search, page, setPage } = usePagedSearch();
 
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setSearch(query);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(t);
-  }, [query]);
+  const params = new URLSearchParams({ group, page: String(page), ...(search ? { q: search } : {}) });
+  const { data, status } = useApi<ActivityList>(`/api/admin/activity?${params}`, { fail: "Could not load the activity log", quiet: [403] });
 
-  useEffect(() => {
-    let cancelled = false;
-    setData(null);
-    const params = new URLSearchParams({ group, page: String(page), ...(search ? { q: search } : {}) });
-    fetch(`/api/admin/activity?${params}`)
-      .then(async (res) => {
-        if (res.status === 403) return setDenied(true);
-        const json = await res.json();
-        if (cancelled) return;
-        if (json.status === "success") setData(json.data);
-        else toast.error(json.message || "Could not load the activity log");
-      })
-      .catch(() => !cancelled && toast.error("Could not load the activity log"));
-    return () => {
-      cancelled = true;
-    };
-  }, [group, search, page]);
-
-  if (denied || (me && !me.isOwner)) return <EmptyState title="Only the owner can see this" />;
+  if (status === 403 || (me && !me.isOwner)) return <EmptyState title="Only the owner can see this" />;
 
   return (
     <div className="mx-auto max-w-3xl">

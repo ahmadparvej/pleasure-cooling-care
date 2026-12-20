@@ -1,13 +1,17 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { Clock, PhoneCall, ShieldCheck, ShieldX, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useApi, useSave } from "@/components/custom/data/useApi";
+import { useZodForm } from "@/components/custom/data/useZodForm";
+import Field, { FieldError } from "@/components/custom/admin/Field";
 import { Chips, EmptyState, ListSkeleton, PageTitle } from "@/components/custom/admin/ui";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import type { AssignableTechnician } from "@/lib/domain/adminBookings";
+import { ApproveClaimSchema, RejectClaimSchema } from "@/schema/warranty";
 import type { ClaimItem, ClaimStatusValue } from "@/lib/domain/warranty";
 
 const FILTERS: { key: ClaimStatusValue; label: string }[] = [
@@ -21,46 +25,88 @@ const REJECT_REASONS = ["Not related to our work", "Outside the guarantee terms"
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
-function ClaimCard({ claim, onDone }: { claim: ClaimItem; onDone: () => void }) {
-  const [mode, setMode] = useState<"none" | "approve" | "reject">("none");
-  const [arrivalAt, setArrivalAt] = useState("");
-  const [technicianId, setTechnicianId] = useState("");
-  const [technicians, setTechnicians] = useState<AssignableTechnician[]>([]);
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
+function ApproveForm({ claim, onClose }: { claim: ClaimItem; onClose: () => void }) {
   const originalUsable = !!claim.technician?.isActive;
+  const { data: technicians = [] } = useApi<AssignableTechnician[]>(originalUsable ? null : `/api/admin/bookings/${claim.originalBookingId}/assignable`);
+  const form = useZodForm(ApproveClaimSchema, { arrivalAt: "", technicianId: undefined });
+  const save = useSave({
+    fail: "Could not save",
+    onDone: (_, message) => toast.success(message),
+    onFail: (message) => form.setError("root", { message }),
+  });
+  return (
+    <form
+      onSubmit={form.handleSubmit((v) => save.send("POST", `/api/admin/warranty-claims/${claim.id}/approve`, v))}
+      className="grid gap-2 border-t pt-2.5"
+      noValidate
+    >
+      <label htmlFor={`arrival-${claim.id}`} className="text-xs font-medium">
+        When will the technician visit?
+      </label>
+      <Input type="datetime-local" className="h-10" {...form.bind(`arrival-${claim.id}`, "arrivalAt")} />
+      <FieldError id={`arrival-${claim.id}`}>{form.error("arrivalAt")}</FieldError>
+      {!originalUsable && (
+        <Field id={`tech-${claim.id}`} label="The original technician is not available. Choose another." labelClass="text-xs font-medium">
+          <select
+            {...form.bind(`tech-${claim.id}`, "technicianId", { setValueAs: (v) => v || undefined })}
+            className="h-10 rounded-md border bg-background px-3 text-sm"
+          >
+            <option value="">Choose a technician</option>
+            {technicians.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name} ({t.activeJobs} open jobs)
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+      <FieldError>{form.errors.root?.message}</FieldError>
+      <div className="flex justify-end gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={onClose} disabled={save.saving}>
+          Back
+        </Button>
+        <Button type="submit" size="sm" disabled={save.saving || !form.watch("arrivalAt")}>
+          {save.saving ? "Saving..." : "Approve and book free re-service"}
+        </Button>
+      </div>
+    </form>
+  );
+}
 
-  useEffect(() => {
-    if (mode !== "approve" || originalUsable) return;
-    fetch(`/api/admin/bookings/${claim.originalBookingId}/assignable`)
-      .then((r) => r.json())
-      .then((json) => json.status === "success" && setTechnicians(json.data))
-      .catch(() => undefined);
-  }, [mode, originalUsable, claim.originalBookingId]);
+function RejectForm({ claim, onClose }: { claim: ClaimItem; onClose: () => void }) {
+  const form = useZodForm(RejectClaimSchema, { reason: "" });
+  const reason = form.watch("reason");
+  const save = useSave({
+    fail: "Could not save",
+    onDone: (_, message) => toast.success(message),
+    onFail: (message) => form.setError("root", { message }),
+  });
+  return (
+    <form
+      onSubmit={form.handleSubmit((v) => save.send("POST", `/api/admin/warranty-claims/${claim.id}/reject`, v))}
+      className="grid gap-2 border-t pt-2.5"
+      noValidate
+    >
+      <label htmlFor={`reason-${claim.id}`} className="text-xs font-medium">
+        Reason (sent to the customer)
+      </label>
+      <Input className="h-10" maxLength={200} {...form.bind(`reason-${claim.id}`, "reason")} />
+      <Chips label="Quick reasons" value={reason} onChange={(v) => form.setValue("reason", v)} options={REJECT_REASONS.map((r) => ({ key: r, label: r }))} />
+      <FieldError>{form.error("reason") ?? form.errors.root?.message}</FieldError>
+      <div className="flex justify-end gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={onClose} disabled={save.saving}>
+          Back
+        </Button>
+        <Button type="submit" size="sm" disabled={save.saving || reason.trim().length < 3}>
+          {save.saving ? "Saving..." : "Decline claim"}
+        </Button>
+      </div>
+    </form>
+  );
+}
 
-  const send = async (action: "approve" | "reject") => {
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch(`/api/admin/warranty-claims/${claim.id}/${action}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(action === "approve" ? { arrivalAt, ...(technicianId ? { technicianId } : {}) } : { reason }),
-      });
-      const json = await res.json();
-      if (json.status === "success") {
-        toast.success(json.message);
-        onDone();
-      } else setError(json.message || "Could not save");
-    } catch {
-      setError("Could not save");
-    } finally {
-      setBusy(false);
-    }
-  };
-
+function ClaimCard({ claim }: { claim: ClaimItem }) {
+  const [mode, setMode] = useState<"none" | "approve" | "reject">("none");
   const STATUS_STYLE: Record<ClaimStatusValue, { edge: string; badge: string; label: string; Icon: React.ElementType }> = {
     PENDING: { edge: "border-l-amber-400", badge: "bg-amber-100 text-amber-800", label: "Waiting", Icon: Clock },
     APPROVED: { edge: "border-l-emerald-500", badge: "bg-emerald-100 text-emerald-800", label: "Approved", Icon: ShieldCheck },
@@ -137,93 +183,15 @@ function ClaimCard({ claim, onDone }: { claim: ClaimItem; onDone: () => void }) 
         </div>
       )}
 
-      {mode === "approve" && (
-        <div className="grid gap-2 border-t pt-2.5">
-          <label htmlFor={`arrival-${claim.id}`} className="text-xs font-medium">
-            When will the technician visit?
-          </label>
-          <Input id={`arrival-${claim.id}`} type="datetime-local" className="h-10" value={arrivalAt} onChange={(e) => setArrivalAt(e.target.value)} />
-          {!originalUsable && (
-            <div className="grid gap-1">
-              <label htmlFor={`tech-${claim.id}`} className="text-xs font-medium">
-                The original technician is not available. Choose another.
-              </label>
-              <select
-                id={`tech-${claim.id}`}
-                value={technicianId}
-                onChange={(e) => setTechnicianId(e.target.value)}
-                className="h-10 rounded-md border bg-background px-3 text-sm"
-              >
-                <option value="">Choose a technician</option>
-                {technicians.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name} ({t.activeJobs} open jobs)
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          {error && (
-            <p role="alert" className="text-xs text-red-600">
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button size="sm" variant="outline" onClick={() => setMode("none")} disabled={busy}>
-              Back
-            </Button>
-            <Button size="sm" onClick={() => send("approve")} disabled={busy || !arrivalAt}>
-              {busy ? "Saving..." : "Approve and book free re-service"}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {mode === "reject" && (
-        <div className="grid gap-2 border-t pt-2.5">
-          <label htmlFor={`reason-${claim.id}`} className="text-xs font-medium">
-            Reason (sent to the customer)
-          </label>
-          <Input id={`reason-${claim.id}`} className="h-10" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />
-          <Chips label="Quick reasons" value={reason} onChange={setReason} options={REJECT_REASONS.map((r) => ({ key: r, label: r }))} />
-          {error && (
-            <p role="alert" className="text-xs text-red-600">
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button size="sm" variant="outline" onClick={() => setMode("none")} disabled={busy}>
-              Back
-            </Button>
-            <Button size="sm" onClick={() => send("reject")} disabled={busy || reason.trim().length < 3}>
-              {busy ? "Saving..." : "Decline claim"}
-            </Button>
-          </div>
-        </div>
-      )}
+      {mode === "approve" && <ApproveForm claim={claim} onClose={() => setMode("none")} />}
+      {mode === "reject" && <RejectForm claim={claim} onClose={() => setMode("none")} />}
     </li>
   );
 }
 
 export default function WarrantyPage() {
   const [filter, setFilter] = useState<ClaimStatusValue>("PENDING");
-  const [claims, setClaims] = useState<ClaimItem[] | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/admin/warranty-claims?status=${filter}`);
-      const json = await res.json();
-      if (json.status === "success") setClaims(json.data);
-      else toast.error(json.message || "Could not load claims");
-    } catch {
-      toast.error("Could not load claims");
-    }
-  }, [filter]);
-
-  useEffect(() => {
-    setClaims(null);
-    load();
-  }, [load]);
+  const { data: claims } = useApi<ClaimItem[]>(`/api/admin/warranty-claims?status=${filter}`, { fail: "Could not load claims" });
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-3">
@@ -238,7 +206,7 @@ export default function WarrantyPage() {
       ) : (
         <ul className="grid gap-2.5">
           {claims.map((c) => (
-            <ClaimCard key={c.id} claim={c} onDone={load} />
+            <ClaimCard key={c.id} claim={c} />
           ))}
         </ul>
       )}

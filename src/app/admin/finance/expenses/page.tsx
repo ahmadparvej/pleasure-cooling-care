@@ -1,89 +1,88 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useApi, useSave } from "@/components/custom/data/useApi";
+import { asNumber, asOptional, useZodForm } from "@/components/custom/data/useZodForm";
+import Field from "@/components/custom/admin/Field";
 import RangeSelector, { rangeQuery, type RangeValue } from "@/components/custom/admin/RangeSelector";
 import { EmptyState, ListSkeleton, PageTitle, Panel } from "@/components/custom/admin/ui";
 import { istDateString } from "@/lib/time";
 import { rupees } from "@/lib/money";
+import { ExpenseInputSchema } from "@/schema/finance";
 import type { ExpenseList } from "@/lib/domain/finance";
 
 const CATEGORY_HINTS = ["Google Ads", "Meta Ads", "Spare parts", "Fuel", "Tools", "Salary", "Rent", "Other"];
+
+const labelClass = "text-xs font-medium";
+
+function ExpenseForm() {
+  const form = useZodForm(ExpenseInputSchema, { type: "EXPENSE", category: "", amount: undefined, date: istDateString(), bookingRef: "", note: "" });
+  const save = useSave({
+    fail: "Could not save",
+    onDone: () => {
+      toast.success("Saved");
+      form.clear("amount", "note", "bookingRef");
+    },
+  });
+  return (
+    <form onSubmit={form.handleSubmit((v) => save.send("POST", "/api/admin/finance/expenses", v))} className="grid gap-2 sm:grid-cols-2" noValidate>
+      <Field id="type" label="Kind" labelClass={labelClass}>
+        <select {...form.bind("type", "type")} className="h-11 rounded-md border bg-background px-3 text-sm">
+          <option value="EXPENSE">Expense</option>
+          <option value="AD_SPEND">Ad spend</option>
+        </select>
+      </Field>
+      <Field id="category" label="Category" labelClass={labelClass} error={form.error("category")}>
+        <Input list="category-hints" className="h-11" maxLength={60} {...form.bind("category", "category")} />
+        <datalist id="category-hints">
+          {CATEGORY_HINTS.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </Field>
+      <Field id="exp-amount" label="Amount (₹)" labelClass={labelClass} error={form.error("amount")}>
+        <Input type="number" inputMode="decimal" step="0.01" min={0} className="h-11" {...form.bind("exp-amount", "amount", asNumber)} />
+      </Field>
+      <Field id="exp-date" label="Date" labelClass={labelClass} error={form.error("date")}>
+        <Input type="date" className="h-11" {...form.bind("exp-date", "date")} />
+      </Field>
+      <Field id="exp-ref" label="Booking reference (optional)" labelClass={labelClass} error={form.error("bookingRef")}>
+        <Input className="h-11" maxLength={20} {...form.bind("exp-ref", "bookingRef", asOptional)} />
+      </Field>
+      <Field id="exp-note" label="Note (optional)" labelClass={labelClass} error={form.error("note")}>
+        <Input className="h-11" maxLength={200} {...form.bind("exp-note", "note", asOptional)} />
+      </Field>
+      <div className="sm:col-span-2">
+        <Button type="submit" disabled={save.saving}>
+          {save.saving ? "Saving..." : "Add"}
+        </Button>
+      </div>
+    </form>
+  );
+}
 
 export default function ExpensesPage() {
   const today = istDateString();
   const [range, setRange] = useState<RangeValue>({ preset: "this_month", from: today, to: today });
   const [page, setPage] = useState(1);
-  const [list, setList] = useState<ExpenseList | null>(null);
-
-  const [type, setType] = useState<"EXPENSE" | "AD_SPEND">("EXPENSE");
-  const [category, setCategory] = useState("");
-  const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(today);
-  const [note, setNote] = useState("");
-  const [bookingRef, setBookingRef] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/admin/finance/expenses?${rangeQuery(range)}&page=${page}`);
-      const json = await res.json();
-      if (json.status === "success") setList(json.data);
-      else toast.error(json.message || "Could not load");
-    } catch {
-      toast.error("Could not load");
-    }
-  }, [range, page]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const { data: list } = useApi<ExpenseList>(`/api/admin/finance/expenses?${rangeQuery(range)}&page=${page}`, {
+    fail: "Could not load",
+    // Only while turning pages. Another period must not show the totals of the last one.
+    keepPrevious: (oldUrl) => oldUrl.includes(`?${rangeQuery(range)}&`),
+  });
 
   const changeRange = (v: RangeValue) => {
     setPage(1);
-    setList(null);
     setRange(v);
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      const res = await fetch("/api/admin/finance/expenses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, category, amount: Number(amount), date, note: note || undefined, bookingRef: bookingRef || undefined }),
-      });
-      const json = await res.json();
-      if (json.status === "success") {
-        toast.success("Saved");
-        setAmount("");
-        setNote("");
-        setBookingRef("");
-        await load();
-      } else toast.error(json.message || "Could not save");
-    } catch {
-      toast.error("Could not save");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const remove = async (id: string) => {
-    if (!window.confirm("Delete this entry?")) return;
-    try {
-      const res = await fetch(`/api/admin/finance/expenses/${id}`, { method: "DELETE" });
-      const json = await res.json();
-      if (json.status === "success") {
-        toast.success("Deleted");
-        await load();
-      } else toast.error(json.message || "Could not delete");
-    } catch {
-      toast.error("Could not delete");
-    }
+  const remover = useSave({ fail: "Could not delete", onDone: () => toast.success("Deleted") });
+  const remove = (id: string) => {
+    if (window.confirm("Delete this entry?")) remover.send("DELETE", `/api/admin/finance/expenses/${id}`);
   };
 
   return (
@@ -98,80 +97,7 @@ export default function ExpensesPage() {
       />
 
       <Panel title="Add an entry" className="mb-3">
-        <form onSubmit={submit} className="grid gap-2 sm:grid-cols-2">
-          <div className="grid gap-1">
-            <label htmlFor="type" className="text-xs font-medium">
-              Kind
-            </label>
-            <select
-              id="type"
-              value={type}
-              onChange={(e) => setType(e.target.value as "EXPENSE" | "AD_SPEND")}
-              className="h-11 rounded-md border bg-background px-3 text-sm"
-            >
-              <option value="EXPENSE">Expense</option>
-              <option value="AD_SPEND">Ad spend</option>
-            </select>
-          </div>
-          <div className="grid gap-1">
-            <label htmlFor="category" className="text-xs font-medium">
-              Category
-            </label>
-            <Input
-              id="category"
-              list="category-hints"
-              className="h-11"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              required
-              maxLength={60}
-            />
-            <datalist id="category-hints">
-              {CATEGORY_HINTS.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
-          </div>
-          <div className="grid gap-1">
-            <label htmlFor="exp-amount" className="text-xs font-medium">
-              Amount (₹)
-            </label>
-            <Input
-              id="exp-amount"
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min={0}
-              className="h-11"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-            />
-          </div>
-          <div className="grid gap-1">
-            <label htmlFor="exp-date" className="text-xs font-medium">
-              Date
-            </label>
-            <Input id="exp-date" type="date" className="h-11" value={date} onChange={(e) => setDate(e.target.value)} required />
-          </div>
-          <div className="grid gap-1">
-            <label htmlFor="exp-ref" className="text-xs font-medium">
-              Booking reference (optional)
-            </label>
-            <Input id="exp-ref" className="h-11" value={bookingRef} onChange={(e) => setBookingRef(e.target.value)} maxLength={20} />
-          </div>
-          <div className="grid gap-1">
-            <label htmlFor="exp-note" className="text-xs font-medium">
-              Note (optional)
-            </label>
-            <Input id="exp-note" className="h-11" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
-          </div>
-          <div className="sm:col-span-2">
-            <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Add"}
-            </Button>
-          </div>
-        </form>
+        <ExpenseForm />
       </Panel>
 
       <div className="mb-2">

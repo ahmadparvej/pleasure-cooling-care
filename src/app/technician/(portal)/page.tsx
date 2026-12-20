@@ -1,10 +1,9 @@
 "use client";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import toast from "react-hot-toast";
 import AvailabilityCard from "@/components/custom/technician/AvailabilityCard";
 import JobStatusBadge from "@/components/custom/technician/JobStatusBadge";
-import { techFetch } from "@/components/custom/technician/techFetch";
+import { useApi } from "@/components/custom/data/useApi";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import CategoryTabs from "@/components/custom/CategoryTabs";
 import { CategoryBadge } from "@/components/custom/categoryIcons";
@@ -21,27 +20,15 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 export default function JobsPage() {
-  const [jobs, setJobs] = useState<Buckets | null>(null);
+  const { data: jobs } = useApi<Buckets>("/api/technician/jobs", { fail: "Could not load jobs" });
   const [tab, setTab] = useState<Tab | null>(null);
   const [category, setCategory] = useState<CategoryFilter>("all");
 
-  const load = useCallback(async () => {
-    try {
-      const json = await techFetch("/api/technician/jobs");
-      if (json.status === "success") {
-        setJobs(json.data);
-        setTab((current) => current ?? (json.data.ongoing.length ? "ongoing" : "upcoming"));
-      } else {
-        toast.error(json.message || "Could not load jobs");
-      }
-    } catch {
-      // session errors are handled in techFetch
-    }
-  }, []);
-
+  // Opens on the job in hand, if there is one. Stays on the chosen list when the jobs are read again.
+  const firstTab = jobs && (jobs.ongoing.length ? "ongoing" : "upcoming");
   useEffect(() => {
-    load();
-  }, [load]);
+    if (firstTab) setTab((current) => current ?? firstTab);
+  }, [firstTab]);
 
   const categoryCounts = useMemo(() => {
     const counts = { AC: 0, REFRIGERATOR: 0, WASHING_MACHINE: 0, GEYSER: 0 } as Record<ApplianceCategoryValue, number>;

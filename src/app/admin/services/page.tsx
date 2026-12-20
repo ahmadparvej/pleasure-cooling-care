@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { CheckSquare, Pencil, Plus, Search, ShieldCheck, Square } from "lucide-react";
@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
+import { useApi, useSave } from "@/components/custom/data/useApi";
+import { asNumber, useZodForm } from "@/components/custom/data/useZodForm";
+import Field from "@/components/custom/admin/Field";
 import { Chips, EmptyState, ListSkeleton, PageTitle } from "@/components/custom/admin/ui";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
-import { bulkPrice } from "@/schema/service";
+import { PriceChangeSchema, QuickEditSchema, bulkPrice } from "@/schema/service";
 import type { AdminServiceItem } from "@/lib/domain/services";
 
 type Category = ApplianceCategoryValue | "ALL";
@@ -21,11 +24,6 @@ const PRICE_MODES: { key: PriceMode; label: string; hint: string }[] = [
   { key: "changeAmount", label: "Add or subtract ₹", hint: "50 adds ₹50 to each. -50 takes ₹50 off." },
   { key: "setPrice", label: "Set one price", hint: "Every selected service gets this price." },
 ];
-
-async function call(url: string, method: string, body: object) {
-  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  return res.json();
-}
 
 function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
@@ -43,41 +41,105 @@ function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: 
   );
 }
 
+function QuickEditForm({ service, onSaved }: { service: AdminServiceItem; onSaved: (s: AdminServiceItem) => void }) {
+  const form = useZodForm(QuickEditSchema, { price: service.price, warrantyDurationDays: service.warrantyDurationDays });
+  const save = useSave<AdminServiceItem>({
+    fail: "Could not save",
+    onDone: (s) => {
+      toast.success("Saved");
+      onSaved(s);
+    },
+  });
+  return (
+    <form onSubmit={form.handleSubmit((v) => save.send("PATCH", `/api/services/${service.id}`, v))} className="mt-3 grid gap-3" noValidate>
+      <Field id="q-price" label="Price (₹)" labelClass="text-xs font-medium" error={form.error("price")}>
+        <Input type="number" inputMode="numeric" min={0} className="h-11" onFocus={(e) => e.target.select()} {...form.bind("q-price", "price", asNumber)} />
+      </Field>
+      <Field id="q-days" label="Guarantee (days, 0 for none)" labelClass="text-xs font-medium" error={form.error("warrantyDurationDays")}>
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          className="h-11"
+          onFocus={(e) => e.target.select()}
+          {...form.bind("q-days", "warrantyDurationDays", asNumber)}
+        />
+      </Field>
+      <Button type="submit" disabled={save.saving} className="h-11">
+        {save.saving ? "Saving..." : "Save"}
+      </Button>
+    </form>
+  );
+}
+
+function PriceChangeSheet({ chosen, onDone }: { chosen: AdminServiceItem[]; onDone: () => void }) {
+  const form = useZodForm(PriceChangeSchema, { action: "changePercent", ids: chosen.map((s) => s.id), value: undefined });
+  const save = useSave({
+    fail: "Could not update",
+    onDone: (_, message) => {
+      toast.success(message);
+      onDone();
+    },
+  });
+  const mode = form.watch("action");
+  const ready = PriceChangeSchema.safeParse(form.watch());
+  const preview = ready.success ? chosen.slice(0, 3).map((s) => ({ s, next: bulkPrice(s.price, mode, ready.data.value) })) : [];
+  return (
+    <>
+      <SheetHeader>
+        <SheetTitle>
+          Change price of {chosen.length} {chosen.length === 1 ? "service" : "services"}
+        </SheetTitle>
+        <SheetDescription>{PRICE_MODES.find((m) => m.key === mode)?.hint}</SheetDescription>
+      </SheetHeader>
+      <form onSubmit={form.handleSubmit((v) => save.send("POST", "/api/services/bulk", v))} className="mt-3 grid gap-3" noValidate>
+        <Chips<PriceMode>
+          label="How"
+          value={mode}
+          onChange={(m) => {
+            form.setValue("action", m);
+            form.clear("value");
+          }}
+          options={PRICE_MODES.map((m) => ({ key: m.key, label: m.label }))}
+        />
+        <Field id="b-value" label={mode === "changePercent" ? "Percent" : "Rupees"} labelClass="text-xs font-medium" error={form.error("value")}>
+          <Input type="number" inputMode="numeric" className="h-11" {...form.bind("b-value", "value", asNumber)} />
+        </Field>
+        {preview.length > 0 && (
+          <ul className="rounded-lg bg-slate-50 p-2 text-xs text-slate-700">
+            {preview.map(({ s, next }) => (
+              <li key={s.id} className="flex justify-between gap-2">
+                <span className="truncate">
+                  {s.serviceType} ({s.applianceSubType})
+                </span>
+                <span className="shrink-0">
+                  ₹{s.price} → <strong>₹{next}</strong>
+                </span>
+              </li>
+            ))}
+            {chosen.length > preview.length && <li className="text-slate-500">and {chosen.length - preview.length} more</li>}
+          </ul>
+        )}
+        <Button type="submit" className="h-11" disabled={save.saving || form.watch("value") === undefined}>
+          {save.saving ? "Saving..." : "Apply"}
+        </Button>
+      </form>
+    </>
+  );
+}
+
 export default function ServicesPage() {
   const { me } = useAdmin();
   // Only the owner can change services and prices. Co-admins can look.
   const canEdit = me?.isOwner ?? false;
-  const [services, setServices] = useState<AdminServiceItem[] | null>(null);
+  const { data: services, put } = useApi<AdminServiceItem[]>("/api/services?all=true", { fail: "Could not load services" });
   const [category, setCategory] = useState<Category>("ALL");
   const [status, setStatus] = useState<Status>("all");
   const [query, setQuery] = useState("");
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [busyId, setBusyId] = useState<string | null>(null);
-
-  const [editing, setEditing] = useState<AdminServiceItem | null>(null);
-  const [editPrice, setEditPrice] = useState("");
-  const [editDays, setEditDays] = useState("");
-  const [saving, setSaving] = useState(false);
-
+  const [editing, setEditing] = useState<{ open: boolean; service?: AdminServiceItem }>({ open: false });
   const [priceOpen, setPriceOpen] = useState(false);
-  const [mode, setMode] = useState<PriceMode>("changePercent");
-  const [value, setValue] = useState("");
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch("/api/services?all=true");
-      const json = await res.json();
-      if (json.status === "success") setServices(json.data);
-      else toast.error(json.message || "Could not load services");
-    } catch {
-      toast.error("Could not load services");
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -94,45 +156,14 @@ export default function ServicesPage() {
     [visible],
   );
 
-  const toggleActive = async (s: AdminServiceItem, isActive: boolean) => {
-    setBusyId(s.id);
-    try {
-      const json = await call(`/api/services/${s.id}`, "PATCH", { isActive });
-      if (json.status === "success") {
-        setServices((list) => list && list.map((x) => (x.id === s.id ? { ...x, isActive } : x)));
-        toast.success(isActive ? "Now shown to customers" : "Hidden from customers");
-      } else toast.error(json.message || "Could not save");
-    } catch {
-      toast.error("Could not save");
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const openEdit = (s: AdminServiceItem) => {
-    setEditing(s);
-    setEditPrice(String(s.price));
-    setEditDays(String(s.warrantyDurationDays));
-  };
-
-  const saveEdit = async () => {
-    if (!editing) return;
-    setSaving(true);
-    try {
-      const json = await call(`/api/services/${editing.id}`, "PATCH", { price: Number(editPrice), warrantyDurationDays: Number(editDays) });
-      if (json.status === "success") {
-        setServices(
-          (list) => list && list.map((x) => (x.id === editing.id ? { ...x, price: json.data.price, warrantyDurationDays: json.data.warrantyDurationDays } : x)),
-        );
-        toast.success("Saved");
-        setEditing(null);
-      } else toast.error(json.message || "Could not save");
-    } catch {
-      toast.error("Could not save");
-    } finally {
-      setSaving(false);
-    }
-  };
+  const urlOf = (s: AdminServiceItem) => `/api/services/${s.id}`;
+  const visibility = useSave<{ id: string; isActive: boolean }>({
+    fail: "Could not save",
+    onDone: ({ id, isActive }) => {
+      put((list) => list.map((x) => (x.id === id ? { ...x, isActive } : x)));
+      toast.success(isActive ? "Now shown to customers" : "Hidden from customers");
+    },
+  });
 
   const toggleSelect = (id: string) =>
     setSelected((set) => {
@@ -147,33 +178,16 @@ export default function ServicesPage() {
     setSelected(new Set());
   };
 
-  const bulk = async (body: object) => {
-    setSaving(true);
-    try {
-      const json = await call("/api/services/bulk", "POST", { ids: Array.from(selected), ...body });
-      if (json.status === "success") {
-        toast.success(json.message);
-        setPriceOpen(false);
-        setValue("");
-        stopSelecting();
-        await load();
-      } else toast.error(json.message || "Could not update");
-    } catch {
-      toast.error("Could not update");
-    } finally {
-      setSaving(false);
-    }
-  };
+  const bulk = useSave({
+    fail: "Could not update",
+    onDone: (_, message) => {
+      toast.success(message);
+      stopSelecting();
+    },
+  });
+  const bulkVisibility = (action: "show" | "hide") => bulk.send("POST", "/api/services/bulk", { ids: Array.from(selected), action });
 
   const chosen = (services ?? []).filter((s) => selected.has(s.id));
-  const numericValue = Number(value);
-  const valueOk =
-    value.trim() !== "" &&
-    Number.isFinite(numericValue) &&
-    (mode !== "changePercent" || (numericValue >= -90 && numericValue <= 300)) &&
-    (mode === "changePercent" || Number.isInteger(numericValue));
-  const preview = valueOk ? chosen.slice(0, 3).map((s) => ({ s, next: bulkPrice(s.price, mode, numericValue) })) : [];
-
   return (
     <div className={selecting ? "pb-36" : "pb-6"}>
       <PageTitle
@@ -222,7 +236,7 @@ export default function ServicesPage() {
         />
       </div>
 
-      {services === null ? (
+      {!services ? (
         <ListSkeleton />
       ) : groups.length === 0 ? (
         <EmptyState
@@ -265,7 +279,7 @@ export default function ServicesPage() {
                       {canEdit ? (
                         <button
                           type="button"
-                          onClick={() => openEdit(s)}
+                          onClick={() => setEditing({ open: true, service: s })}
                           className="shrink-0 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-base font-bold text-blue-800"
                           aria-label={`Change price of ${s.serviceType} ${s.applianceSubType}, now ₹${s.price}`}
                         >
@@ -296,9 +310,9 @@ export default function ServicesPage() {
                           </Link>
                           <Switch
                             on={s.isActive}
-                            disabled={busyId === s.id}
+                            disabled={visibility.savingUrl === urlOf(s)}
                             label={`${s.isActive ? "Hide" : "Show"} ${s.serviceType} ${s.applianceSubType} on the website`}
-                            onChange={(v) => toggleActive(s, v)}
+                            onChange={(v) => visibility.send("PATCH", urlOf(s), { isActive: v })}
                           />
                         </div>
                       ) : (
@@ -324,106 +338,48 @@ export default function ServicesPage() {
             <Button size="sm" variant="outline" onClick={() => setSelected(new Set(visible.map((s) => s.id)))}>
               All {visible.length}
             </Button>
-            <Button size="sm" variant="outline" disabled={selected.size === 0 || saving} onClick={() => bulk({ action: "show" })}>
+            <Button size="sm" variant="outline" disabled={selected.size === 0 || bulk.saving} onClick={() => bulkVisibility("show")}>
               Show
             </Button>
-            <Button size="sm" variant="outline" disabled={selected.size === 0 || saving} onClick={() => bulk({ action: "hide" })}>
+            <Button size="sm" variant="outline" disabled={selected.size === 0 || bulk.saving} onClick={() => bulkVisibility("hide")}>
               Hide
             </Button>
-            <Button size="sm" disabled={selected.size === 0 || saving} onClick={() => setPriceOpen(true)}>
+            <Button size="sm" disabled={selected.size === 0 || bulk.saving} onClick={() => setPriceOpen(true)}>
               Change price
             </Button>
           </div>
         </div>
       )}
 
-      <Sheet open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
+      <Sheet open={editing.open} onOpenChange={(open) => setEditing((e) => ({ ...e, open }))}>
         <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-2xl">
           <SheetHeader>
-            <SheetTitle>{editing?.serviceType}</SheetTitle>
-            <SheetDescription>{editing && `${CATEGORY_LABELS[editing.applianceCategory]}, ${editing.applianceSubType}`}</SheetDescription>
+            <SheetTitle>{editing.service?.serviceType}</SheetTitle>
+            <SheetDescription>
+              {editing.service && `${CATEGORY_LABELS[editing.service.applianceCategory]}, ${editing.service.applianceSubType}`}
+            </SheetDescription>
           </SheetHeader>
-          <div className="mt-3 grid gap-3">
-            <div className="grid gap-1">
-              <label htmlFor="q-price" className="text-xs font-medium">
-                Price (₹)
-              </label>
-              <Input
-                id="q-price"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                className="h-11"
-                value={editPrice}
-                onFocus={(e) => e.target.select()}
-                onChange={(e) => setEditPrice(e.target.value)}
-              />
-            </div>
-            <div className="grid gap-1">
-              <label htmlFor="q-days" className="text-xs font-medium">
-                Guarantee (days, 0 for none)
-              </label>
-              <Input
-                id="q-days"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                className="h-11"
-                value={editDays}
-                onFocus={(e) => e.target.select()}
-                onChange={(e) => setEditDays(e.target.value)}
-              />
-            </div>
-            <Button onClick={saveEdit} disabled={saving || editPrice === "" || editDays === ""} className="h-11">
-              {saving ? "Saving..." : "Save"}
-            </Button>
-          </div>
+          {editing.service && (
+            <QuickEditForm
+              service={editing.service}
+              onSaved={({ id, price, warrantyDurationDays }) => {
+                put((list) => list.map((x) => (x.id === id ? { ...x, price, warrantyDurationDays } : x)));
+                setEditing((e) => ({ ...e, open: false }));
+              }}
+            />
+          )}
         </SheetContent>
       </Sheet>
 
       <Sheet open={priceOpen} onOpenChange={setPriceOpen}>
         <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-2xl">
-          <SheetHeader>
-            <SheetTitle>
-              Change price of {selected.size} {selected.size === 1 ? "service" : "services"}
-            </SheetTitle>
-            <SheetDescription>{PRICE_MODES.find((m) => m.key === mode)?.hint}</SheetDescription>
-          </SheetHeader>
-          <div className="mt-3 grid gap-3">
-            <Chips<PriceMode>
-              label="How"
-              value={mode}
-              onChange={(m) => {
-                setMode(m);
-                setValue("");
-              }}
-              options={PRICE_MODES.map((m) => ({ key: m.key, label: m.label }))}
-            />
-            <div className="grid gap-1">
-              <label htmlFor="b-value" className="text-xs font-medium">
-                {mode === "changePercent" ? "Percent" : "Rupees"}
-              </label>
-              <Input id="b-value" type="number" inputMode="numeric" className="h-11" value={value} onChange={(e) => setValue(e.target.value)} />
-            </div>
-            {preview.length > 0 && (
-              <ul className="rounded-lg bg-slate-50 p-2 text-xs text-slate-700">
-                {preview.map(({ s, next }) => (
-                  <li key={s.id} className="flex justify-between gap-2">
-                    <span className="truncate">
-                      {s.serviceType} ({s.applianceSubType})
-                    </span>
-                    <span className="shrink-0">
-                      ₹{s.price} → <strong>₹{next}</strong>
-                    </span>
-                  </li>
-                ))}
-                {chosen.length > preview.length && <li className="text-slate-500">and {chosen.length - preview.length} more</li>}
-              </ul>
-            )}
-            <Button className="h-11" disabled={saving || !valueOk} onClick={() => bulk({ action: mode, value: numericValue })}>
-              {saving ? "Saving..." : "Apply"}
-            </Button>
-          </div>
+          <PriceChangeSheet
+            chosen={chosen}
+            onDone={() => {
+              setPriceOpen(false);
+              stopSelecting();
+            }}
+          />
         </SheetContent>
       </Sheet>
     </div>

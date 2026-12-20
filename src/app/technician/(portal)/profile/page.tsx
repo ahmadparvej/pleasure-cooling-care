@@ -1,22 +1,16 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Image from "next/image";
 import { MdLogout } from "react-icons/md";
 import { Button } from "@/components/ui/button";
-import { techFetch } from "@/components/custom/technician/techFetch";
+import { useApi } from "@/components/custom/data/useApi";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import type { TechnicianSelf } from "@/lib/domain/technicians";
 
 const RANK_LABEL: Record<TechnicianSelf["rank"], string> = { BRONZE: "Bronze", SILVER: "Silver", GOLD: "Gold", DIAMOND: "Diamond" };
 
 export default function ProfilePage() {
-  const [me, setMe] = useState<TechnicianSelf | null>(null);
-
-  useEffect(() => {
-    techFetch("/api/technician/me")
-      .then((json) => json.status === "success" && setMe(json.data))
-      .catch(() => undefined);
-  }, []);
+  const { data: me } = useApi<TechnicianSelf>("/api/technician/me");
 
   const logout = async () => {
     await fetch("/api/technician/logout", { method: "POST" }).catch(() => undefined);

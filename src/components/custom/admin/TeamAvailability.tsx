@@ -1,8 +1,8 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import toast from "react-hot-toast";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useApi } from "@/components/custom/data/useApi";
 import { EmptyState, ListSkeleton } from "@/components/custom/admin/ui";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { addDaysToDateString, istDateString } from "@/lib/time";
@@ -18,23 +18,7 @@ const STATE_STYLE = {
 export default function TeamAvailability({ showStore }: { showStore: boolean }) {
   const today = istDateString();
   const [date, setDate] = useState(today);
-  const [data, setData] = useState<Data | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setData(null);
-    fetch(`/api/admin/technicians/availability?date=${date}`)
-      .then((r) => r.json())
-      .then((json) => {
-        if (cancelled) return;
-        if (json.status === "success") setData(json.data);
-        else toast.error(json.message || "Could not load availability");
-      })
-      .catch(() => !cancelled && toast.error("Could not load availability"));
-    return () => {
-      cancelled = true;
-    };
-  }, [date]);
+  const { data } = useApi<Data>(`/api/admin/technicians/availability?date=${date}`, { fail: "Could not load availability" });
 
   return (
     <div className="grid gap-3">

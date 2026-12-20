@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -21,7 +21,12 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
 import type { TechnicianDetail } from "@/lib/domain/technicians";
+import { useApi, useSave } from "@/components/custom/data/useApi";
+import { asNumber, useZodForm } from "@/components/custom/data/useZodForm";
+import BaseField from "@/components/custom/admin/Field";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
+import type { z } from "@/schema/z";
+import { CreateTechnicianSchema, UpdateTechnicianSchema, type CreateTechnicianInput, type UpdateTechnicianInput } from "@/schema/technician";
 import type { AdminAreaItem } from "@/lib/domain/serviceAreas";
 import type { StoreItem } from "@/lib/domain/stores";
 
@@ -31,228 +36,123 @@ const selectClass =
 // The browser's secure random numbers: Math.random can be predicted, and this PIN opens a technician's account.
 const randomPin = () => String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
 
-function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
-  );
-}
+type Values = Omit<UpdateTechnicianInput, "showOnWebsite"> & { showOnWebsite?: boolean; pin?: string };
+type Output = CreateTechnicianInput | UpdateTechnicianInput;
 
-interface FormState {
-  name: string;
-  fatherName: string;
-  phone: string;
-  workEmail: string;
-  address: string;
-  age: string;
-  gender: string;
-  experienceYears: string;
-  photo: string;
-  accountHolderName: string;
-  accountNumber: string;
-  ifsc: string;
-  idType: string;
-  idNumber: string;
-  pin: string;
-  unlock: boolean;
-  isActive: boolean;
-  showOnWebsite: boolean;
-  specializations: ApplianceCategoryValue[];
-  serviceAreaIds: string[];
-  storeId: string;
-}
-
-const toState = (t?: TechnicianDetail): FormState => ({
+const toValues = (t?: TechnicianDetail) => ({
   name: t?.name ?? "",
   fatherName: t?.fatherName ?? "",
   phone: t?.phone ?? "",
   workEmail: t?.workEmail ?? "",
   address: t?.address ?? "",
-  age: t?.age?.toString() ?? "",
-  gender: t?.gender ?? "",
-  experienceYears: t?.experienceYears?.toString() ?? "",
+  age: t?.age ?? undefined,
+  gender: (t?.gender ?? undefined) as Values["gender"],
+  experienceYears: t?.experienceYears ?? undefined,
   photo: t?.photo ?? "",
   accountHolderName: t?.accountHolderName ?? "",
   accountNumber: t?.accountNumber ?? "",
   ifsc: t?.ifsc ?? "",
   idType: t?.idType ?? "",
   idNumber: t?.idNumber ?? "",
-  pin: "",
-  unlock: false,
+  ...(t ? { newPin: "", unlock: false } : { pin: "" }),
   isActive: t?.isActive ?? true,
   showOnWebsite: t?.showOnWebsite ?? false,
   specializations: t?.specializations ?? [],
   serviceAreaIds: t?.serviceAreaIds ?? [],
-  storeId: t?.storeId ?? "",
+  storeId: t?.storeId ?? undefined,
 });
+
+const Field = (props: React.ComponentProps<typeof BaseField>) => (
+  <BaseField labelClass="text-sm font-medium" className="gap-1.5" hintClass="text-xs text-muted-foreground" {...props} />
+);
 
 const toggle = <T,>(list: T[], value: T): T[] => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
 export default function TechnicianForm({ technician }: { technician?: TechnicianDetail }) {
   const router = useRouter();
-  const [form, setForm] = useState<FormState>(toState(technician));
+  const schema = technician ? UpdateTechnicianSchema : CreateTechnicianSchema;
+  const form = useZodForm<Output, Values>(schema as z.ZodType<Output, Values>, toValues(technician));
+  const pinField = technician ? "newPin" : "pin";
+  const { name, photo, specializations, serviceAreaIds, storeId } = form.watch();
   const { me } = useAdmin();
   const isOwner = me?.isOwner ?? false;
-  const [areas, setAreas] = useState<AdminAreaItem[]>([]);
-  const [stores, setStores] = useState<StoreItem[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const { data: areas = [] } = useApi<AdminAreaItem[]>("/api/service-areas?all=true", { fail: "Could not load districts" });
+  const { data: allStores } = useApi<StoreItem[]>(isOwner ? "/api/admin/stores" : null);
+  const stores = useMemo(() => (allStores ?? []).filter((s) => s.isActive), [allStores]);
   const photoRef = useRef<HTMLInputElement>(null);
   const idRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState<"photo" | "id" | null>(null);
-  const [hasIdProof, setHasIdProof] = useState(technician?.hasIdProof ?? false);
   // Shown once after a technician is created or their PIN changes. The PIN cannot be looked up again.
   const [login, setLogin] = useState<{ id: string; name: string; email: string; phone: string; pin: string } | null>(null);
 
-  useEffect(() => {
-    fetch("/api/service-areas?all=true")
-      .then((r) => r.json())
-      .then((json) => json.status === "success" && setAreas(json.data))
-      .catch(() => toast.error("Could not load districts"));
-  }, []);
-
   // Only the owner chooses the store. A new technician starts in the owner's own store.
+  const { getValues, setValue } = form;
   useEffect(() => {
-    if (!isOwner) return;
-    fetch("/api/admin/stores")
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.status !== "success") return;
-        const active: StoreItem[] = json.data.filter((s: StoreItem) => s.isActive);
-        setStores(active);
-        setForm((f) => (f.storeId ? f : { ...f, storeId: active.find((s) => s.isMain)?.id ?? active[0]?.id ?? "" }));
-      })
-      .catch(() => undefined);
-  }, [isOwner]);
+    const first = stores.find((s) => s.isMain) ?? stores[0];
+    if (first && !getValues("storeId")) setValue("storeId", first.id);
+  }, [stores, getValues, setValue]);
+
+  // Changes made by a button or a tick. After a failed save, the problem clears as soon as it is fixed.
+  const change = (key: "photo" | "newPin" | "pin" | "storeId" | "specializations" | "serviceAreaIds", value: string | string[]) =>
+    form.setValue(key, value as never, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
 
   // A technician works only in the cities of their own store.
-  const storeAreas = isOwner && form.storeId ? areas.filter((a) => a.storeId === form.storeId) : areas;
-  const changeStore = (id: string) =>
-    setForm((f) => ({ ...f, storeId: id, serviceAreaIds: f.serviceAreaIds.filter((areaId) => areas.some((a) => a.id === areaId && a.storeId === id)) }));
+  const storeAreas = isOwner && storeId ? areas.filter((a) => a.storeId === storeId) : areas;
+  const changeStore = (id: string) => {
+    change("storeId", id);
+    change(
+      "serviceAreaIds",
+      serviceAreaIds.filter((areaId) => areas.some((a) => a.id === areaId && a.storeId === id)),
+    );
+  };
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
-  const bind = (key: keyof FormState) => ({
-    value: form[key] as string,
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set(key, e.target.value as never),
+  const save = useSave<{ id?: string } | undefined>({
+    fail: "Could not save. Please try again.",
+    leaves: true,
+    onDone: (data, message) => {
+      toast.success(message);
+      const id = data?.id ?? technician!.id;
+      const { name: person, workEmail, phone, [pinField]: pin } = form.getValues();
+      if (pin) setLogin({ id, name: person, email: workEmail, phone, pin });
+      else {
+        router.push(`/admin/technicians/${id}`);
+        router.refresh();
+      }
+    },
+    onFail: (message) => form.setError("root", { message }),
+  });
+  const submit = form.handleSubmit((v) => {
+    const body = isOwner ? v : { ...v, storeId: undefined };
+    if (technician) save.send("PUT", `/api/admin/technicians/${technician.id}`, body);
+    else save.send("POST", "/api/admin/technicians", body);
   });
 
-  const num = (v: string) => (v.trim() === "" ? undefined : Number(v));
-
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    if (!technician && !/^\d{6,10}$/.test(form.pin)) {
-      setError("Set a PIN of 6 to 10 digits for the technician");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const body = {
-        name: form.name,
-        fatherName: form.fatherName,
-        phone: form.phone,
-        workEmail: form.workEmail,
-        address: form.address,
-        age: num(form.age),
-        gender: form.gender || undefined,
-        experienceYears: num(form.experienceYears),
-        photo: form.photo,
-        accountHolderName: form.accountHolderName,
-        accountNumber: form.accountNumber,
-        ifsc: form.ifsc,
-        idType: form.idType,
-        idNumber: form.idNumber,
-        specializations: form.specializations,
-        serviceAreaIds: form.serviceAreaIds,
-        ...(isOwner && form.storeId ? { storeId: form.storeId } : {}),
-        isActive: form.isActive,
-        showOnWebsite: form.showOnWebsite,
-        ...(technician ? { newPin: form.pin, unlock: form.unlock } : { pin: form.pin }),
-      };
-      const res = await fetch(technician ? `/api/admin/technicians/${technician.id}` : "/api/admin/technicians", {
-        method: technician ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const json = await res.json();
-      if (json.status === "success") {
-        toast.success(json.message);
-        const id: string = json.data?.id ?? technician?.id;
-        if (form.pin) {
-          setLogin({ id, name: form.name, email: form.workEmail, phone: form.phone, pin: form.pin });
-          setSaving(false);
-        } else {
-          router.push(`/admin/technicians/${id}`);
-          router.refresh();
-        }
-      } else {
-        setError(json.message || "Could not save");
-        setSaving(false);
-      }
-    } catch {
-      setError("Could not save. Please try again.");
-      setSaving(false);
-    }
+  const photoUpload = useSave<{ url: string }>({
+    fail: "Could not upload the photo",
+    onDone: ({ url }) => {
+      change("photo", url);
+      toast.success("Photo uploaded. Save to keep it.");
+    },
+  });
+  const uploadPhoto = (file: File) => {
+    const data = new FormData();
+    data.append("file", file);
+    data.append("folder", "technicians");
+    photoUpload.send("POST", "/api/admin/upload", data);
+    if (photoRef.current) photoRef.current.value = "";
   };
 
-  const uploadPhoto = async (file: File) => {
-    setUploading("photo");
-    try {
-      const data = new FormData();
-      data.append("file", file);
-      data.append("folder", "technicians");
-      const res = await fetch("/api/admin/upload", { method: "POST", body: data });
-      const json = await res.json();
-      if (json.status === "success") {
-        set("photo", json.data.url);
-        toast.success("Photo uploaded. Save to keep it.");
-      } else toast.error(json.message || "Could not upload the photo");
-    } catch {
-      toast.error("Could not upload the photo");
-    } finally {
-      setUploading(null);
-      if (photoRef.current) photoRef.current.value = "";
-    }
+  const hasIdProof = technician?.hasIdProof ?? false;
+  const idProofUrl = `/api/admin/technicians/${technician?.id}/id-proof`;
+  const idUpload = useSave({ fail: "Could not save the document", onDone: (_, message) => toast.success(message) });
+  const idRemoval = useSave({ fail: "Could not remove it", onDone: (_, message) => toast.success(message) });
+  const uploadId = (file: File) => {
+    const data = new FormData();
+    data.append("file", file);
+    idUpload.send("POST", idProofUrl, data);
+    if (idRef.current) idRef.current.value = "";
   };
-
-  const uploadId = async (file: File) => {
-    if (!technician) return;
-    setUploading("id");
-    try {
-      const data = new FormData();
-      data.append("file", file);
-      const res = await fetch(`/api/admin/technicians/${technician.id}/id-proof`, { method: "POST", body: data });
-      const json = await res.json();
-      if (json.status === "success") {
-        setHasIdProof(true);
-        toast.success(json.message);
-      } else toast.error(json.message || "Could not save the document");
-    } catch {
-      toast.error("Could not save the document");
-    } finally {
-      setUploading(null);
-      if (idRef.current) idRef.current.value = "";
-    }
-  };
-
-  const removeId = async () => {
-    if (!technician || !window.confirm("Remove the ID document?")) return;
-    try {
-      const res = await fetch(`/api/admin/technicians/${technician.id}/id-proof`, { method: "DELETE" });
-      const json = await res.json();
-      if (json.status === "success") {
-        setHasIdProof(false);
-        toast.success(json.message);
-      } else toast.error(json.message || "Could not remove it");
-    } catch {
-      toast.error("Could not remove it");
-    }
+  const removeId = () => {
+    if (window.confirm("Remove the ID document?")) idRemoval.send("DELETE", idProofUrl);
   };
 
   const finishLogin = () => {
@@ -266,28 +166,23 @@ export default function TechnicianForm({ technician }: { technician?: Technician
     ? `https://wa.me/91${login.phone}?text=${encodeURIComponent(`Hi ${login.name.split(" ")[0]}, your ${BUSINESS.name} technician login:\nEmail: ${login.email}\nPIN: ${login.pin}\nOpen: ${typeof window !== "undefined" ? window.location.origin : ""}/technician/login\nPlease do not share your PIN.`)}`
     : "";
 
-  const remove = async () => {
-    if (!technician || !window.confirm(`Delete ${technician.name}? This cannot be undone.`)) return;
-    setSaving(true);
-    try {
-      const res = await fetch(`/api/admin/technicians/${technician.id}`, { method: "DELETE" });
-      const json = await res.json();
-      if (json.status === "success") {
-        toast.success(json.message);
-        router.push("/admin/technicians");
-        router.refresh();
-      } else {
-        setError(json.message || "Could not delete");
-        setSaving(false);
-      }
-    } catch {
-      setError("Could not delete. Please try again.");
-      setSaving(false);
-    }
+  const remover = useSave({
+    fail: "Could not delete. Please try again.",
+    leaves: true,
+    onDone: (_, message) => {
+      toast.success(message);
+      router.push("/admin/technicians");
+      router.refresh();
+    },
+    onFail: (message) => form.setError("root", { message }),
+  });
+  const remove = () => {
+    if (technician && window.confirm(`Delete ${technician.name}? This cannot be undone.`)) remover.send("DELETE", `/api/admin/technicians/${technician.id}`);
   };
+  const saving = save.saving || save.saved || remover.saving || remover.saved;
 
   return (
-    <form onSubmit={save} className="mx-auto grid max-w-3xl gap-3">
+    <form onSubmit={submit} className="mx-auto grid max-w-3xl gap-3" noValidate>
       <h1 className="text-xl font-semibold">{technician ? `Edit ${technician.name}` : "Add technician"}</h1>
 
       {technician && (
@@ -308,12 +203,10 @@ export default function TechnicianForm({ technician }: { technician?: Technician
         <CardContent className="grid gap-4 px-3 pb-3 sm:grid-cols-2">
           <div className="flex items-center gap-3 sm:col-span-2">
             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border bg-slate-100">
-              {form.photo ? (
-                <Image src={form.photo} alt="" fill sizes="80px" className="object-cover" unoptimized />
+              {photo ? (
+                <Image src={photo} alt="" fill sizes="80px" className="object-cover" unoptimized />
               ) : (
-                <span className="flex h-full items-center justify-center text-2xl font-semibold text-slate-400">
-                  {form.name.trim()[0]?.toUpperCase() ?? "?"}
-                </span>
+                <span className="flex h-full items-center justify-center text-2xl font-semibold text-slate-400">{name.trim()[0]?.toUpperCase() ?? "?"}</span>
               )}
             </div>
             <div className="grid gap-1">
@@ -327,11 +220,11 @@ export default function TechnicianForm({ technician }: { technician?: Technician
                 onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])}
               />
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" size="sm" disabled={uploading === "photo"} onClick={() => photoRef.current?.click()}>
-                  <ImagePlus className="mr-1 h-4 w-4" aria-hidden="true" /> {uploading === "photo" ? "Uploading..." : form.photo ? "Change photo" : "Add photo"}
+                <Button type="button" variant="outline" size="sm" disabled={photoUpload.saving} onClick={() => photoRef.current?.click()}>
+                  <ImagePlus className="mr-1 h-4 w-4" aria-hidden="true" /> {photoUpload.saving ? "Uploading..." : photo ? "Change photo" : "Add photo"}
                 </Button>
-                {form.photo && (
-                  <Button type="button" variant="ghost" size="sm" onClick={() => set("photo", "")}>
+                {photo && (
+                  <Button type="button" variant="ghost" size="sm" onClick={() => change("photo", "")}>
                     Remove
                   </Button>
                 )}
@@ -340,37 +233,37 @@ export default function TechnicianForm({ technician }: { technician?: Technician
             </div>
           </div>
 
-          <Field id="t-name" label="Full name">
-            <Input id="t-name" {...bind("name")} />
+          <Field id="t-name" error={form.error("name")} label="Full name">
+            <Input {...form.bind("t-name", "name")} />
           </Field>
-          <Field id="t-father" label="Father's name">
-            <Input id="t-father" {...bind("fatherName")} />
+          <Field id="t-father" error={form.error("fatherName")} label="Father's name">
+            <Input {...form.bind("t-father", "fatherName")} />
           </Field>
-          <Field id="t-age" label="Age">
-            <Input id="t-age" type="number" inputMode="numeric" {...bind("age")} />
+          <Field id="t-age" error={form.error("age")} label="Age">
+            <Input type="number" inputMode="numeric" {...form.bind("t-age", "age", asNumber)} />
           </Field>
-          <Field id="t-gender" label="Gender">
-            <select id="t-gender" className={selectClass} {...bind("gender")}>
+          <Field id="t-gender" error={form.error("gender")} label="Gender">
+            <select className={selectClass} {...form.bind("t-gender", "gender", { setValueAs: (v) => v || undefined })}>
               <option value="">Not set</option>
               <option value="MALE">Male</option>
               <option value="FEMALE">Female</option>
               <option value="OTHER">Other</option>
             </select>
           </Field>
-          <Field id="t-phone" label="Mobile number">
-            <Input id="t-phone" type="tel" inputMode="numeric" {...bind("phone")} />
+          <Field id="t-phone" error={form.error("phone")} label="Mobile number">
+            <Input type="tel" inputMode="numeric" {...form.bind("t-phone", "phone")} />
           </Field>
-          <Field id="t-exp" label="Experience (years)">
-            <Input id="t-exp" type="number" inputMode="numeric" {...bind("experienceYears")} />
+          <Field id="t-exp" error={form.error("experienceYears")} label="Experience (years)">
+            <Input type="number" inputMode="numeric" {...form.bind("t-exp", "experienceYears", asNumber)} />
           </Field>
           <div className="sm:col-span-2">
-            <Field id="t-address" label="Address">
-              <Input id="t-address" {...bind("address")} />
+            <Field id="t-address" error={form.error("address")} label="Address">
+              <Input {...form.bind("t-address", "address")} />
             </Field>
           </div>
           <div className="sm:col-span-2">
-            <Field id="t-photo" label="Photo" hint="A path like /photo.jpg or an https link. Uploads come later.">
-              <Input id="t-photo" {...bind("photo")} />
+            <Field id="t-photo-link" error={form.error("photo")} label="Photo" hint="A path like /photo.jpg or an https link. Uploads come later.">
+              <Input {...form.bind("t-photo-link", "photo")} />
             </Field>
           </div>
         </CardContent>
@@ -382,11 +275,12 @@ export default function TechnicianForm({ technician }: { technician?: Technician
         </CardHeader>
         <CardContent className="grid gap-4 px-3 pb-3">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="t-email" label="Work email" hint="The technician logs in with this email and a PIN.">
-              <Input id="t-email" type="email" autoComplete="off" {...bind("workEmail")} />
+            <Field id="t-email" error={form.error("workEmail")} label="Work email" hint="The technician logs in with this email and a PIN.">
+              <Input type="email" autoComplete="off" {...form.bind("t-email", "workEmail")} />
             </Field>
             <Field
               id="t-pin"
+              error={form.error(pinField)}
               label={technician ? "New PIN" : "PIN"}
               hint={
                 technician
@@ -395,8 +289,8 @@ export default function TechnicianForm({ technician }: { technician?: Technician
               }
             >
               <div className="flex gap-2">
-                <Input id="t-pin" inputMode="numeric" autoComplete="off" {...bind("pin")} />
-                <Button type="button" variant="outline" onClick={() => set("pin", randomPin())}>
+                <Input inputMode="numeric" autoComplete="off" {...form.bind("t-pin", pinField)} />
+                <Button type="button" variant="outline" onClick={() => change(pinField, randomPin())}>
                   Generate
                 </Button>
               </div>
@@ -411,8 +305,8 @@ export default function TechnicianForm({ technician }: { technician?: Technician
                   <input
                     type="checkbox"
                     className="h-4 w-4"
-                    checked={form.specializations.includes(c)}
-                    onChange={() => set("specializations", toggle(form.specializations, c))}
+                    checked={specializations.includes(c)}
+                    onChange={() => change("specializations", toggle(specializations, c))}
                   />
                   {CATEGORY_LABELS[c]}
                 </label>
@@ -424,7 +318,7 @@ export default function TechnicianForm({ technician }: { technician?: Technician
             <Field id="t-store" label="Store" hint="Which store this technician belongs to. They pay this store, and work only in its cities.">
               <select
                 id="t-store"
-                value={form.storeId}
+                value={storeId ?? ""}
                 onChange={(e) => changeStore(e.target.value)}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
@@ -447,8 +341,8 @@ export default function TechnicianForm({ technician }: { technician?: Technician
                   <input
                     type="checkbox"
                     className="h-4 w-4"
-                    checked={form.serviceAreaIds.includes(a.id)}
-                    onChange={() => set("serviceAreaIds", toggle(form.serviceAreaIds, a.id))}
+                    checked={serviceAreaIds.includes(a.id)}
+                    onChange={() => change("serviceAreaIds", toggle(serviceAreaIds, a.id))}
                   />
                   {a.district}
                   {!a.isActive && <span className="text-xs text-muted-foreground">(closed)</span>}
@@ -458,16 +352,16 @@ export default function TechnicianForm({ technician }: { technician?: Technician
           </fieldset>
 
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="h-4 w-4" checked={form.isActive} onChange={(e) => set("isActive", e.target.checked)} />
+            <input type="checkbox" className="h-4 w-4" {...form.register("isActive")} />
             Active (can log in and be assigned jobs)
           </label>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="h-4 w-4" checked={form.showOnWebsite} onChange={(e) => set("showOnWebsite", e.target.checked)} />
+            <input type="checkbox" className="h-4 w-4" {...form.register("showOnWebsite")} />
             Show on the website (name, photo and rating appear publicly under &quot;Our Professionals&quot;)
           </label>
           {technician?.isLocked && (
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="h-4 w-4" checked={form.unlock} onChange={(e) => set("unlock", e.target.checked)} />
+              <input type="checkbox" className="h-4 w-4" {...form.register("unlock")} />
               Unlock this account now
             </label>
           )}
@@ -479,21 +373,21 @@ export default function TechnicianForm({ technician }: { technician?: Technician
           <CardTitle className="text-base">Bank and ID (optional)</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 px-3 pb-3 sm:grid-cols-2">
-          <Field id="t-holder" label="Account holder name">
-            <Input id="t-holder" {...bind("accountHolderName")} />
+          <Field id="t-holder" error={form.error("accountHolderName")} label="Account holder name">
+            <Input {...form.bind("t-holder", "accountHolderName")} />
           </Field>
-          <Field id="t-account" label="Account number">
-            <Input id="t-account" inputMode="numeric" autoComplete="off" {...bind("accountNumber")} />
+          <Field id="t-account" error={form.error("accountNumber")} label="Account number">
+            <Input inputMode="numeric" autoComplete="off" {...form.bind("t-account", "accountNumber")} />
           </Field>
-          <Field id="t-ifsc" label="IFSC">
-            <Input id="t-ifsc" autoComplete="off" {...bind("ifsc")} />
+          <Field id="t-ifsc" error={form.error("ifsc")} label="IFSC">
+            <Input autoComplete="off" {...form.bind("t-ifsc", "ifsc")} />
           </Field>
           <span />
-          <Field id="t-idtype" label="ID type" hint="For example Aadhaar or PAN. Stored for your records, not verified.">
-            <Input id="t-idtype" {...bind("idType")} />
+          <Field id="t-idtype" error={form.error("idType")} label="ID type" hint="For example Aadhaar or PAN. Stored for your records, not verified.">
+            <Input {...form.bind("t-idtype", "idType")} />
           </Field>
-          <Field id="t-idnumber" label="ID number">
-            <Input id="t-idnumber" autoComplete="off" {...bind("idNumber")} />
+          <Field id="t-idnumber" error={form.error("idNumber")} label="ID number">
+            <Input autoComplete="off" {...form.bind("t-idnumber", "idNumber")} />
           </Field>
 
           <div className="sm:col-span-2 rounded-lg border bg-slate-50 p-3">
@@ -518,8 +412,8 @@ export default function TechnicianForm({ technician }: { technician?: Technician
                       </a>
                     </Button>
                   )}
-                  <Button type="button" variant="outline" size="sm" disabled={uploading === "id"} onClick={() => idRef.current?.click()}>
-                    <ImagePlus className="mr-1 h-4 w-4" aria-hidden="true" /> {uploading === "id" ? "Uploading..." : hasIdProof ? "Replace" : "Add document"}
+                  <Button type="button" variant="outline" size="sm" disabled={idUpload.saving} onClick={() => idRef.current?.click()}>
+                    <ImagePlus className="mr-1 h-4 w-4" aria-hidden="true" /> {idUpload.saving ? "Uploading..." : hasIdProof ? "Replace" : "Add document"}
                   </Button>
                   {hasIdProof && (
                     <Button type="button" variant="ghost" size="sm" className="text-red-600" onClick={removeId}>
@@ -536,9 +430,9 @@ export default function TechnicianForm({ technician }: { technician?: Technician
         </CardContent>
       </Card>
 
-      {error && (
+      {form.errors.root && (
         <p role="alert" className="text-sm text-red-600">
-          {error}
+          {form.errors.root.message}
         </p>
       )}
 

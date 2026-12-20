@@ -1,98 +1,159 @@
 "use client";
-import React, { use, useCallback, useEffect, useState } from "react";
+import React, { use, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { MdArrowBack, MdCall, MdDirections } from "react-icons/md";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import JobStatusBadge from "@/components/custom/technician/JobStatusBadge";
-import { techFetch } from "@/components/custom/technician/techFetch";
+import Field from "@/components/custom/admin/Field";
+import { useApi, useSave } from "@/components/custom/data/useApi";
+import { asNumber, useZodForm } from "@/components/custom/data/useZodForm";
 import { clockTime, friendlyDay } from "@/components/custom/technician/techFormat";
 import { CategoryBadge } from "@/components/custom/categoryIcons";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import { mapsLinkFor } from "@/lib/maps";
+import { JobCompleteSchema, JobDelaySchema, ReassignRequestSchema } from "@/schema/technicianJob";
 import type { JobDetail } from "@/lib/domain/technicianJobs";
 
 type Mode = "eta" | "delay" | "complete" | null;
 
 const ETA_CHOICES = [15, 30, 45, 60, 90];
 
+interface StepProps {
+  saving: boolean;
+  onBack: () => void;
+  onSend: (body: object) => void;
+}
+
+function DelayForm({ saving, onBack, onSend }: StepProps) {
+  const form = useZodForm(JobDelaySchema, { status: "DELAYED", reason: "" });
+  return (
+    <form onSubmit={form.handleSubmit(onSend)} className="grid gap-3" noValidate>
+      <h2 className="font-semibold">Why is it taking longer?</h2>
+      <label htmlFor="delay-reason" className="sr-only">
+        Reason
+      </label>
+      <textarea
+        className="min-h-[96px] w-full rounded-md border border-input bg-background p-3 text-base"
+        placeholder="For example: waiting for a spare part"
+        {...form.bind("delay-reason", "reason")}
+      />
+      {form.error("reason") && (
+        <p id="delay-reason-error" role="alert" className="text-sm text-red-600">
+          {form.error("reason")}
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-3">
+        <Button type="button" variant="outline" className="h-12" onClick={onBack} disabled={saving}>
+          Back
+        </Button>
+        <Button type="submit" className="h-12" disabled={saving}>
+          {saving ? "Saving..." : "Save"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function CompleteForm({ price, saving, onBack, onSend }: StepProps & { price: number }) {
+  const form = useZodForm(JobCompleteSchema, { status: "COMPLETED", laborAmount: price, partsAmount: 0, amountCollected: price });
+  const [typedCash, setTypedCash] = useState(false);
+  // The cash follows the two amounts until the technician types another figure.
+  const followTotal = () => {
+    if (typedCash) return;
+    const { laborAmount, partsAmount } = form.getValues();
+    form.setValue("amountCollected", (laborAmount || 0) + (partsAmount || 0), { shouldValidate: form.formState.isSubmitted });
+  };
+  return (
+    <form onSubmit={form.handleSubmit(onSend)} className="grid gap-3" noValidate>
+      <h2 className="font-semibold">Complete this job</h2>
+      {(
+        [
+          ["c-labor", "laborAmount", "Service charge (₹)", followTotal],
+          ["c-parts", "partsAmount", "Parts amount (₹)", followTotal],
+          ["c-collected", "amountCollected", "Cash collected from customer (₹)", () => setTypedCash(true)],
+        ] as const
+      ).map(([id, name, label, onChange]) => (
+        <Field key={id} id={id} label={label} labelClass="text-sm font-medium" className="gap-1.5" error={form.error(name)}>
+          <Input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            className="h-12 text-base"
+            onFocus={(e) => e.target.select()}
+            {...form.bind(id, name, { ...asNumber, onChange })}
+          />
+        </Field>
+      ))}
+      <div className="grid grid-cols-2 gap-3">
+        <Button type="button" variant="outline" className="h-12" onClick={onBack} disabled={saving}>
+          Back
+        </Button>
+        <Button type="submit" className="h-12 bg-green-600 hover:bg-green-700" disabled={saving}>
+          {saving ? "Saving..." : "Complete"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function HandOverForm({ url, onSaved, onClose }: { url: string; onSaved: (job: JobDetail) => void; onClose: () => void }) {
+  const form = useZodForm(ReassignRequestSchema, { reason: "" });
+  const save = useSave<JobDetail>({
+    fail: "Could not tell the office",
+    onDone: (job, message) => {
+      toast.success(message);
+      onSaved(job);
+      onClose();
+    },
+  });
+  return (
+    <form onSubmit={form.handleSubmit((v) => save.send("POST", url, v))} className="grid gap-3" noValidate>
+      <p className="text-sm text-muted-foreground">Tell the office why. They will reassign the job. You cannot cancel a job yourself.</p>
+      <label htmlFor="hand-reason" className="text-sm font-medium">
+        Reason
+      </label>
+      <Input className="h-12 text-base" maxLength={200} {...form.bind("hand-reason", "reason")} />
+      <div className="grid grid-cols-2 gap-3">
+        <Button type="button" variant="outline" className="h-12" onClick={onClose} disabled={save.saving}>
+          Back
+        </Button>
+        <Button type="submit" className="h-12" disabled={save.saving || form.watch("reason").trim().length < 3}>
+          {save.saving ? "Sending..." : "Tell the office"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+const DONE = { ARRIVING: "Marked as on the way", WORKING: "Work started", DELAYED: "Marked as pending", COMPLETED: "Job completed" } as const;
+
 export default function JobPage(props: { params: Promise<{ id: string }> }) {
   const params = use(props.params);
-  const [job, setJob] = useState<JobDetail | null>(null);
-  const [notFound, setNotFound] = useState(false);
+  const { data: job, status, put } = useApi<JobDetail>(`/api/technician/jobs/${params.id}`, { fail: "Could not load the job", quiet: [404] });
   const [mode, setMode] = useState<Mode>(null);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [handOpen, setHandOpen] = useState(false);
-  const [handReason, setHandReason] = useState("");
-  const [handBusy, setHandBusy] = useState(false);
-
   const [eta, setEta] = useState(30);
-  const [reason, setReason] = useState("");
-  const [labor, setLabor] = useState("");
-  const [parts, setParts] = useState("0");
-  const [collected, setCollected] = useState("");
-  const [collectedTouched, setCollectedTouched] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/technician/jobs/${params.id}`);
-      if (res.status === 401) {
-        await fetch("/api/technician/logout", { method: "POST" }).catch(() => undefined);
-        window.location.href = "/technician/login";
-        return;
-      }
-      if (res.status === 404) {
-        setNotFound(true);
-        return;
-      }
-      const json = await res.json();
-      if (json.status === "success") setJob(json.data);
-      else toast.error(json.message || "Could not load the job");
-    } catch {
-      toast.error("Could not load the job");
-    }
-  }, [params.id]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useEffect(() => {
-    if (mode === "complete" && job) {
-      setLabor(String(job.price));
-      setParts("0");
-      setCollected(String(job.price));
-      setCollectedTouched(false);
-    }
-  }, [mode, job]);
-
-  const send = async (body: object, success: string) => {
-    setBusy(true);
+  const update = useSave<JobDetail>({
+    fail: "Could not update the job",
+    onDone: (saved) => {
+      put(saved);
+      // Starting work is one tap, not a form. Its answer must not close a form opened in the meantime.
+      if (saved.status !== "WORKING") setMode(null);
+      toast.success(DONE[saved.status as keyof typeof DONE] ?? "Saved");
+    },
+    onFail: setError,
+  });
+  const busy = update.saving;
+  const send = (body: object) => {
     setError("");
-    try {
-      const json = await techFetch(`/api/technician/jobs/${params.id}/status`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (json.status === "success") {
-        setJob(json.data);
-        setMode(null);
-        setReason("");
-        toast.success(success);
-      } else {
-        setError(json.message || "Could not update the job");
-      }
-    } catch {
-      // session errors are handled in techFetch
-    } finally {
-      setBusy(false);
-    }
+    update.send("PUT", `/api/technician/jobs/${params.id}/status`, body);
   };
 
-  if (notFound) {
+  if (status === 404) {
     return (
       <div className="py-10 text-center">
         <p className="mb-4 text-muted-foreground">This job was not found.</p>
@@ -106,15 +167,6 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
 
   const can = (status: string) => job.nextStatuses.includes(status as never);
   const directions = mapsLinkFor(job);
-  const setLaborAmount = (value: string) => {
-    setLabor(value);
-    if (!collectedTouched) setCollected(String(Number(value || 0) + Number(parts || 0)));
-  };
-  const setPartsAmount = (value: string) => {
-    setParts(value);
-    if (!collectedTouched) setCollected(String(Number(labor || 0) + Number(value || 0)));
-  };
-
   return (
     <div className="grid gap-4">
       <Link href="/technician" className="inline-flex min-h-[44px] items-center gap-1 text-sm text-blue-700">
@@ -217,7 +269,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
                 </Button>
               )}
               {can("WORKING") && (
-                <Button className="h-12 text-base" disabled={busy} onClick={() => send({ status: "WORKING" }, "Work started")}>
+                <Button className="h-12 text-base" disabled={busy} onClick={() => send({ status: "WORKING" })}>
                   {job.status === "DELAYED" ? "Resume work" : "Start work"}
                 </Button>
               )}
@@ -254,104 +306,15 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
                 <Button variant="outline" className="h-12" onClick={() => setMode(null)} disabled={busy}>
                   Back
                 </Button>
-                <Button className="h-12" disabled={busy} onClick={() => send({ status: "ARRIVING", etaMinutes: eta }, "Marked as on the way")}>
+                <Button className="h-12" disabled={busy} onClick={() => send({ status: "ARRIVING", etaMinutes: eta })}>
                   {busy ? "Saving..." : "Confirm"}
                 </Button>
               </div>
             </div>
           )}
 
-          {mode === "delay" && (
-            <div className="grid gap-3">
-              <h2 className="font-semibold">Why is it taking longer?</h2>
-              <label htmlFor="delay-reason" className="sr-only">
-                Reason
-              </label>
-              <textarea
-                id="delay-reason"
-                className="min-h-[96px] w-full rounded-md border border-input bg-background p-3 text-base"
-                placeholder="For example: waiting for a spare part"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-              <div className="grid grid-cols-2 gap-3">
-                <Button variant="outline" className="h-12" onClick={() => setMode(null)} disabled={busy}>
-                  Back
-                </Button>
-                <Button className="h-12" disabled={busy} onClick={() => send({ status: "DELAYED", reason }, "Marked as pending")}>
-                  {busy ? "Saving..." : "Save"}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {mode === "complete" && (
-            <div className="grid gap-3">
-              <h2 className="font-semibold">Complete this job</h2>
-              <div className="grid gap-1.5">
-                <label htmlFor="c-labor" className="text-sm font-medium">
-                  Service charge (₹)
-                </label>
-                <Input
-                  id="c-labor"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  className="h-12 text-base"
-                  value={labor}
-                  onFocus={(e) => e.target.select()}
-                  onChange={(e) => setLaborAmount(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-1.5">
-                <label htmlFor="c-parts" className="text-sm font-medium">
-                  Parts amount (₹)
-                </label>
-                <Input
-                  id="c-parts"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  className="h-12 text-base"
-                  value={parts}
-                  onFocus={(e) => e.target.select()}
-                  onChange={(e) => setPartsAmount(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-1.5">
-                <label htmlFor="c-collected" className="text-sm font-medium">
-                  Cash collected from customer (₹)
-                </label>
-                <Input
-                  id="c-collected"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  className="h-12 text-base"
-                  value={collected}
-                  onFocus={(e) => e.target.select()}
-                  onChange={(e) => {
-                    setCollectedTouched(true);
-                    setCollected(e.target.value);
-                  }}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Button variant="outline" className="h-12" onClick={() => setMode(null)} disabled={busy}>
-                  Back
-                </Button>
-                <Button
-                  className="h-12 bg-green-600 hover:bg-green-700"
-                  disabled={busy}
-                  onClick={() =>
-                    send({ status: "COMPLETED", laborAmount: Number(labor), partsAmount: Number(parts), amountCollected: Number(collected) }, "Job completed")
-                  }
-                >
-                  {busy ? "Saving..." : "Complete"}
-                </Button>
-              </div>
-            </div>
-          )}
+          {mode === "delay" && <DelayForm saving={busy} onBack={() => setMode(null)} onSend={send} />}
+          {mode === "complete" && <CompleteForm price={job.price} saving={busy} onBack={() => setMode(null)} onSend={send} />}
 
           {error && (
             <p role="alert" className="mt-3 text-sm text-red-600">
@@ -374,43 +337,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
                 I can&apos;t attend this job
               </Button>
             ) : (
-              <div className="grid gap-3">
-                <p className="text-sm text-muted-foreground">Tell the office why. They will reassign the job. You cannot cancel a job yourself.</p>
-                <label htmlFor="hand-reason" className="text-sm font-medium">
-                  Reason
-                </label>
-                <Input id="hand-reason" className="h-12 text-base" value={handReason} maxLength={200} onChange={(e) => setHandReason(e.target.value)} />
-                <div className="grid grid-cols-2 gap-3">
-                  <Button variant="outline" className="h-12" onClick={() => setHandOpen(false)} disabled={handBusy}>
-                    Back
-                  </Button>
-                  <Button
-                    className="h-12"
-                    disabled={handBusy || handReason.trim().length < 3}
-                    onClick={async () => {
-                      setHandBusy(true);
-                      try {
-                        const json = await techFetch(`/api/technician/jobs/${job.id}/reassign`, {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ reason: handReason }),
-                        });
-                        if (json.status === "success") {
-                          toast.success(json.message);
-                          setJob(json.data);
-                          setHandOpen(false);
-                        } else toast.error(json.message || "Could not tell the office");
-                      } catch {
-                        // session errors are handled in techFetch
-                      } finally {
-                        setHandBusy(false);
-                      }
-                    }}
-                  >
-                    {handBusy ? "Sending..." : "Tell the office"}
-                  </Button>
-                </div>
-              </div>
+              <HandOverForm url={`/api/technician/jobs/${job.id}/reassign`} onSaved={put} onClose={() => setHandOpen(false)} />
             )}
           </section>
         )

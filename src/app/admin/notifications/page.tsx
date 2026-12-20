@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { Building2, CheckCircle2, Search, Smartphone, TriangleAlert, UserRound, Wrench, XCircle } from "lucide-react";
@@ -7,6 +7,8 @@ import { MdWhatsapp } from "react-icons/md";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Chips, EmptyState, ListSkeleton, PageTitle, Panel } from "@/components/custom/admin/ui";
+import { useApi, useSave } from "@/components/custom/data/useApi";
+import { usePagedSearch } from "@/components/custom/data/usePagedSearch";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
 import type { NotificationItem, NotificationList, TemplateInfo } from "@/lib/domain/notifications";
 
@@ -30,75 +32,20 @@ export default function NotificationsPage() {
   const [tab, setTab] = useState<Tab>("log");
   const [status, setStatus] = useState<Status>("ALL");
   const [who, setWho] = useState<Who>("ALL");
-  const [search, setSearch] = useState("");
-  const [q, setQ] = useState("");
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState<NotificationList | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [bulkBusy, setBulkBusy] = useState(false);
-  const seq = useRef(0);
+  const { query, setQuery, search: q, page, setPage } = usePagedSearch(350);
 
-  // Wait for a pause in typing before searching.
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setQ(search.trim());
-      setPage(1);
-    }, 350);
-    return () => clearTimeout(t);
-  }, [search]);
+  const params = new URLSearchParams({ page: String(page) });
+  if (status !== "ALL") params.set("status", status);
+  if (who !== "ALL") params.set("recipient", who);
+  if (q) params.set("q", q);
+  const { data } = useApi<NotificationList>(`/api/admin/notifications?${params}`, { fail: "Could not load messages", keepPrevious: true });
 
-  const load = useCallback(async () => {
-    const mine = ++seq.current;
-    const params = new URLSearchParams({ page: String(page) });
-    if (status !== "ALL") params.set("status", status);
-    if (who !== "ALL") params.set("recipient", who);
-    if (q) params.set("q", q);
-    try {
-      const res = await fetch(`/api/admin/notifications?${params}`);
-      const json = await res.json();
-      if (mine !== seq.current) return;
-      if (json.status === "success") setData(json.data);
-      else toast.error(json.message || "Could not load messages");
-    } catch {
-      toast.error("Could not load messages");
-    }
-  }, [status, who, q, page]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const resend = async (id: string) => {
-    setBusyId(id);
-    try {
-      const res = await fetch(`/api/admin/notifications/${id}/resend`, { method: "POST" });
-      const json = await res.json();
-      if (json.status === "success") {
-        (json.data.result === "SENT" ? toast.success : toast.error)(json.message);
-        await load();
-      } else toast.error(json.message || "Could not resend");
-    } catch {
-      toast.error("Could not resend");
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const resendAll = async () => {
-    setBulkBusy(true);
-    try {
-      const res = await fetch("/api/admin/notifications/resend-failed", { method: "POST" });
-      const json = await res.json();
-      if (json.status === "success") {
-        toast.success(json.message);
-        await load();
-      } else toast.error(json.message || "Could not resend");
-    } catch {
-      toast.error("Could not resend");
-    } finally {
-      setBulkBusy(false);
-    }
-  };
+  const one = useSave<{ result: string }>({
+    fail: "Could not resend",
+    onDone: ({ result }, message) => (result === "SENT" ? toast.success : toast.error)(message),
+  });
+  const all = useSave({ fail: "Could not resend", onDone: (_, message) => toast.success(message) });
+  const urlOf = (id: string) => `/api/admin/notifications/${id}/resend`;
 
   const counts = data?.counts;
   const failed = counts?.FAILED ?? 0;
@@ -140,7 +87,7 @@ export default function NotificationsPage() {
             <label htmlFor="msg-search" className="sr-only">
               Search by phone number or booking reference
             </label>
-            <Input id="msg-search" className="h-10 pl-9" placeholder="Phone number or booking ref" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input id="msg-search" className="h-10 pl-9" placeholder="Phone number or booking ref" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
 
           <Chips
@@ -177,13 +124,19 @@ export default function NotificationsPage() {
               <span>
                 {failed} {failed === 1 ? "message" : "messages"} failed
               </span>
-              <Button size="sm" variant="outline" className="border-red-300" disabled={bulkBusy} onClick={resendAll}>
-                {bulkBusy ? "Sending..." : "Resend all failed"}
+              <Button
+                size="sm"
+                variant="outline"
+                className="border-red-300"
+                disabled={all.saving}
+                onClick={() => all.send("POST", "/api/admin/notifications/resend-failed")}
+              >
+                {all.saving ? "Sending..." : "Resend all failed"}
               </Button>
             </div>
           )}
 
-          {data === null ? (
+          {!data ? (
             <ListSkeleton rows={4} />
           ) : data.items.length === 0 ? (
             <EmptyState
@@ -227,8 +180,8 @@ export default function NotificationsPage() {
                     )}
                     {m.status !== "SENT" && (
                       <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="outline" disabled={busyId === m.id} onClick={() => resend(m.id)}>
-                          {busyId === m.id ? "Sending..." : "Resend"}
+                        <Button size="sm" variant="outline" disabled={one.savingUrl === urlOf(m.id)} onClick={() => one.send("POST", urlOf(m.id))}>
+                          {one.savingUrl === urlOf(m.id) ? "Sending..." : "Resend"}
                         </Button>
                         {m.body && (
                           <Button asChild size="sm" variant="outline">
@@ -273,14 +226,7 @@ export default function NotificationsPage() {
 }
 
 function Templates() {
-  const [data, setData] = useState<{ configured: boolean; items: TemplateInfo[] } | null>(null);
-
-  useEffect(() => {
-    fetch("/api/admin/notifications/templates")
-      .then((r) => r.json())
-      .then((json) => (json.status === "success" ? setData(json.data) : toast.error(json.message || "Could not load templates")))
-      .catch(() => toast.error("Could not load templates"));
-  }, []);
+  const { data } = useApi<{ configured: boolean; items: TemplateInfo[] }>("/api/admin/notifications/templates", { fail: "Could not load templates" });
 
   if (!data) return <ListSkeleton rows={3} />;
   const ready = data.items.filter((t) => t.hasTemplateId).length;

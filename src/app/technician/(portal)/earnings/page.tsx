@@ -1,8 +1,8 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { techFetch } from "@/components/custom/technician/techFetch";
+import { useApi } from "@/components/custom/data/useApi";
 import { currentMonth, shiftMonth } from "@/lib/dateRange";
 import { rupees } from "@/lib/money";
 import type { TechnicianEarnings } from "@/lib/domain/finance";
@@ -20,24 +20,8 @@ const dayLabel = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { da
 export default function EarningsPage() {
   const thisMonth = currentMonth();
   const [month, setMonth] = useState(thisMonth);
-  const [data, setData] = useState<TechnicianEarnings | null>(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    setData(null);
-    setError(false);
-    techFetch(`/api/technician/earnings?month=${month}`)
-      .then((json) => {
-        if (cancelled) return;
-        if (json.status === "success") setData(json.data);
-        else setError(true);
-      })
-      .catch(() => !cancelled && setError(true));
-    return () => {
-      cancelled = true;
-    };
-  }, [month]);
+  const { data, failed } = useApi<TechnicianEarnings>(`/api/technician/earnings?month=${month}`);
+  const error = failed && !data;
 
   return (
     <div className="grid gap-4">

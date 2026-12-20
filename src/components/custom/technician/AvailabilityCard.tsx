@@ -1,8 +1,8 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { CalendarOff } from "lucide-react";
-import { techFetch } from "@/components/custom/technician/techFetch";
+import { useApi, useSave } from "@/components/custom/data/useApi";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { istDateString } from "@/lib/time";
 import type { MyDay } from "@/lib/domain/availability";
@@ -11,25 +11,21 @@ const dayName = (date: string) => new Date(`${date}T00:00:00+05:30`).toLocaleDat
 
 // "Days I can work". Tap a day to mark it as not available, tap again to undo. The office sees this when assigning jobs.
 export default function AvailabilityCard() {
-  const [days, setDays] = useState<MyDay[] | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const { data: days, put } = useApi<MyDay[]>("/api/technician/availability");
   const [open, setOpen] = useState(false);
   const today = istDateString();
 
-  const load = useCallback(async () => {
-    try {
-      const json = await techFetch("/api/technician/availability");
-      if (json.status === "success") setDays(json.data);
-    } catch {
-      // session errors are handled in techFetch
-    }
-  }, []);
+  const save = useSave<{ date: string; off: boolean }>({
+    fail: "Could not save",
+    onDone: ({ date, off }, message) => {
+      put((list) => list.map((x) => (x.date === date ? { ...x, off } : x)));
+      toast.success(message);
+    },
+  });
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const busyDate = (save.savingBody as { date?: string } | undefined)?.date;
 
-  const toggle = async (d: MyDay) => {
+  const toggle = (d: MyDay) => {
     if (
       !d.off &&
       d.jobs > 0 &&
@@ -38,22 +34,7 @@ export default function AvailabilityCard() {
       )
     )
       return;
-    setBusy(d.date);
-    try {
-      const json = await techFetch("/api/technician/availability", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date: d.date, available: d.off }),
-      });
-      if (json.status === "success") {
-        setDays((list) => list && list.map((x) => (x.date === d.date ? { ...x, off: json.data.off } : x)));
-        toast.success(json.message);
-      } else toast.error(json.message || "Could not save");
-    } catch {
-      // session errors are handled in techFetch
-    } finally {
-      setBusy(null);
-    }
+    save.send("PUT", "/api/technician/availability", { date: d.date, available: d.off });
   };
 
   if (!days) return null;
@@ -78,7 +59,7 @@ export default function AvailabilityCard() {
               <button
                 key={d.date}
                 type="button"
-                disabled={busy === d.date}
+                disabled={busyDate === d.date}
                 onClick={() => toggle(d)}
                 aria-pressed={d.off}
                 aria-label={`${friendlyDay(d.date)}${d.off ? ", not available" : ""}${d.jobs ? `, ${d.jobs} jobs` : ""}`}

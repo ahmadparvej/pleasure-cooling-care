@@ -1,14 +1,14 @@
 "use client";
-import React, { use, useEffect, useState } from "react";
+import React, { use } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import toast from "react-hot-toast";
 import { Ban, CalendarOff, Pencil, Phone, ShieldCheck, Star } from "lucide-react";
 import { MdWhatsapp } from "react-icons/md";
 import { Button } from "@/components/ui/button";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
 import AdminStatusBadge from "@/components/custom/admin/AdminStatusBadge";
 import { EmptyState, ListSkeleton, PageTitle, Panel, RowCard, StatTile } from "@/components/custom/admin/ui";
+import { useApi } from "@/components/custom/data/useApi";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import { rupees } from "@/lib/money";
@@ -47,21 +47,9 @@ function JobRow({ j }: { j: ProfileJob }) {
 export default function TechnicianProfilePage(props: { params: Promise<{ id: string }> }) {
   const params = use(props.params);
   const { me } = useAdmin();
-  const [data, setData] = useState<TechnicianProfile | null>(null);
-  const [missing, setMissing] = useState(false);
+  const { data, status } = useApi<TechnicianProfile>(`/api/admin/technicians/${params.id}/profile`, { fail: "Could not load the technician", quiet: [404] });
 
-  useEffect(() => {
-    fetch(`/api/admin/technicians/${params.id}/profile`)
-      .then(async (res) => {
-        if (res.status === 404) return setMissing(true);
-        const json = await res.json();
-        if (json.status === "success") setData(json.data);
-        else toast.error(json.message || "Could not load the technician");
-      })
-      .catch(() => toast.error("Could not load the technician"));
-  }, [params.id]);
-
-  if (missing) return <EmptyState title="Technician not found" text="They may belong to another store." />;
+  if (status === 404) return <EmptyState title="Technician not found" text="They may belong to another store." />;
   if (!data) return <ListSkeleton rows={3} />;
 
   const t = data.technician;

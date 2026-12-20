@@ -15,10 +15,13 @@ const tier = (name: string) =>
 
 export const RankSettingsSchema = z
     .object({ silver: tier("Silver"), gold: tier("Gold"), diamond: tier("Diamond") })
-    .refine((v) => v.silver.minJobs < v.gold.minJobs && v.gold.minJobs < v.diamond.minJobs, "Each rank must need more jobs than the one below it")
-    .refine(
-        (v) => v.silver.minRating <= v.gold.minRating && v.gold.minRating <= v.diamond.minRating,
-        "Each rank must need at least the rating of the one below it",
-    );
+    .refine((v) => v.silver.minJobs < v.gold.minJobs && v.gold.minJobs < v.diamond.minJobs, {
+        message: "Each rank must need more jobs than the one below it",
+        path: ["order"],
+    })
+    .refine((v) => v.silver.minRating <= v.gold.minRating && v.gold.minRating <= v.diamond.minRating, {
+        message: "Each rank must need at least the rating of the one below it",
+        path: ["order"],
+    });
 
 export const CancelCutoffSchema = z.object({ cancelBlockedFrom: z.enum(["CONFIRMED", "ARRIVING", "WORKING"]) });

@@ -1,27 +1,16 @@
 "use client";
-import React, { use, useEffect, useState } from "react";
+import React, { use } from "react";
 import Link from "next/link";
 import ServiceForm from "@/components/custom/admin/serviceForm";
+import { useApi } from "@/components/custom/data/useApi";
 import { EmptyState, ListSkeleton } from "@/components/custom/admin/ui";
 import type { ServiceItem } from "@/types/service";
 
 export default function EditServicePage(props: { params: Promise<{ id: string }> }) {
   const params = use(props.params);
-  const [service, setService] = useState<ServiceItem | null>(null);
-  const [missing, setMissing] = useState(false);
+  const { data: service, failed } = useApi<ServiceItem>(`/api/services/${params.id}`, { fresh: true });
 
-  useEffect(() => {
-    fetch(`/api/services/${params.id}`)
-      .then(async (res) => {
-        if (res.status === 404) return setMissing(true);
-        const json = await res.json();
-        if (json.status === "success") setService(json.data);
-        else setMissing(true);
-      })
-      .catch(() => setMissing(true));
-  }, [params.id]);
-
-  if (missing) {
+  if (failed && !service) {
     return (
       <div>
         <EmptyState title="This service was not found" text="It may have been deleted." />

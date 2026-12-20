@@ -1,9 +1,10 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useApi, useSave } from "@/components/custom/data/useApi";
 import { Stars } from "@/components/custom/seo/ReviewsSection";
 import { Chips, EmptyState, ListSkeleton, PageTitle } from "@/components/custom/admin/ui";
 import { CATEGORY_LABELS } from "@/constants/appliances";
@@ -19,44 +20,10 @@ const FILTERS: { key: Filter; label: string }[] = [
 
 export default function ReviewsPage() {
   const [filter, setFilter] = useState<Filter>("all");
-  const [reviews, setReviews] = useState<AdminReview[] | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/admin/reviews?filter=${filter}`);
-      const json = await res.json();
-      if (json.status === "success") setReviews(json.data);
-      else toast.error(json.message || "Could not load reviews");
-    } catch {
-      toast.error("Could not load reviews");
-    }
-  }, [filter]);
-
-  useEffect(() => {
-    setReviews(null);
-    load();
-  }, [load]);
-
-  const toggle = async (r: AdminReview) => {
-    setBusyId(r.id);
-    try {
-      const res = await fetch(`/api/admin/reviews/${r.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isPublic: !r.isPublic }),
-      });
-      const json = await res.json();
-      if (json.status === "success") {
-        toast.success(json.message);
-        await load();
-      } else toast.error(json.message || "Could not update");
-    } catch {
-      toast.error("Could not update");
-    } finally {
-      setBusyId(null);
-    }
-  };
+  const { data: reviews } = useApi<AdminReview[]>(`/api/admin/reviews?filter=${filter}`, { fail: "Could not load reviews" });
+  const save = useSave({ fail: "Could not update", onDone: (_, message) => toast.success(message) });
+  const urlOf = (r: AdminReview) => `/api/admin/reviews/${r.id}`;
+  const toggle = (r: AdminReview) => save.send("PUT", urlOf(r), { isPublic: !r.isPublic });
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-3">
@@ -95,8 +62,8 @@ export default function ReviewsPage() {
                   {r.isPublic ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
                   {r.isPublic ? "Shown on the website" : "Hidden"}
                 </span>
-                <Button size="sm" variant="outline" onClick={() => toggle(r)} disabled={busyId === r.id}>
-                  {busyId === r.id ? "Saving..." : r.isPublic ? "Hide" : "Show"}
+                <Button size="sm" variant="outline" onClick={() => toggle(r)} disabled={save.savingUrl === urlOf(r)}>
+                  {save.savingUrl === urlOf(r) ? "Saving..." : r.isPublic ? "Hide" : "Show"}
                 </Button>
               </div>
             </li>

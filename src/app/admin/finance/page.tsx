@@ -1,13 +1,13 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import toast from "react-hot-toast";
 import { Banknote, Megaphone, PiggyBank, Receipt, TrendingUp, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import RangeSelector, { rangeQuery, type RangeValue } from "@/components/custom/admin/RangeSelector";
 import { EmptyState, ListSkeleton, PageTitle, Panel, RowCard, StatTile } from "@/components/custom/admin/ui";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
+import { useApi } from "@/components/custom/data/useApi";
 import { istDateString } from "@/lib/time";
 import { rupees } from "@/lib/money";
 import type { FinanceSummary } from "@/lib/domain/finance";
@@ -16,23 +16,8 @@ export default function FinancePage() {
   const today = istDateString();
   const [range, setRange] = useState<RangeValue>({ preset: "this_month", from: today, to: today });
   const { me } = useAdmin();
-  const [summary, setSummary] = useState<FinanceSummary | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setSummary(null);
-    fetch(`/api/admin/finance/summary?${rangeQuery(range)}`)
-      .then((r) => r.json())
-      .then((json) => {
-        if (cancelled) return;
-        if (json.status === "success") setSummary(json.data.summary);
-        else toast.error(json.message || "Could not load finance");
-      })
-      .catch(() => !cancelled && toast.error("Could not load finance"));
-    return () => {
-      cancelled = true;
-    };
-  }, [range]);
+  const { data } = useApi<{ summary: FinanceSummary }>(`/api/admin/finance/summary?${rangeQuery(range)}`, { fail: "Could not load finance" });
+  const summary = data?.summary;
 
   return (
     <div>

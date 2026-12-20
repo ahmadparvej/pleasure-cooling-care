@@ -1,12 +1,13 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useApi } from "@/components/custom/data/useApi";
+import { usePagedSearch } from "@/components/custom/data/usePagedSearch";
 import AdminStatusBadge from "@/components/custom/admin/AdminStatusBadge";
 import BookingCard from "@/components/custom/admin/BookingCard";
 import SchedulePanel from "@/components/custom/admin/SchedulePanel";
@@ -23,36 +24,10 @@ export default function BookingsPage() {
   const [view, setView] = useState<"list" | "schedule">("list");
   const [group, setGroup] = useState<BookingGroup>("new");
   const [category, setCategory] = useState<CategoryFilter>("all");
-  const [query, setQuery] = useState("");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState<AdminBookingList | null>(null);
+  const { query, setQuery, search, page, setPage } = usePagedSearch();
 
-  // Wait for a pause in typing before searching.
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setSearch(query);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(t);
-  }, [query]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setData(null);
-    const params = new URLSearchParams({ group, category, page: String(page), ...(search ? { q: search } : {}) });
-    fetch(`/api/admin/bookings?${params}`)
-      .then((r) => r.json())
-      .then((json) => {
-        if (cancelled) return;
-        if (json.status === "success") setData(json.data);
-        else toast.error(json.message || "Could not load bookings");
-      })
-      .catch(() => !cancelled && toast.error("Could not load bookings"));
-    return () => {
-      cancelled = true;
-    };
-  }, [group, category, search, page]);
+  const params = new URLSearchParams({ group, category, page: String(page), ...(search ? { q: search } : {}) });
+  const { data } = useApi<AdminBookingList>(view === "list" ? `/api/admin/bookings?${params}` : null, { fail: "Could not load bookings" });
 
   const pick = (g: BookingGroup) => {
     setGroup(g);
@@ -119,7 +94,7 @@ export default function BookingsPage() {
             />
           </div>
 
-          {data === null ? (
+          {!data ? (
             <ListSkeleton />
           ) : data.items.length === 0 ? (
             <EmptyState

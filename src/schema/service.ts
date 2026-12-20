@@ -1,6 +1,12 @@
 import { z } from "./z";
 import { APPLIANCE_CATEGORIES, SUB_TYPES } from "@/constants/appliances";
 
+// Boxes left empty are skipped.
+const points = z
+    .array(z.string().trim().max(300))
+    .transform((list) => list.filter(Boolean))
+    .refine((list) => list.length <= 10, "At most 10 points");
+
 export const ServiceInputSchema = z
     .object({
         applianceCategory: z.enum(APPLIANCE_CATEGORIES),
@@ -13,7 +19,7 @@ export const ServiceInputSchema = z
             .trim()
             .max(500)
             .refine((v) => v === "" || v.startsWith("/") || /^https:\/\//.test(v), "Use a path like /image.jpg or an https link"),
-        desc: z.array(z.string().trim().min(1).max(300)).max(10),
+        desc: points,
         isActive: z.boolean(),
     })
     .refine((v) => SUB_TYPES[v.applianceCategory].includes(v.applianceSubType), {
@@ -34,7 +40,7 @@ export const ServiceCreateSchema = z
             .trim()
             .max(500)
             .refine((v) => v === "" || v.startsWith("/") || /^https:\/\//.test(v), "Use a path like /image.jpg or an https link"),
-        desc: z.array(z.string().trim().min(1).max(300)).max(10),
+        desc: points,
         isActive: z.boolean(),
     })
     .refine((v) => v.applianceSubTypes.every((t) => SUB_TYPES[v.applianceCategory].includes(t)), {
@@ -43,25 +49,46 @@ export const ServiceCreateSchema = z
     });
 
 // Quick edits from the list: any of these, nothing else.
+const price = z.number({ error: "Enter a price" }).int("Whole rupees only").min(0).max(1000000);
+const days = z.number({ error: "Enter days (0 for none)" }).int("Whole days only").min(0).max(3650);
+
+export const QuickEditSchema = z.object({ price, warrantyDurationDays: days });
+
 export const ServicePatchSchema = z
     .object({
-        price: z.number({ error: "Enter a price" }).int("Whole rupees only").min(0).max(1000000).optional(),
-        warrantyDurationDays: z.number({ error: "Enter days (0 for none)" }).int("Whole days only").min(0).max(3650).optional(),
+        price: price.optional(),
+        warrantyDurationDays: days.optional(),
         isActive: z.boolean().optional(),
     })
     .refine((v) => Object.keys(v).length > 0, "Nothing to change");
 
-export const BulkServiceSchema = z.discriminatedUnion("action", [
-    z.object({ action: z.literal("show"), ids: z.array(z.string().min(1)).min(1).max(100) }),
-    z.object({ action: z.literal("hide"), ids: z.array(z.string().min(1)).min(1).max(100) }),
+const ids = z.array(z.string().min(1)).min(1).max(100);
+
+const priceChanges = [
     z.object({
         action: z.literal("setPrice"),
-        ids: z.array(z.string().min(1)).min(1).max(100),
-        value: z.number().int("Whole rupees only").min(0).max(1000000),
+        ids,
+        value: z.number({ error: "Enter a price" }).int("Whole rupees only").min(0, "Cannot be negative").max(1000000),
     }),
     // Percent: 10 raises prices by 10%, -10 lowers them. Amount: rupees added or taken off.
-    z.object({ action: z.literal("changePercent"), ids: z.array(z.string().min(1)).min(1).max(100), value: z.number().min(-90).max(300) }),
-    z.object({ action: z.literal("changeAmount"), ids: z.array(z.string().min(1)).min(1).max(100), value: z.number().int().min(-100000).max(100000) }),
+    z.object({
+        action: z.literal("changePercent"),
+        ids,
+        value: z.number({ error: "Enter a percentage" }).min(-90, "At most 90% off").max(300, "At most 300% more"),
+    }),
+    z.object({
+        action: z.literal("changeAmount"),
+        ids,
+        value: z.number({ error: "Enter an amount" }).int("Whole rupees only").min(-100000).max(100000),
+    }),
+] as const;
+
+export const PriceChangeSchema = z.discriminatedUnion("action", priceChanges);
+
+export const BulkServiceSchema = z.discriminatedUnion("action", [
+    z.object({ action: z.literal("show"), ids }),
+    z.object({ action: z.literal("hide"), ids }),
+    ...priceChanges,
 ]);
 
 export type BulkServiceInput = z.infer<typeof BulkServiceSchema>;

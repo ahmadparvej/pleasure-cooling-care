@@ -1,12 +1,12 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import { Plus, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
+import { useApi } from "@/components/custom/data/useApi";
 import TeamAvailability from "@/components/custom/admin/TeamAvailability";
 import { Chips, EmptyState, ListSkeleton, PageTitle, RowCard } from "@/components/custom/admin/ui";
 import { CATEGORY_LABELS } from "@/constants/appliances";
@@ -33,14 +33,7 @@ export default function TechniciansPage() {
   const router = useRouter();
   const { me } = useAdmin();
   const [view, setView] = useState<"team" | "free">("team");
-  const [technicians, setTechnicians] = useState<TechnicianListItem[] | null>(null);
-
-  useEffect(() => {
-    fetch("/api/admin/technicians")
-      .then((r) => r.json())
-      .then((json) => (json.status === "success" ? setTechnicians(json.data) : toast.error(json.message || "Could not load technicians")))
-      .catch(() => toast.error("Could not load technicians"));
-  }, []);
+  const { data: technicians } = useApi<TechnicianListItem[]>("/api/admin/technicians", { fail: "Could not load technicians" });
 
   return (
     <div>
@@ -70,7 +63,7 @@ export default function TechniciansPage() {
 
       {view === "free" ? (
         <TeamAvailability showStore={!!me?.isOwner} />
-      ) : technicians === null ? (
+      ) : !technicians ? (
         <ListSkeleton />
       ) : technicians.length === 0 ? (
         <EmptyState title="No technicians yet" text="Add the first technician to start assigning jobs." />

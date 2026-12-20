@@ -6,6 +6,7 @@ import { istDateString } from "@/lib/time";
 import { bookingWhere, isOwner, storeOnlyWhere, type AdminScope } from "@/lib/scope";
 import type { ApplianceCategoryValue } from "@/constants/appliances";
 import type { BookingStatusValue } from "@/constants/booking";
+import { BlockInputSchema } from "@/schema/customer";
 import { fail, ok, type Result } from "./result";
 
 // Customers have no account. A customer is simply a mobile number that has made bookings.
@@ -193,9 +194,9 @@ export async function blockCustomer(scope: AdminScope, rawMobile: string, reason
     if (!isOwner(scope)) return fail("forbidden", "Only the owner can do this");
     const mobile = normalizeIndianMobile(rawMobile);
     if (!/^[6-9]\d{9}$/.test(mobile)) return fail("invalid", "Enter a valid 10 digit mobile number");
-    const why = String(reason ?? "").trim();
-    if (why.length < 3) return fail("invalid", "Tell us why you are blocking this number");
-    if (why.length > 200) return fail("invalid", "Keep the reason under 200 characters");
+    const parsed = BlockInputSchema.safeParse({ reason: reason ?? "" });
+    if (!parsed.success) return fail("invalid", parsed.error.issues[0].message);
+    const why = parsed.data.reason;
 
     await db.blockedPhone.upsert({ where: { mobile }, update: { reason: why }, create: { mobile, reason: why } });
     await logAudit({

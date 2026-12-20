@@ -1,68 +1,68 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
+import { useApi, useSave } from "@/components/custom/data/useApi";
+import { asOptional, useZodForm } from "@/components/custom/data/useZodForm";
+import Field from "@/components/custom/admin/Field";
 import { EmptyState, ListSkeleton, PageTitle, Panel } from "@/components/custom/admin/ui";
+import { ServiceAreaInputSchema } from "@/schema/serviceArea";
 import type { AdminAreaItem } from "@/lib/domain/serviceAreas";
 import type { StoreItem } from "@/lib/domain/stores";
 
-async function call(url: string, method: string, body?: object) {
-  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-  return res.json();
+function AddCity({ stores }: { stores: StoreItem[] }) {
+  const form = useZodForm(ServiceAreaInputSchema, { state: "Uttar Pradesh", district: "", isActive: true, storeId: "" });
+  const save = useSave({
+    fail: "Something went wrong",
+    onDone: (_, message) => {
+      toast.success(message);
+      form.resetField("district");
+    },
+  });
+
+  // Starts on the owner's own store, once the stores are known.
+  const main = stores.find((s) => s.isMain)?.id;
+  const { getValues, setValue } = form;
+  useEffect(() => {
+    if (main && !getValues("storeId")) setValue("storeId", main);
+  }, [main, getValues, setValue]);
+
+  return (
+    <form onSubmit={form.handleSubmit((v) => save.send("POST", "/api/service-areas", v))} className="grid gap-2 sm:grid-cols-2" noValidate>
+      <Field id="area-state" label="State" labelClass="text-xs font-medium" error={form.error("state")}>
+        <Input className="h-11" {...form.bind("area-state", "state")} />
+      </Field>
+      <Field id="area-district" label="City or district" labelClass="text-xs font-medium" error={form.error("district")}>
+        <Input className="h-11" placeholder="e.g. Budaun" {...form.bind("area-district", "district")} />
+      </Field>
+      <Field id="area-store" label="Store that serves it" labelClass="text-xs font-medium" className="gap-1 sm:col-span-2">
+        <select {...form.bind("area-store", "storeId", asOptional)} className="h-11 rounded-md border bg-background px-3 text-sm">
+          {stores.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+              {s.isMain ? " (yours)" : ""}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <div className="sm:col-span-2">
+        <Button type="submit" className="h-11" disabled={save.saving || !form.watch("district").trim()}>
+          Add city
+        </Button>
+      </div>
+    </form>
+  );
 }
 
 export default function ServiceAreasPage() {
   const { me } = useAdmin();
   const isOwner = me?.isOwner ?? false;
-  const [areas, setAreas] = useState<AdminAreaItem[] | null>(null);
-  const [stores, setStores] = useState<StoreItem[]>([]);
-  const [state, setState] = useState("Uttar Pradesh");
-  const [district, setDistrict] = useState("");
-  const [storeId, setStoreId] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const [a, s] = await Promise.all([fetch("/api/service-areas?all=true").then((r) => r.json()), fetch("/api/admin/stores").then((r) => r.json())]);
-      if (a.status === "success") setAreas(a.data);
-      else toast.error(a.message || "Could not load cities");
-      if (s.status === "success") {
-        setStores(s.data.filter((x: StoreItem) => x.isActive));
-        setStoreId((cur) => cur || s.data.find((x: StoreItem) => x.isMain)?.id || "");
-      }
-    } catch {
-      toast.error("Could not load cities");
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const run = async (url: string, method: string, body?: object) => {
-    setBusy(true);
-    try {
-      const json = await call(url, method, body);
-      if (json.status === "success") {
-        toast.success(json.message);
-        await load();
-        return true;
-      }
-      toast.error(json.message || "Something went wrong");
-    } catch {
-      toast.error("Something went wrong");
-    } finally {
-      setBusy(false);
-    }
-    return false;
-  };
-
-  const add = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (await run("/api/service-areas", "POST", { state, district, isActive: true, storeId: storeId || undefined })) setDistrict("");
-  };
+  const { data: areas } = useApi<AdminAreaItem[]>("/api/service-areas?all=true", { fail: "Could not load cities" });
+  const { data: allStores = [] } = useApi<StoreItem[]>("/api/admin/stores");
+  const stores = allStores.filter((s) => s.isActive);
+  const { send, saving: busy } = useSave({ fail: "Something went wrong", onDone: (_, message) => toast.success(message) });
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -73,47 +73,11 @@ export default function ServiceAreasPage() {
 
       {isOwner && (
         <Panel title="Add a city" className="mb-3">
-          <form onSubmit={add} className="grid gap-2 sm:grid-cols-2">
-            <div className="grid gap-1">
-              <label className="text-xs font-medium" htmlFor="area-state">
-                State
-              </label>
-              <Input id="area-state" className="h-11" value={state} onChange={(e) => setState(e.target.value)} />
-            </div>
-            <div className="grid gap-1">
-              <label className="text-xs font-medium" htmlFor="area-district">
-                City or district
-              </label>
-              <Input id="area-district" className="h-11" value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="e.g. Budaun" />
-            </div>
-            <div className="grid gap-1 sm:col-span-2">
-              <label className="text-xs font-medium" htmlFor="area-store">
-                Store that serves it
-              </label>
-              <select
-                id="area-store"
-                value={storeId}
-                onChange={(e) => setStoreId(e.target.value)}
-                className="h-11 rounded-md border bg-background px-3 text-sm"
-              >
-                {stores.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                    {s.isMain ? " (yours)" : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="sm:col-span-2">
-              <Button type="submit" className="h-11" disabled={busy || !district.trim()}>
-                Add city
-              </Button>
-            </div>
-          </form>
+          <AddCity stores={stores} />
         </Panel>
       )}
 
-      {areas === null ? (
+      {!areas ? (
         <ListSkeleton rows={2} />
       ) : areas.length === 0 ? (
         <EmptyState title="No cities yet" text="Add a city to start taking bookings." />
@@ -145,7 +109,7 @@ export default function ServiceAreasPage() {
                       disabled={busy}
                       onChange={(e) => {
                         if (window.confirm(`Move ${a.district} to this store? New bookings will belong to it. Bookings already made stay where they are.`))
-                          run(`/api/admin/cities/${a.id}/store`, "PUT", { storeId: e.target.value });
+                          send("PUT", `/api/admin/cities/${a.id}/store`, { storeId: e.target.value });
                         else e.target.value = a.storeId;
                       }}
                       className="h-10 rounded-md border bg-background px-3 text-sm"
@@ -166,7 +130,7 @@ export default function ServiceAreasPage() {
                       size="sm"
                       variant="outline"
                       disabled={busy}
-                      onClick={() => run(`/api/service-areas/${a.id}`, "PUT", { state: a.state, district: a.district, isActive: !a.isActive })}
+                      onClick={() => send("PUT", `/api/service-areas/${a.id}`, { state: a.state, district: a.district, isActive: !a.isActive })}
                     >
                       {a.isActive ? "Close" : "Open"}
                     </Button>
@@ -175,7 +139,7 @@ export default function ServiceAreasPage() {
                       variant="outline"
                       className="text-red-600"
                       disabled={busy}
-                      onClick={() => window.confirm(`Delete ${a.district}?`) && run(`/api/service-areas/${a.id}`, "DELETE")}
+                      onClick={() => window.confirm(`Delete ${a.district}?`) && send("DELETE", `/api/service-areas/${a.id}`)}
                     >
                       Delete
                     </Button>

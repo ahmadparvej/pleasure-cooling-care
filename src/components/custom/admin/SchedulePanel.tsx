@@ -1,8 +1,8 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import toast from "react-hot-toast";
 import BookingCard from "@/components/custom/admin/BookingCard";
+import { useApi } from "@/components/custom/data/useApi";
 import { EmptyState, ListSkeleton } from "@/components/custom/admin/ui";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { addDaysToDateString, istDateString } from "@/lib/time";
@@ -15,24 +15,8 @@ const dayNumber = (date: string) => Number(date.slice(8, 10));
 export default function SchedulePanel() {
   const today = istDateString();
   const [date, setDate] = useState(today);
-  const [data, setData] = useState<Schedule | null>(null);
+  const { data } = useApi<Schedule>(`/api/admin/bookings/schedule?date=${date}`, { fail: "Could not load the schedule" });
   const [technician, setTechnician] = useState("");
-
-  useEffect(() => {
-    let cancelled = false;
-    setData(null);
-    fetch(`/api/admin/bookings/schedule?date=${date}`)
-      .then((r) => r.json())
-      .then((json) => {
-        if (cancelled) return;
-        if (json.status === "success") setData(json.data);
-        else toast.error(json.message || "Could not load the schedule");
-      })
-      .catch(() => !cancelled && toast.error("Could not load the schedule"));
-    return () => {
-      cancelled = true;
-    };
-  }, [date]);
 
   const technicians = useMemo(() => Array.from(new Set((data?.items ?? []).map((b) => b.technicianName).filter((n): n is string => !!n))).sort(), [data]);
   const items = (data?.items ?? []).filter((b) => !technician || (technician === "__none" ? !b.technicianName : b.technicianName === technician));

@@ -1,9 +1,9 @@
 "use client";
-import React, { use, useCallback, useEffect, useState } from "react";
+import React, { use, useState } from "react";
 import Link from "next/link";
-import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import LedgerForm from "@/components/custom/admin/LedgerForm";
+import { useApi } from "@/components/custom/data/useApi";
 import { EmptyState, ListSkeleton, PageTitle, Panel } from "@/components/custom/admin/ui";
 import { rupees } from "@/lib/money";
 import type { TechnicianLedger } from "@/lib/domain/finance";
@@ -26,56 +26,9 @@ const when = (iso: string) =>
 
 export default function TechnicianLedgerPage(props: { params: Promise<{ id: string }> }) {
   const params = use(props.params);
-  const [ledger, setLedger] = useState<TechnicianLedger | null>(null);
   const [page, setPage] = useState(1);
-  const [kind, setKind] = useState("OFFICE_PAYMENT");
-  const [amount, setAmount] = useState("");
-  const [direction, setDirection] = useState<"add" | "subtract">("add");
-  const [note, setNote] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/admin/finance/technicians/${params.id}?page=${page}`);
-      const json = await res.json();
-      if (json.status === "success") setLedger(json.data);
-      else toast.error(json.message || "Could not load");
-    } catch {
-      toast.error("Could not load");
-    }
-  }, [params.id, page]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const value = Number(amount);
-    if (!value || value <= 0) return toast.error("Enter an amount above zero");
-    // Adjustments: adding means the technician owes more (positive), subtracting means less.
-    const signed = kind === "ADJUSTMENT" && direction === "subtract" ? -value : value;
-    setSaving(true);
-    try {
-      const res = await fetch(`/api/admin/finance/technicians/${params.id}/entries`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, amount: signed, note: note || undefined }),
-      });
-      const json = await res.json();
-      if (json.status === "success") {
-        toast.success("Recorded");
-        setAmount("");
-        setNote("");
-        if (page === 1) await load();
-        else setPage(1);
-      } else toast.error(json.message || "Could not record");
-    } catch {
-      toast.error("Could not record");
-    } finally {
-      setSaving(false);
-    }
-  };
+  const url = `/api/admin/finance/technicians/${params.id}`;
+  const { data: ledger } = useApi<TechnicianLedger>(`${url}?page=${page}`, { fail: "Could not load", keepPrevious: true });
 
   if (!ledger) return <ListSkeleton rows={3} />;
 
@@ -99,63 +52,12 @@ export default function TechnicianLedgerPage(props: { params: Promise<{ id: stri
       </div>
 
       <Panel title="Record a payment" className="mb-3">
-        <form onSubmit={submit} className="grid gap-2 sm:grid-cols-2">
-          <div className="grid gap-1">
-            <label htmlFor="kind" className="text-xs font-medium">
-              What happened
-            </label>
-            <select id="kind" value={kind} onChange={(e) => setKind(e.target.value)} className="h-11 rounded-md border bg-background px-3 text-sm">
-              {KINDS.map((k) => (
-                <option key={k.value} value={k.value}>
-                  {k.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="grid gap-1">
-            <label htmlFor="amount" className="text-xs font-medium">
-              Amount (₹)
-            </label>
-            <Input
-              id="amount"
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min={0}
-              className="h-11"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-            />
-          </div>
-          {kind === "ADJUSTMENT" && (
-            <div className="grid gap-1">
-              <label htmlFor="direction" className="text-xs font-medium">
-                Effect
-              </label>
-              <select
-                id="direction"
-                value={direction}
-                onChange={(e) => setDirection(e.target.value as "add" | "subtract")}
-                className="h-11 rounded-md border bg-background px-3 text-sm"
-              >
-                <option value="add">Technician owes more</option>
-                <option value="subtract">Technician owes less</option>
-              </select>
-            </div>
-          )}
-          <div className={`grid gap-1 ${kind === "ADJUSTMENT" ? "" : "sm:col-span-2"}`}>
-            <label htmlFor="note" className="text-xs font-medium">
-              Note {kind === "ADJUSTMENT" ? "(required)" : "(optional)"}
-            </label>
-            <Input id="note" className="h-11" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} required={kind === "ADJUSTMENT"} />
-          </div>
-          <div className="sm:col-span-2">
-            <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Record"}
-            </Button>
-          </div>
-        </form>
+        <LedgerForm
+          url={`${url}/entries`}
+          kinds={KINDS}
+          effects={{ add: "Technician owes more", subtract: "Technician owes less" }}
+          onRecorded={() => setPage(1)}
+        />
       </Panel>
 
       <h2 className="mb-2 text-sm font-semibold text-slate-800">Ledger</h2>

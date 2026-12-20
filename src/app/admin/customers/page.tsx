@@ -1,11 +1,13 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { Ban, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
+import { useApi, useSave } from "@/components/custom/data/useApi";
+import { usePagedSearch } from "@/components/custom/data/usePagedSearch";
 import { Chips, EmptyState, ListSkeleton, PageTitle, RowCard } from "@/components/custom/admin/ui";
 import { rupees } from "@/lib/money";
 import type { BlockedItem, CustomerList } from "@/lib/domain/customers";
@@ -17,65 +19,15 @@ export default function CustomersPage() {
   const { me } = useAdmin();
   const isOwner = me?.isOwner ?? false;
   const [view, setView] = useState<View>("all");
-  const [query, setQuery] = useState("");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState<CustomerList | null>(null);
-  const [blocked, setBlocked] = useState<BlockedItem[] | null>(null);
+  const { query, setQuery, search, page, setPage } = usePagedSearch();
 
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setSearch(query);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(t);
-  }, [query]);
+  const params = new URLSearchParams({ page: String(page), ...(search ? { q: search } : {}) });
+  const { data } = useApi<CustomerList>(view === "all" ? `/api/admin/customers?${params}` : null, { fail: "Could not load customers" });
+  const { data: blocked } = useApi<BlockedItem[]>(view === "blocked" ? "/api/admin/customers/blocked" : null, { fail: "Could not load blocked numbers" });
 
-  useEffect(() => {
-    if (view !== "all") return;
-    let cancelled = false;
-    setData(null);
-    const params = new URLSearchParams({ page: String(page), ...(search ? { q: search } : {}) });
-    fetch(`/api/admin/customers?${params}`)
-      .then((r) => r.json())
-      .then((json) => {
-        if (cancelled) return;
-        if (json.status === "success") setData(json.data);
-        else toast.error(json.message || "Could not load customers");
-      })
-      .catch(() => !cancelled && toast.error("Could not load customers"));
-    return () => {
-      cancelled = true;
-    };
-  }, [view, search, page]);
-
-  const loadBlocked = useCallback(async () => {
-    try {
-      const res = await fetch("/api/admin/customers/blocked");
-      const json = await res.json();
-      if (json.status === "success") setBlocked(json.data);
-      else toast.error(json.message || "Could not load blocked numbers");
-    } catch {
-      toast.error("Could not load blocked numbers");
-    }
-  }, []);
-
-  useEffect(() => {
-    if (view === "blocked") loadBlocked();
-  }, [view, loadBlocked]);
-
-  const unblock = async (mobile: string) => {
-    if (!window.confirm(`Let ${mobile} book again?`)) return;
-    try {
-      const res = await fetch(`/api/admin/customers/${mobile}/block`, { method: "DELETE" });
-      const json = await res.json();
-      if (json.status === "success") {
-        toast.success(json.message);
-        await loadBlocked();
-      } else toast.error(json.message || "Could not unblock");
-    } catch {
-      toast.error("Could not unblock");
-    }
+  const release = useSave({ fail: "Could not unblock", onDone: (_, message) => toast.success(message) });
+  const unblock = (mobile: string) => {
+    if (window.confirm(`Let ${mobile} book again?`)) release.send("DELETE", `/api/admin/customers/${mobile}/block`);
   };
 
   return (
