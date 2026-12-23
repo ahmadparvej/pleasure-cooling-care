@@ -11,6 +11,7 @@ import OurProfessionals from "@/components/custom/OurProfessionals";
 import ReviewsSection from "@/components/custom/seo/ReviewsSection";
 import FaqList from "@/components/custom/seo/FaqList";
 import JsonLd from "@/components/custom/seo/JsonLd";
+import { TEAM } from "@/constants/about";
 import { CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
 import { knowledgeFor } from "@/content/applianceKnowledge";
 import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
@@ -138,7 +139,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
               )}
 
               <p className="mt-3 text-sm leading-relaxed text-slate-700">
-                Trusted by customers across {where} for reliable {content.noun} service, done at your home by a background-verified technician.
+                Trusted by customers across {where} for reliable {content.noun} service, done at your home by a background-verified technician. {TEAM.short}.
               </p>
 
               {group.desc.length > 0 && (

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Star } from "lucide-react";
 import { CategoryIcon } from "@/components/custom/categoryIcons";
 import { CATEGORY_LABELS } from "@/constants/appliances";
+import { TEAM } from "@/constants/about";
 import type { PublicTechnician } from "@/lib/domain/technicians";
 
 const RANK_STYLE: Record<PublicTechnician["rank"], string> = {
@@ -23,7 +24,7 @@ export default function OurProfessionals({ technicians }: { technicians: PublicT
       <h2 id="professionals-heading" className="mb-1 text-center text-2xl font-bold text-slate-900">
         Meet our professionals
       </h2>
-      <p className="mb-5 text-center text-sm text-muted-foreground">Background-verified technicians, trained on every appliance we service</p>
+      <p className="mb-5 text-center text-sm text-muted-foreground">Background-verified technicians. {TEAM.short}.</p>
       <div className="mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
         {technicians.map((t) => (
           <div key={t.id} className="flex flex-col items-center rounded-2xl border border-slate-100 bg-white p-3 text-center shadow-sm">

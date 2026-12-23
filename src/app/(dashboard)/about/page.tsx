@@ -5,7 +5,7 @@ import Footer from "@/components/custom/footer";
 import JsonLd from "@/components/custom/seo/JsonLd";
 import ReviewsSection from "@/components/custom/seo/ReviewsSection";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, CATEGORY_SLUGS } from "@/constants/appliances";
-import { BACKGROUND } from "@/constants/about";
+import { BACKGROUND, TEAM } from "@/constants/about";
 import { BUSINESS } from "@/constants/business";
 import { breadcrumbJsonLd, localBusinessJsonLd } from "@/lib/seo";
 import { districtSlug, getStorefrontAreas, getStorefrontReviews, getStorefrontServices } from "@/lib/storefront";
@@ -102,6 +102,7 @@ export default async function AboutPage() {
           <h2 id="background-heading" className="text-2xl font-bold text-gray-800 mb-3">
             Our experience
           </h2>
+          <p className="mb-4 max-w-3xl text-muted-foreground leading-relaxed">{TEAM.full}</p>
           <ul className="grid gap-3 md:grid-cols-2">
             {BACKGROUND.map((item) => (
               <li key={item.company} className="rounded-md border p-4">
@@ -113,6 +114,7 @@ export default async function AboutPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-sm text-muted-foreground">{TEAM.independent}</p>
         </section>
 
         <ReviewsSection reviews={reviews.reviews} summary={reviews.summary} />
