@@ -1,6 +1,6 @@
 import CartProvider from "@/components/custom/CartProvider";
 import Screen from "@/components/custom/Screen";
-import StorefrontBottomNav from "@/components/custom/StorefrontBottomNav";
+import StorefrontNav from "@/components/custom/StorefrontNav";
 
 export default function Dashboard({
   children,
@@ -9,10 +9,11 @@ export default function Dashboard({
 }>) {
   return (
     <CartProvider>
-      <div className="pb-20">
+      {/* Along the bottom on phones and tablets, along the top on laptops. */}
+      <StorefrontNav />
+      <div className="pb-20 lg:pb-0 lg:pt-16">
         <Screen>{children}</Screen>
       </div>
-      <StorefrontBottomNav />
     </CartProvider>
   );
 }

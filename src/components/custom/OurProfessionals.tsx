@@ -19,7 +19,7 @@ export default function OurProfessionals({ technicians }: { technicians: PublicT
   if (technicians.length === 0) return null;
 
   return (
-    <section aria-labelledby="professionals-heading" className="px-2 py-8 sm:px-4">
+    <section aria-labelledby="professionals-heading" className="page py-8">
       <h2 id="professionals-heading" className="mb-1 text-center text-2xl font-bold text-slate-900">
         Meet our professionals
       </h2>
@@ -35,7 +35,7 @@ export default function OurProfessionals({ technicians }: { technicians: PublicT
               )}
             </div>
             <p className="truncate text-sm font-semibold text-slate-900">{t.name}</p>
-            <span className={`mt-1 rounded px-1.5 py-0.5 text-[11px] font-medium ${RANK_STYLE[t.rank]}`}>{RANK_LABEL[t.rank]}</span>
+            <span className={`mt-1 rounded px-1.5 py-0.5 text-xs font-medium ${RANK_STYLE[t.rank]}`}>{RANK_LABEL[t.rank]}</span>
             {t.ratingCount > 0 && (
               <p className="mt-1 flex items-center gap-1 text-xs text-slate-600">
                 <Star className="h-3 w-3 fill-amber-500 text-amber-500" aria-hidden="true" />

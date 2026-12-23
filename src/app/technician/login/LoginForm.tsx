@@ -7,7 +7,7 @@ import { FieldError } from "@/components/custom/admin/Field";
 import { useZodForm } from "@/components/custom/data/useZodForm";
 import { TechnicianLoginSchema } from "@/schema/technician";
 
-export default function LoginForm({ email, pin }: { email: string; pin: string }) {
+export default function LoginForm({ email, pin, next }: { email: string; pin: string; next: string }) {
   const router = useRouter();
   const form = useZodForm(TechnicianLoginSchema, { email, pin });
   const [error, setError] = useState("");
@@ -24,7 +24,7 @@ export default function LoginForm({ email, pin }: { email: string; pin: string }
       });
       const json = await res.json();
       if (json.status === "success") {
-        router.push("/technician");
+        router.push(next);
         router.refresh();
         return;
       }
@@ -36,8 +36,8 @@ export default function LoginForm({ email, pin }: { email: string; pin: string }
   });
 
   return (
-    <main className="min-h-screen bg-blue-700 px-4 py-10">
-      <div className="mx-auto max-w-sm">
+    <main className="min-h-screen bg-blue-700 px-4 py-10 lg:flex lg:items-center">
+      <div className="mx-auto w-full max-w-sm">
         <p className="text-center text-sm text-blue-100">Pleasure Cooling Care</p>
         <h1 className="mt-1 mb-6 text-center text-2xl font-bold text-white">Technician login</h1>
 

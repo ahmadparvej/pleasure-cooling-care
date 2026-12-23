@@ -73,7 +73,7 @@ export function AddToCartButton({ group }: { group: ServiceGroup }) {
   );
 }
 
-// Photo-forward, 2-across cards: image fills the top; below it, the price sits next to the Add control
+// Photo-forward cards, 2 across on a phone and up to 4 on a laptop: image fills the top; below it, the price sits next to the Add control
 // and never wraps (a tiny "starts from" label sits above it instead, when subtypes are priced
 // differently, so the price/strikeout/Add row is always in the exact same shape and position card to
 // card), exactly 2 one-line feature tags, and a guarantee + "Details" row shares one line at the bottom.
@@ -86,7 +86,7 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
   }
 
   return (
-    <div className="mx-auto grid max-w-2xl grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
       {groups.map((element) => {
         const minPrice = Math.min(...element.prices);
         // "starts from" whenever the card covers more than one appliance subtype (Split/Window, Double
@@ -101,7 +101,7 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
 
             <div className="flex flex-1 flex-col gap-1 p-2.5">
               {showCategory && (
-                <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground ">{CATEGORY_LABELS[element.category]}</span>
+                <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wide text-muted-foreground">{CATEGORY_LABELS[element.category]}</span>
               )}
               <p className="text-xs font-semibold leading-tight text-slate-900 sm:text-sm">
                 {element.serviceType} <span className="font-normal text-muted-foreground">({element.subTypes.join(" / ")})</span>
@@ -109,7 +109,7 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
 
               <div className="mt-0.5 flex items-center justify-between gap-2">
                 <div>
-                  <p className={`text-[11px] leading-tight text-slate-500  ${multi ? "" : "invisible"}`}>starts from</p>
+                  <p className={`text-[11px] sm:text-xs leading-tight text-slate-500 ${multi ? "" : "invisible"}`}>starts from</p>
                   <div className="flex items-baseline gap-1.5">
                     <span className="whitespace-nowrap text-sm font-bold text-slate-900 sm:text-base">₹{minPrice}</span>
                     <span className="whitespace-nowrap text-[11px] font-normal text-muted-foreground line-through sm:text-xs">

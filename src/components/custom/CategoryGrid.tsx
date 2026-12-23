@@ -7,7 +7,7 @@ import { CategoryImage } from "@/components/custom/categoryIcons";
 import { BUSINESS } from "@/constants/business";
 import type { ServiceItem } from "@/types/service";
 
-// 3 across, 2 rows — 4 real appliance categories plus 2 plain utility tiles (Track service, Free
+// 3 across in 2 rows, or all 6 in one row on a laptop — 4 real appliance categories plus 2 plain utility tiles (Track service, Free
 // consultation call). Light-blue tiles with a large centered photo and a bold blue label underneath,
 // a visible "What do you need help with?" heading and a "View all" clear-filter link. No service count
 // shown (photo + name is enough for a glance). Every tile is the same `aspect-[4/3]` box (height always
@@ -15,9 +15,9 @@ import type { ServiceItem } from "@/types/service";
 // area, so a longer name like "Washing Machine" never makes its tile taller than the others.
 export default function CategoryGrid({ services, value, onChange }: { services: ServiceItem[]; value: CategoryFilter; onChange: (v: CategoryFilter) => void }) {
   return (
-    <section aria-labelledby="category-heading" className="px-2 py-5 sm:px-4">
-      <div className="mx-auto flex max-w-xl items-center justify-between">
-        <h2 id="category-heading" className="text-lg font-bold text-blue-950 sm:text-xl">
+    <section aria-labelledby="category-heading" className="page py-5 lg:py-8">
+      <div className="mx-auto flex max-w-xl lg:max-w-none items-center justify-between">
+        <h2 id="category-heading" className="text-lg font-bold text-blue-950 sm:text-xl lg:text-2xl">
           What do you need help with?
         </h2>
         <button
@@ -29,7 +29,7 @@ export default function CategoryGrid({ services, value, onChange }: { services: 
         </button>
       </div>
 
-      <div className="mx-auto mt-3 grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
+      <div className="mx-auto mt-3 grid max-w-xl grid-cols-3 gap-2 sm:gap-3 lg:max-w-none lg:grid-cols-6">
         {APPLIANCE_CATEGORIES.map((c) => {
           const active = value === c;
           return (

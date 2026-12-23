@@ -232,12 +232,12 @@ export default function BookingForm({
     <section id="bookingForm" aria-labelledby="booking-heading">
       {TURNSTILE_SITE_KEY && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" async defer />}
       <div className="px-3 py-6 pt-20 text-white bg-blue-800">
-        <h2 id="booking-heading" className="text-lg font-semibold sm:w-1/2 sm:m-auto">
+        <h2 id="booking-heading" className="mx-auto max-w-3xl text-lg font-semibold sm:px-3 lg:text-2xl">
           Fill out form to book service now
         </h2>
 
         {bookingClosed ? (
-          <p className="sm:w-1/2 sm:m-auto mt-4 text-blue-100">Online booking is not open right now. Please call us to book.</p>
+          <p className="mx-auto mt-4 max-w-3xl sm:px-3 text-blue-100">Online booking is not open right now. Please call us to book.</p>
         ) : (
           <form
             onSubmit={handleSubmit((values) => {
@@ -245,7 +245,7 @@ export default function BookingForm({
               setPending(values);
             })}
             noValidate
-            className="grid gap-3 sm:w-1/2 sm:m-auto mt-3"
+            className="mx-auto mt-3 grid max-w-3xl gap-3 sm:px-3"
           >
             <div className="grid gap-3 sm:grid-cols-2">
               <Field id="bf-category" label="Appliance" error={errors.applianceCategory?.message}>

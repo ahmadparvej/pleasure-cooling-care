@@ -26,7 +26,7 @@ export default function ProfilePage() {
     );
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
       <section className="flex items-center gap-3 rounded-lg border bg-background p-4 shadow-sm">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border bg-slate-100">
           {me.photo ? (

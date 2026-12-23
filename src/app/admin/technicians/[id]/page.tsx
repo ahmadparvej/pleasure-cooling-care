@@ -49,14 +49,15 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
   const { me } = useAdmin();
   const { data, status } = useApi<TechnicianProfile>(`/api/admin/technicians/${params.id}/profile`, { fail: "Could not load the technician", quiet: [404] });
 
-  if (status === 404) return <EmptyState title="Technician not found" text="They may belong to another store." />;
+  if (status === 404)
+    return <PageTitle back={{ href: "/admin/technicians", label: "Team" }} title="Technician not found" sub="They may belong to another store." />;
   if (!data) return <ListSkeleton rows={3} />;
 
   const t = data.technician;
   const s = data.stats;
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl 2xl:max-w-6xl">
       <PageTitle
         title={t.name}
         back={{ href: "/admin/technicians", label: "Team" }}

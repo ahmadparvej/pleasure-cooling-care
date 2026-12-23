@@ -80,7 +80,7 @@ export default function JobsPage() {
                 : "No completed jobs yet."}
         </p>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid gap-3 lg:grid-cols-2">
           {list.map((job) => (
             <li key={job.id}>
               <Link href={`/technician/jobs/${job.id}`} className="flex items-start gap-3 rounded-lg border bg-background p-4 shadow-sm active:bg-muted">

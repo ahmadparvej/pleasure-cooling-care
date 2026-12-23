@@ -32,7 +32,7 @@ export default function TechnicianLedgerPage(props: { params: Promise<{ id: stri
   if (!ledger) return <ListSkeleton rows={3} />;
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl 2xl:max-w-6xl">
       <PageTitle title={ledger.technician.name} back={{ href: "/admin/finance", label: "Money" }} sub={ledger.technician.phone} />
 
       <div className="mb-4 rounded-lg border bg-white px-4 py-3">

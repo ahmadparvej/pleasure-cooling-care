@@ -157,7 +157,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
   if (status === 404) {
     return (
       <div className="py-10 text-center">
-        <p className="mb-4 text-muted-foreground">This job was not found.</p>
+        <h1 className="mb-4 text-lg font-semibold">This job was not found</h1>
         <Button asChild variant="outline">
           <Link href="/technician">Back to jobs</Link>
         </Button>
@@ -174,8 +174,8 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
   const can = (status: string) => job.nextStatuses.includes(status as never);
   const directions = mapsLinkFor(job);
   return (
-    <div className="grid gap-4">
-      <Link href="/technician" className="inline-flex min-h-[44px] items-center gap-1 text-sm text-blue-700">
+    <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+      <Link href="/technician" className="lg:col-span-2 inline-flex min-h-[44px] items-center gap-1 text-sm text-blue-700">
         <MdArrowBack className="h-5 w-5" aria-hidden="true" /> Jobs
       </Link>
 

@@ -32,12 +32,12 @@ export default function StorefrontTopBar({ areas, compact = false, tone = "light
 
   return (
     <div className={`relative ${compact ? "" : "px-3 pt-3 sm:px-6"}`}>
-      <p className={`font-bold ${whenColor} ${compact ? "text-[11px] sm:text-sm" : "text-sm"}`}>{whenLabel}</p>
+      <p className={`font-bold ${whenColor} ${compact ? "text-[11px] sm:text-sm lg:text-base" : "text-sm"}`}>{whenLabel}</p>
       <button
         type="button"
         onClick={() => setOpen(true)}
         disabled={districts.length === 0}
-        className={`tap mt-0.5 flex items-center gap-1 font-medium ${whereColor} disabled:opacity-70 ${compact ? "text-[11px] sm:text-xs" : "text-xs"}`}
+        className={`tap mt-0.5 flex items-center gap-1 font-medium ${whereColor} disabled:opacity-70 ${compact ? "text-[11px] sm:text-xs lg:text-sm" : "text-xs"}`}
       >
         <MapPin className={compact ? "h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" : "h-3.5 w-3.5 shrink-0"} aria-hidden="true" />
         {locationLabel}
@@ -46,7 +46,7 @@ export default function StorefrontTopBar({ areas, compact = false, tone = "light
 
       {open && (
         <div
-          className="absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border bg-white p-3 text-left shadow-lg"
+          className="absolute left-0 right-0 top-full z-30 lg:right-auto lg:w-80 mt-2 rounded-xl border bg-white p-3 text-left shadow-lg"
           role="dialog"
           aria-label="Where we serve"
         >

@@ -47,9 +47,9 @@ export default async function AboutPage() {
       />
 
       <main>
-        <section className="px-3 py-8 sm:w-1/2 sm:m-auto">
-          <h1 className="text-3xl font-bold text-gray-800 mb-3">About {BUSINESS.name}</h1>
-          <p className="text-muted-foreground leading-relaxed">
+        <section className="page py-8 lg:pb-6 lg:pt-12">
+          <h1 className="text-3xl lg:text-4xl font-bold text-gray-800 mb-3">About {BUSINESS.name}</h1>
+          <p className="max-w-3xl text-muted-foreground leading-relaxed lg:text-lg">
             We repair and install air conditioners, refrigerators, washing machines and geysers at your home
             {areas.length > 0 && <> in {areas.map((a) => a.district).join(" and ")}</>}. Our technicians come to you, so you do not have to carry a heavy
             appliance anywhere.
@@ -57,11 +57,11 @@ export default async function AboutPage() {
         </section>
 
         {categories.length > 0 && (
-          <section aria-labelledby="what-heading" className="px-3 pb-6 sm:w-1/2 sm:m-auto">
+          <section aria-labelledby="what-heading" className="page pb-6">
             <h2 id="what-heading" className="text-2xl font-bold text-gray-800 mb-3">
               What we do
             </h2>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 lg:gap-3">
               {categories.map((c) => (
                 <li key={c} className="rounded-md border p-3">
                   <p className="font-semibold">{CATEGORY_LABELS[c]}</p>
@@ -83,11 +83,11 @@ export default async function AboutPage() {
           </section>
         )}
 
-        <section aria-labelledby="how-heading" className="px-3 py-6 sm:w-1/2 sm:m-auto">
+        <section aria-labelledby="how-heading" className="page py-6">
           <h2 id="how-heading" className="text-2xl font-bold text-gray-800 mb-4">
             How it works
           </h2>
-          <ol className="grid gap-3 sm:grid-cols-2">
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, i) => (
               <li key={step.title} className="rounded-md border p-4">
                 <p className="text-xs text-muted-foreground">Step {i + 1}</p>
@@ -98,11 +98,11 @@ export default async function AboutPage() {
           </ol>
         </section>
 
-        <section aria-labelledby="background-heading" className="px-3 py-6 sm:w-1/2 sm:m-auto">
+        <section aria-labelledby="background-heading" className="page py-6">
           <h2 id="background-heading" className="text-2xl font-bold text-gray-800 mb-3">
             Our experience
           </h2>
-          <ul className="grid gap-3">
+          <ul className="grid gap-3 md:grid-cols-2">
             {BACKGROUND.map((item) => (
               <li key={item.company} className="rounded-md border p-4">
                 <div className="flex flex-wrap justify-between gap-2">

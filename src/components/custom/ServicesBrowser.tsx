@@ -19,8 +19,8 @@ export default function ServicesBrowser({ services, reviewCount, averageRating }
     <div>
       <CategoryGrid services={services} value={category} onChange={setCategory} />
 
-      <section id="services" aria-labelledby="services-heading" className="px-2 py-3 sm:px-4">
-        <h2 id="services-heading" className="mb-3 text-lg font-bold text-primary sm:text-xl">
+      <section id="services" aria-labelledby="services-heading" className="page py-3">
+        <h2 id="services-heading" className="mb-3 text-lg font-bold text-primary sm:text-xl lg:text-2xl">
           {category !== "all" ? `${filtered.length} matching ${filtered.length === 1 ? "service" : "services"}` : "Services"}
         </h2>
         {filtered.length === 0 ? (

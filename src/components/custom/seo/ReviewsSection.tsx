@@ -25,7 +25,7 @@ export default function ReviewsSection({
 }) {
   if (reviews.length === 0) return null;
   return (
-    <section aria-labelledby="reviews-heading" className="px-3 py-8 sm:w-1/2 sm:m-auto">
+    <section aria-labelledby="reviews-heading" className="page py-8">
       <h2 id="reviews-heading" className="text-2xl font-bold text-gray-800 text-center mb-2">
         {heading}
       </h2>
@@ -37,7 +37,7 @@ export default function ReviewsSection({
           </span>
         </p>
       )}
-      <ul className="grid gap-3">
+      <ul className={`mx-auto grid gap-3 ${reviews.length > 1 ? "md:grid-cols-2" : "max-w-3xl"}`}>
         {reviews.map((r) => (
           <li key={r.id} className="rounded-md border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">

@@ -184,7 +184,7 @@ export default function StoresPage() {
   const closeAdmin = () => setAdminSheet((s) => ({ ...s, open: false }));
 
   return (
-    <div className="max-w-4xl pb-6">
+    <div className="max-w-4xl 2xl:max-w-6xl pb-6">
       <PageTitle
         title={isOwner ? "Stores" : "My store"}
         sub={isOwner ? "A store is a group of cities run by you or by a co-admin. Money terms and balances are per store." : undefined}
@@ -202,7 +202,7 @@ export default function StoresPage() {
       ) : stores.length === 0 ? (
         <EmptyState title="No stores" />
       ) : (
-        <ul className="grid gap-4">
+        <ul className="grid items-start gap-4 2xl:grid-cols-2">
           {stores.map((s) => (
             <li key={s.id} className={`rounded-lg border bg-white p-4 ${s.isActive ? "" : "bg-slate-50"}`}>
               <div className="flex items-start justify-between gap-2">

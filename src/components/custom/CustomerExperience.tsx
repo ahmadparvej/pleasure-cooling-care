@@ -27,11 +27,11 @@ export default function CustomerExperience({
   areaCount: number;
 }) {
   return (
-    <section aria-labelledby="experience-heading" className="bg-slate-50 px-2 py-8 sm:px-4">
+    <section aria-labelledby="experience-heading" className="bg-slate-50 py-8 lg:py-12">
       <h2 id="experience-heading" className="mb-5 text-center text-2xl font-bold text-slate-900">
         Trusted by customers near you
       </h2>
-      <div className="mx-auto grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="page grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat Icon={CheckCircle2} value={compact(completedJobs)} label="Jobs completed" />
         <Stat
           Icon={Star}
@@ -47,7 +47,7 @@ export default function CustomerExperience({
           <ReviewsSection reviews={reviews} summary={summary} heading="What our customers say" />
         </div>
       ) : (
-        <p className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        <p className="page mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
           <Stars value={0} /> Be the first to leave a review after your service.
         </p>
       )}

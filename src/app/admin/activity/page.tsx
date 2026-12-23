@@ -23,7 +23,7 @@ export default function ActivityPage() {
   if (status === 403 || (me && !me.isOwner)) return <EmptyState title="Only the owner can see this" />;
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl 2xl:max-w-6xl">
       <PageTitle title="Activity" sub={data ? `${data.total} recorded changes` : "Who changed what, and when"} />
 
       <div className="mb-2">

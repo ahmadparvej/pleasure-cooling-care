@@ -12,12 +12,12 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="px-3 py-8">
-      <div className="md:w-1/2 md:mx-auto">
+    <section id="contact" aria-labelledby="contact-heading" className="page-read py-8">
+      <div>
         <h2 id="contact-heading" className="text-3xl font-bold text-gray-800 text-center mb-8">
           Contact us
         </h2>
-        <ul className="flex flex-col gap-4">
+        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6">
           {items.map(({ label, value, href, Icon, color }) => (
             <li key={label} className="flex items-center gap-4">
               <Icon className={`text-3xl shrink-0 ${color}`} aria-hidden="true" />

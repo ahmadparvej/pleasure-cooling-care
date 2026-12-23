@@ -50,7 +50,7 @@ export default function NotificationsPage() {
   const failed = counts?.FAILED ?? 0;
 
   return (
-    <div className="grid max-w-4xl gap-3">
+    <div className="grid max-w-4xl 2xl:max-w-6xl gap-3">
       <div className="-mb-2">
         <PageTitle title="Messages" sub="Every SMS the app sends, and what happened to it" />
       </div>

@@ -153,10 +153,10 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
   if (!hydrated || (lines.length === 0 && !confirmedRefs)) return null;
 
   return (
-    <div className="px-3 pb-6 sm:px-6">
+    <div className="px-3 pb-6 sm:px-6 lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-8">
       {TURNSTILE_SITE_KEY && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" async defer />}
 
-      <div className="mb-4 rounded-xl border bg-white p-3 shadow-sm">
+      <div className="mb-4 rounded-xl border bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:order-2 lg:mb-0 lg:p-5">
         <p className="mb-1.5 text-sm font-semibold text-slate-900">Your order</p>
         <ul className="grid gap-1 text-sm text-slate-700">
           {resolvedLines.map(({ line, service }) => (
@@ -180,7 +180,7 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
           setPending(values);
         })}
         noValidate
-        className="grid gap-3"
+        className="grid gap-3 lg:gap-4"
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="co-name" label="Full name" error={errors.customerName?.message}>

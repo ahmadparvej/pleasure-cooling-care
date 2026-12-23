@@ -115,7 +115,7 @@ export default function SchedulePanel() {
       ) : items.length === 0 ? (
         <EmptyState title="Nothing planned for this day" text={data.items.length > 0 ? "No jobs match this technician." : undefined} />
       ) : (
-        <div className="grid gap-4">
+        <div className="grid gap-4 2xl:max-w-6xl">
           {slots.map(([slot, list]) => (
             <section key={slot} aria-label={slot}>
               <h3 className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-900">

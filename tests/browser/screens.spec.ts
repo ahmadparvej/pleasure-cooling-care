@@ -14,7 +14,7 @@ const SCREENS: Record<string, (ids: Ids) => string> = {
     "/home": () => "/home",
     "/about": () => "/about",
     "/[district]": () => "/bareilly",
-    "/[district]/[category]": () => "/bareilly/ac",
+    "/[district]/[category]": () => "/bareilly/ac-repair-service",
     "/services/[id]": (i) => `/services/${i.service}`,
     "/cart": () => "/cart",
     "/checkout": () => "/checkout",
@@ -57,6 +57,10 @@ const SCREENS: Record<string, (ids: Ids) => string> = {
 };
 // These only send people on to another screen.
 const REDIRECTS = ["/", "/admin", "/booknow"];
+// These catch wrong addresses. links.spec.ts checks them.
+const NOT_FOUND = ["/admin/[...missing]", "/technician/[...missing]"];
+// Somebody who is logged in already is sent past the login pages.
+const isLogin = (name: string) => name.endsWith("/login");
 
 const KNOWN_FILE = join(__dirname, "known-issues.json");
 const readKnown = (): Record<string, string[]> => (existsSync(KNOWN_FILE) ? JSON.parse(readFileSync(KNOWN_FILE, "utf8")) : {});
@@ -78,7 +82,7 @@ test("every screen in the app is on this list", () => {
     const found = readdirSync("src/app", { recursive: true, encoding: "utf8" })
         .filter((f) => /(^|\/)page\.tsx$/.test(f))
         .map((f) => `/${f.replace(/\/?page\.tsx$/, "").replace(/\([^)]*\)\/?/g, "")}`.replace(/(.)\/$/, "$1"));
-    expect(found.sort()).toEqual([...Object.keys(SCREENS), ...REDIRECTS].sort());
+    expect(found.sort()).toEqual([...Object.keys(SCREENS), ...REDIRECTS, ...NOT_FOUND].sort());
 });
 
 for (const from of REDIRECTS) {
@@ -109,6 +113,7 @@ const DEVICES = [
     [1024, 768],
     [1440, 900],
     [1920, 1080],
+    [2560, 1440],
 ];
 
 // What a person would see as broken: the page slides sideways, words or buttons are past the edge or cut off.
@@ -139,7 +144,7 @@ function misfits() {
 for (const [name, path] of Object.entries(SCREENS)) {
     test(`${name} fits every device`, async ({ openPage, cookies }) => {
         const page = await openPage({ width: 320, height: 568 });
-        await addCookies(page, cookies);
+        if (!isLogin(name)) await addCookies(page, cookies);
         await page.addInitScript((id) => localStorage.setItem("pcc_cart", JSON.stringify([{ serviceId: id, qty: 1 }])), ids.service);
         await page.goto(path(ids));
         await settled(page);
@@ -158,7 +163,7 @@ for (const [name, path] of Object.entries(SCREENS)) {
     for (const [size, viewport] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
         test(`${name} on a ${size}`, async ({ openPage, cookies }) => {
             const page = await openPage(viewport);
-            await addCookies(page, cookies);
+            if (!isLogin(name)) await addCookies(page, cookies);
             // Nothing may be fading while colours are measured.
             await page.emulateMedia({ reducedMotion: "reduce" });
             await page.addInitScript((id) => localStorage.setItem("pcc_cart", JSON.stringify([{ serviceId: id, qty: 1 }])), ids.service);

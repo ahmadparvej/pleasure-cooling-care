@@ -33,61 +33,63 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
   const atCap = totalCount >= MAX_TOTAL_UNITS;
 
   return (
-    <div className="px-3 pb-4 sm:px-6">
-      <ul className="grid gap-2.5">
-        {resolved.map(({ line, service }) => (
-          <li key={line.serviceId} className="flex items-start gap-3 rounded-xl border bg-white p-2.5 shadow-sm">
-            <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-              <Image src={service?.image || FALLBACK_IMAGE} alt="" fill sizes="56px" className="object-cover" />
-            </div>
-            <div className="min-w-0 flex-1">
-              {service ? (
-                <>
-                  <p className="truncate text-sm font-semibold text-slate-900">{service.serviceType}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {CATEGORY_LABELS[service.applianceCategory]}, {service.applianceSubType}
-                  </p>
-                  <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 rounded-full border">
-                      <button
-                        type="button"
-                        onClick={() => setQty(line.serviceId, line.qty - 1)}
-                        aria-label="Decrease quantity"
-                        className="tap flex h-7 w-7 items-center justify-center text-slate-600"
-                      >
-                        <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                      <span className="w-5 text-center text-sm font-medium">{line.qty}</span>
-                      <button
-                        type="button"
-                        onClick={() => setQty(line.serviceId, line.qty + 1)}
-                        disabled={line.qty >= MAX_QTY_PER_LINE || atCap}
-                        aria-label="Increase quantity"
-                        className="tap flex h-7 w-7 items-center justify-center text-slate-600 disabled:opacity-40"
-                      >
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
+    <div className="px-3 pb-4 sm:px-6 lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-8">
+      <div>
+        <ul className="grid gap-2.5">
+          {resolved.map(({ line, service }) => (
+            <li key={line.serviceId} className="flex items-start gap-3 rounded-xl border bg-white p-2.5 shadow-sm">
+              <div className="relative h-14 w-14 shrink-0 lg:h-20 lg:w-20 overflow-hidden rounded-lg bg-slate-100">
+                <Image src={service?.image || FALLBACK_IMAGE} alt="" fill sizes="80px" className="object-cover" />
+              </div>
+              <div className="min-w-0 flex-1">
+                {service ? (
+                  <>
+                    <p className="truncate text-sm font-semibold text-slate-900">{service.serviceType}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {CATEGORY_LABELS[service.applianceCategory]}, {service.applianceSubType}
+                    </p>
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1 rounded-full border">
+                        <button
+                          type="button"
+                          onClick={() => setQty(line.serviceId, line.qty - 1)}
+                          aria-label="Decrease quantity"
+                          className="tap flex h-7 w-7 items-center justify-center text-slate-600"
+                        >
+                          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <span className="w-5 text-center text-sm font-medium">{line.qty}</span>
+                        <button
+                          type="button"
+                          onClick={() => setQty(line.serviceId, line.qty + 1)}
+                          disabled={line.qty >= MAX_QTY_PER_LINE || atCap}
+                          aria-label="Increase quantity"
+                          className="tap flex h-7 w-7 items-center justify-center text-slate-600 disabled:opacity-40"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <p className="text-sm font-semibold text-slate-900">₹{service.price * line.qty}</p>
                     </div>
-                    <p className="text-sm font-semibold text-slate-900">₹{service.price * line.qty}</p>
-                  </div>
-                </>
-              ) : (
-                <p className="text-sm text-amber-700">This service is no longer available.</p>
-              )}
-            </div>
-            <button type="button" onClick={() => remove(line.serviceId)} aria-label="Remove" className="tap shrink-0 p-1 text-slate-500 hover:text-red-600">
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ul>
+                  </>
+                ) : (
+                  <p className="text-sm text-amber-700">This service is no longer available.</p>
+                )}
+              </div>
+              <button type="button" onClick={() => remove(line.serviceId)} aria-label="Remove" className="tap shrink-0 p-1 text-slate-500 hover:text-red-600">
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
 
-      {atCap && <p className="mt-2 text-xs text-amber-700">An order can have at most {MAX_TOTAL_UNITS} units in total.</p>}
+        {atCap && <p className="mt-2 text-xs text-amber-700">An order can have at most {MAX_TOTAL_UNITS} units in total.</p>}
+      </div>
 
-      <div className="mt-4 flex items-center justify-between rounded-xl border bg-white p-3 shadow-sm">
+      <div className="mt-4 flex items-center justify-between rounded-xl border bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:mt-0 lg:flex-col lg:items-stretch lg:gap-4 lg:p-5">
         <div>
           <p className="text-xs text-muted-foreground">Total</p>
-          <p className="text-lg font-bold text-slate-900">₹{total}</p>
+          <p className="text-lg font-bold text-slate-900 lg:text-2xl">₹{total}</p>
         </div>
         {resolved.some((r) => r.service) ? (
           <Button asChild size="lg">

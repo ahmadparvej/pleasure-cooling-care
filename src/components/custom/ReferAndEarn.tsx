@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 // program is coming soon, so this never over-promises a reward that can't actually be redeemed.
 export default function ReferAndEarn() {
   return (
-    <section aria-labelledby="refer-heading" className="px-3 py-8 sm:px-6">
-      <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 rounded-2xl bg-gradient-to-br from-blue-700 to-blue-900 px-5 py-8 text-center text-white shadow-sm">
+    <section aria-labelledby="refer-heading" className="page py-8 lg:pb-12">
+      <div className="flex flex-col items-center gap-3 rounded-2xl bg-gradient-to-br from-blue-700 to-blue-900 px-5 py-8 text-center text-white shadow-sm">
         <Gift className="h-8 w-8 text-yellow-300" aria-hidden="true" />
         <h2 id="refer-heading" className="text-xl font-bold">
           Refer a friend, both of you save

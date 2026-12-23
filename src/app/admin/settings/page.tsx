@@ -114,8 +114,8 @@ export default function SettingsPage() {
   const cutoffLabel = CUTOFFS.find((c) => c.value === data.cancelBlockedFrom)?.label ?? "";
 
   return (
-    <div className="grid max-w-3xl gap-4">
-      <div className="-mb-4">
+    <div className="grid max-w-3xl items-start gap-4 2xl:max-w-6xl 2xl:grid-cols-2">
+      <div className="-mb-4 2xl:col-span-2">
         <PageTitle
           title="Settings"
           sub={

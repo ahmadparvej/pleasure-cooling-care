@@ -49,10 +49,10 @@ describe("callApi", () => {
   it("sends people whose login ran out to their own login page", async () => {
     fetchMock.mockImplementation(async () => answer(401, { status: "error" }));
     await problem(callApi("GET", "/api/admin/x"));
-    expect(location.href).toBe("/login?expired=1");
+    expect(location.href).toBe("/login?expired=1&next=%2Fadmin%2Fbookings");
     location.pathname = "/technician/earnings";
     await problem(callApi("GET", "/api/technician/x"));
-    expect(location.href).toBe("/technician/login");
+    expect(location.href).toBe("/technician/login?next=%2Ftechnician%2Fearnings");
     expect(fetchMock.mock.calls.at(-1)?.[0]).toBe("/api/technician/logout");
   });
 });

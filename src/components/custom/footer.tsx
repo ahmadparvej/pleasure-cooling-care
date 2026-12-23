@@ -24,7 +24,7 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
 const Footer: React.FC = () => {
   return (
     <footer className="bg-blue-900 text-sm text-blue-50">
-      <div className="mx-auto grid max-w-4xl gap-8 px-4 py-10 sm:grid-cols-3">
+      <div className="page grid gap-8 py-10 sm:grid-cols-3">
         <Column title="Company">
           <Link href="/about" className="hover:underline">
             About us

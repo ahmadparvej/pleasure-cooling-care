@@ -39,14 +39,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
   const [cancelOpen, setCancelOpen] = useState(false);
 
   if (status === 404) {
-    return (
-      <div className="p-6 text-center">
-        <p className="mb-4 text-muted-foreground">This booking was not found.</p>
-        <Button asChild variant="outline">
-          <Link href="/admin/bookings">Back to bookings</Link>
-        </Button>
-      </div>
-    );
+    return <PageTitle back={{ href: "/admin/bookings", label: "Bookings" }} title="Booking not found" sub="It may belong to another store." />;
   }
   if (!booking) {
     return (

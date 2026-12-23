@@ -87,7 +87,7 @@ export default function ExpensesPage() {
   };
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl 2xl:max-w-6xl">
       <PageTitle title="Expenses and ad spend" back={{ href: "/admin/finance", label: "Money" }} />
 
       <Panel title="Add an entry" className="mb-4">

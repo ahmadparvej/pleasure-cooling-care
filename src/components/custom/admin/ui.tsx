@@ -209,7 +209,7 @@ export function Pager({ page, pageCount, onPage }: { page: number; pageCount: nu
 export function ActionBar({ children }: { children: React.ReactNode }) {
   return (
     <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-30 border-t bg-white py-2 md:bottom-0 md:left-60">
-      <div className="mx-auto max-w-7xl px-3 md:px-8">{children}</div>
+      <div className="admin-width px-3 md:px-8">{children}</div>
     </div>
   );
 }

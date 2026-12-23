@@ -159,7 +159,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <main className="admin-main mx-auto w-full min-w-0 max-w-7xl overflow-x-hidden px-3 pb-24 pt-4 md:px-8 md:pb-12 md:pt-6">
+      <main className="admin-main admin-width min-w-0 overflow-x-hidden px-3 pb-24 pt-4 md:px-8 md:pb-12 md:pt-6">
         <Screen key={cityChanges}>{children}</Screen>
       </main>
 

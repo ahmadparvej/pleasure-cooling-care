@@ -13,7 +13,7 @@ export default function LegalPage({ doc }: { doc: LegalDocument }) {
           { name: doc.title, path: `/${doc.slug}` },
         ])}
       />
-      <main className="px-3 py-8 sm:w-1/2 sm:m-auto">
+      <main className="page-read py-8">
         <h1 className="mb-1 text-3xl font-bold text-gray-800">{doc.title}</h1>
         <p className="mb-4 text-xs text-muted-foreground">Last updated {LEGAL_UPDATED}</p>
         <p className="mb-6 leading-relaxed text-muted-foreground">{doc.intro}</p>

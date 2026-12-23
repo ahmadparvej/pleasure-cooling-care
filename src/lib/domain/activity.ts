@@ -39,7 +39,8 @@ function summarise(value: unknown): string | null {
 }
 
 const hrefFor = (entity: string, id: string | null): string | null => {
-    if (!id) return null;
+    // A change made to several things at once has no single place to show.
+    if (!id || id.includes(",")) return null;
     if (entity === "Booking") return `/admin/bookings/${id}`;
     if (entity === "Technician") return `/admin/technicians/${id}`;
     if (entity === "Service") return `/admin/services/${id}`;

@@ -3,7 +3,7 @@ import type { Faq } from "@/constants/seoContent";
 // Native <details> keeps every answer in the HTML for crawlers and works without JavaScript.
 export default function FaqList({ faqs, title = "Frequently asked questions" }: { faqs: Faq[]; title?: string }) {
   return (
-    <section aria-labelledby="faq-heading" className="py-6 px-3 sm:w-1/2 sm:m-auto">
+    <section aria-labelledby="faq-heading" className="page-read py-6">
       <h2 id="faq-heading" className="text-2xl font-bold text-gray-800 text-center mb-6">
         {title}
       </h2>

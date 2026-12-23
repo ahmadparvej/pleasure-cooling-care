@@ -21,11 +21,11 @@ export default function StoreLedgerPage(props: { params: Promise<{ id: string }>
   const url = `/api/admin/stores/${params.id}/ledger`;
   const { data: ledger, status } = useApi<StoreLedger>(`${url}?page=${page}`, { fail: "Could not load", quiet: [404], keepPrevious: true });
 
-  if (status === 404) return <EmptyState title="Store not found" />;
+  if (status === 404) return <PageTitle back={{ href: "/admin/stores", label: "Stores" }} title="Store not found" />;
   if (!ledger) return <ListSkeleton rows={3} />;
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl 2xl:max-w-6xl">
       <PageTitle title={ledger.store.name} back={{ href: "/admin/stores", label: "Stores" }} />
 
       <div className="mb-4 rounded-lg border bg-white px-4 py-3">

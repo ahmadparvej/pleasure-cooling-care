@@ -10,7 +10,7 @@ import { useAdmin } from "@/components/custom/admin/AdminContext";
 import AdminStatusBadge from "@/components/custom/admin/AdminStatusBadge";
 import { useApi, useSave } from "@/components/custom/data/useApi";
 import { useZodForm } from "@/components/custom/data/useZodForm";
-import { EmptyState, ListSkeleton, PageTitle, Panel, RowCard, StatStrip, StatTile } from "@/components/custom/admin/ui";
+import { ListSkeleton, PageTitle, Panel, RowCard, StatStrip, StatTile } from "@/components/custom/admin/ui";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import { rupees } from "@/lib/money";
@@ -57,12 +57,19 @@ export default function CustomerPage(props: { params: Promise<{ mobile: string }
     if (window.confirm("Let this number book again?")) release.send("DELETE", blockUrl);
   };
 
-  if (status === 404) return <EmptyState title="Customer not found" text="There are no bookings from this number in your stores." />;
+  if (status === 404)
+    return (
+      <PageTitle
+        back={{ href: "/admin/customers", label: "Customers" }}
+        title="Customer not found"
+        sub="There are no bookings from this number in your stores."
+      />
+    );
   if (!customer) return <ListSkeleton rows={3} />;
   const t = customer.totals;
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl 2xl:max-w-6xl">
       <PageTitle
         back={{ href: "/admin/customers", label: "Customers" }}
         title={customer.names[0]}

@@ -24,10 +24,10 @@ export default function EarningsPage() {
   const { data } = useApi<TechnicianEarnings>(`/api/technician/earnings?month=${month}`, { fail: "Could not load your earnings" });
 
   return (
-    <div className="grid gap-4">
-      <h1 className="text-xl font-bold">Earnings</h1>
+    <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+      <h1 className="lg:col-span-2 text-xl font-bold">Earnings</h1>
 
-      <div className="flex items-center justify-between rounded-lg border bg-background p-2 shadow-sm">
+      <div className="lg:col-span-2 flex items-center justify-between rounded-lg border bg-background p-2 shadow-sm">
         <Button variant="ghost" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Previous month">
           Previous
         </Button>

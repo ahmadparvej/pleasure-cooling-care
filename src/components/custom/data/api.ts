@@ -23,12 +23,13 @@ export class ApiError extends Error {
 // What to tell the person: the server's own words when it gave any, otherwise the screen's.
 export const errorText = (error: unknown, fallback: string) => (error instanceof ApiError && error.message ? error.message : fallback);
 
-// The login ran out, so send them to log in again.
+// The login ran out, so send them to log in again and then back to this page.
 async function sessionEnded() {
+  const next = encodeURIComponent(window.location.pathname);
   if (window.location.pathname.startsWith("/technician")) {
     await fetch("/api/technician/logout", { method: "POST" }).catch(() => undefined);
-    window.location.href = "/technician/login";
-  } else window.location.href = "/login?expired=1";
+    window.location.href = `/technician/login?next=${next}`;
+  } else window.location.href = `/login?expired=1&next=${next}`;
 }
 
 export async function callApi<T>(

@@ -65,7 +65,7 @@ export default function ServiceAreasPage() {
   const { send, saving: busy } = useSave({ fail: "Something went wrong", onDone: (_, message) => toast.success(message) });
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl 2xl:max-w-6xl">
       <PageTitle
         title="Cities we serve"
         sub="Customers can book from any town or village inside an open city. Each open city also gets its own page on the website, and belongs to one store."

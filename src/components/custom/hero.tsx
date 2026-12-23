@@ -50,53 +50,51 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
   }, []);
 
   return (
-    <div className={`relative w-full ${IMAGE_RATIO} overflow-hidden`}>
-      {SLIDES.map(
-        (slide, i) =>
-          (i === 0 || i === active || showRest) && (
-            <Image
-              key={slide.category}
-              src={slide.image}
-              alt=""
-              fill
-              priority={i === 0}
-              sizes="100vw"
-              className={`object-cover transition-opacity duration-[1500ms] ease-in-out ${i === active ? "opacity-100" : "opacity-0"}`}
-            />
-          ),
-      )}
-
-      <div className="absolute inset-0 flex flex-col justify-between px-2 py-1.5 sm:px-4 sm:py-3">
-        <StorefrontTopBar areas={areas} compact tone="dark" />
-
-        <div>
-          {SLIDES.map((slide, i) => (
-            <div key={slide.category} className={i === active ? "block" : "hidden"}>
-              <h1 className="text-sm font-bold leading-tight text-blue-900 sm:text-2xl">{slide.headline}</h1>
-              <p className="text-[11px] leading-tight text-blue-800 sm:mt-1 sm:text-base">{slide.subtext}</p>
-            </div>
-          ))}
-          <Link
-            href="#services"
-            className="tap inline-flex min-h-6 items-center gap-1 text-xs font-semibold text-blue-900 underline-offset-4 hover:underline sm:mt-1 sm:text-sm"
-          >
-            Book now <span aria-hidden="true">&rarr;</span>
-          </Link>
-
-          <div className="-mb-2.5 -ml-0.5 -mt-2 flex sm:-mt-0.5" role="tablist" aria-label="Hero slides">
-            {SLIDES.map((slide, i) => (
-              <button
+    <div className="lg:page lg:pt-6">
+      <div className={`relative w-full ${IMAGE_RATIO} overflow-hidden lg:rounded-2xl`}>
+        {SLIDES.map(
+          (slide, i) =>
+            (i === 0 || i === active || showRest) && (
+              <Image
                 key={slide.category}
-                type="button"
-                role="tab"
-                aria-selected={i === active}
-                aria-label={`Show ${slide.category.toLowerCase().replace("_", " ")} slide`}
-                onClick={() => setActive(i)}
-                className="flex h-6 items-center px-0.5"
-              >
-                <span className={`h-1 rounded-full transition-all ${i === active ? "w-4 bg-blue-900" : "w-1 bg-blue-900/40"}`} />
-              </button>
-            ))}
+                src={slide.image}
+                alt=""
+                fill
+                priority={i === 0}
+                sizes="(min-width: 1024px) 1200px, 100vw"
+                className={`object-cover transition-opacity duration-[1500ms] ease-in-out ${i === active ? "opacity-100" : "opacity-0"}`}
+              />
+            ),
+        )}
+
+        <div className="absolute inset-0 flex flex-col justify-between px-2 py-1.5 sm:px-6 sm:py-3 lg:p-8">
+          <StorefrontTopBar areas={areas} compact tone="dark" />
+
+          <div>
+            <h1 className="text-sm font-bold leading-tight text-blue-900 sm:text-2xl lg:text-4xl">{SLIDES[active].headline}</h1>
+            <p className="text-[11px] leading-tight text-blue-800 sm:mt-1 sm:text-base lg:mt-2 lg:text-lg">{SLIDES[active].subtext}</p>
+            <Link
+              href="#services"
+              className="tap inline-flex min-h-6 items-center gap-1 text-xs font-semibold text-blue-900 underline-offset-4 hover:underline sm:mt-1 sm:text-sm lg:mb-3 lg:mt-4 lg:rounded-md lg:bg-blue-700 lg:px-5 lg:py-2.5 lg:text-base lg:text-white lg:hover:bg-blue-800 lg:hover:no-underline"
+            >
+              Book now <span aria-hidden="true">&rarr;</span>
+            </Link>
+
+            <div className="-mb-2.5 -ml-0.5 -mt-2 flex sm:-mt-0.5" role="tablist" aria-label="Hero slides">
+              {SLIDES.map((slide, i) => (
+                <button
+                  key={slide.category}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === active}
+                  aria-label={`Show ${slide.category.toLowerCase().replace("_", " ")} slide`}
+                  onClick={() => setActive(i)}
+                  className="flex h-6 items-center px-0.5"
+                >
+                  <span className={`h-1 rounded-full transition-all ${i === active ? "w-4 bg-blue-900" : "w-1 bg-blue-900/40"}`} />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

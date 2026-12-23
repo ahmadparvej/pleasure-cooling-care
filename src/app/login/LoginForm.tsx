@@ -13,7 +13,7 @@ import { AiOutlineReload } from "react-icons/ai";
 import z from "zod";
 import toast from "react-hot-toast";
 
-export default function LoginForm({ email, password }: { email: string; password: string }) {
+export default function LoginForm({ email, password, next }: { email: string; password: string; next: string }) {
   const router = useRouter();
   const [btnLoading, setBtnLoading] = useState(false);
 
@@ -39,7 +39,7 @@ export default function LoginForm({ email, password }: { email: string; password
       });
       const json = await res.json().catch(() => null);
       if (json?.status === "success") {
-        router.push("/admin");
+        router.push(next);
         return;
       }
       setBtnLoading(false);
@@ -51,15 +51,9 @@ export default function LoginForm({ email, password }: { email: string; password
   };
 
   return (
-    <main className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px]">
-      <div className="hidden bg-muted lg:block">
-        <Image
-          src="/images/appliances/ac-repair.png"
-          alt=""
-          width="1536"
-          height="1024"
-          className="h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-        />
+    <main className="grid min-h-screen w-full lg:grid-cols-2">
+      <div className="relative hidden bg-muted lg:block">
+        <Image src="/images/appliances/ac-repair.png" alt="" fill sizes="50vw" priority className="object-cover dark:brightness-[0.2] dark:grayscale" />
       </div>
       <div className="flex items-center justify-center px-4 py-12">
         <div className="mx-auto grid w-full max-w-[350px] gap-6">

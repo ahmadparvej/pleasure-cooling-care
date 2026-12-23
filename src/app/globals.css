@@ -133,7 +133,37 @@
   }
 }
 
+/* On a big monitor everything grows a little with it: letters, buttons, spacing and widths are all measured from this size. */
+@layer base {
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 5rem;
+    }
+  }
+  @media (min-width: 1920px) {
+    html {
+      font-size: 17px;
+    }
+  }
+  @media (min-width: 2560px) {
+    html {
+      font-size: 20px;
+    }
+  }
+}
+
 @layer components {
+  /* The customer site: every section keeps to one width, so their edges line up. */
+  .page {
+    @apply mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8;
+  }
+  /* For long text and short forms, which are hard to read when wide. */
+  .page-read {
+    @apply mx-auto w-full max-w-3xl px-3 sm:px-6;
+  }
+  .admin-width {
+    @apply mx-auto w-full max-w-7xl 2xl:max-w-[96rem];
+  }
   /* The same thin border as a typing box. The forms plugin gives drop-downs a dark one. */
   select {
     border-color: hsl(var(--input));
