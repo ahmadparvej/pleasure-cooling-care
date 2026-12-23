@@ -23,10 +23,15 @@ const SHORT_FEATURES: Record<string, string[]> = {
   "AC Uninstall": ["Safe unit removal", "Area left spotless"],
   "Anti-rust deep clean AC service": ["Anti-rust spray", "Improves cooling"],
   "Gas leak fix & refill": ["Leak testing & fix", "Gas refill included"],
+  "Fridge gas leak fix & refill": ["Leak testing & fix", "Gas refill included"],
   "Refrigerator Repair": ["Cooling diagnosis", "Parts cost upfront"],
   "Washing Machine Repair": ["Motor & drum check", "Parts cost upfront"],
   "Washing Machine Deep Clean": ["Drum deep cleaning", "Exterior wipe-down"],
+  "Washing Machine Install": ["Pipes connected", "Levelled and tested"],
   "Geyser Repair": ["Element diagnosis", "Parts cost upfront"],
+  "Geyser Descaling": ["Scale removed", "Heats faster"],
+  "Geyser Install": ["Drilling included", "Leak check done"],
+  "Geyser Uninstall": ["Safe removal", "Water points closed"],
 };
 
 function addedToast() {

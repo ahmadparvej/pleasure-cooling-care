@@ -12,6 +12,7 @@ import ReviewsSection from "@/components/custom/seo/ReviewsSection";
 import FaqList from "@/components/custom/seo/FaqList";
 import JsonLd from "@/components/custom/seo/JsonLd";
 import { CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
+import { knowledgeFor } from "@/content/applianceKnowledge";
 import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { getStorefrontAreas, getStorefrontReviews, getStorefrontServices, getStorefrontTechnicians } from "@/lib/storefront";
@@ -66,6 +67,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
     areas.map((a) => a.district),
     group.category,
   );
+  const info = knowledgeFor(group.category)?.services[group.serviceType];
   const isWallMounted = (["AC", "GEYSER"] as ApplianceCategoryValue[]).includes(group.category);
 
   return (
@@ -197,11 +199,13 @@ export default async function ServiceDetailsPage({ params }: Props) {
               What&apos;s included
             </h2>
             <ul className="mt-2 grid gap-1.5">
-              {[
-                "Diagnosis by a trained technician before any repair starts",
-                "Spare parts cost (if needed) confirmed with you before work begins",
-                "Clean-up of the work area once the job is done",
-              ].map((line) => (
+              {(
+                info?.steps ?? [
+                  "Diagnosis by a trained technician before any repair starts",
+                  "Spare parts cost (if needed) confirmed with you before work begins",
+                  "Clean-up of the work area once the job is done",
+                ]
+              ).map((line) => (
                 <li key={line} className="flex items-start gap-2 text-sm text-slate-700">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
                   <span>{line}</span>
@@ -239,6 +243,9 @@ export default async function ServiceDetailsPage({ params }: Props) {
           </h2>
           <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
             <li>• The guarantee covers the work done, not spare parts fitted by anyone else.</li>
+            {info?.notIncluded.map((line) => (
+              <li key={line}>• {line}</li>
+            ))}
             <li>• The exact repair cost depends on what the technician finds. You&apos;ll be told before any paid work starts.</li>
           </ul>
         </section>

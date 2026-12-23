@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import appliancesdata from "../src/db/appliancesdata.json";
 import servicesdata from "../src/db/servicesdata.json";
 
 const db = new PrismaClient();
@@ -60,7 +61,18 @@ async function main() {
         }
     }
 
-    console.log("Seeded service areas, settings and AC services");
+    // Fridge, washing machine and geyser services start hidden: the owner checks each price, then shows it.
+    for (const s of appliancesdata) {
+        const applianceCategory = s.category as "REFRIGERATOR" | "WASHING_MACHINE" | "GEYSER";
+        const key = { applianceCategory, applianceSubType: s.subType, serviceType: s.serviceType };
+        await db.service.upsert({
+            where: { applianceCategory_applianceSubType_serviceType: key },
+            update: {},
+            create: { ...key, price: s.price, image: s.image, desc: s.desc, warrantyDurationDays: s.warrantyDays, isActive: false },
+        });
+    }
+
+    console.log("Seeded service areas, settings and services");
 }
 
 main()

@@ -7,6 +7,7 @@ import { generateBookingRef } from "../src/lib/bookingRef";
 import { splitCommission } from "../src/lib/money";
 import { rankFor } from "../src/lib/rank";
 import { addDaysToDateString, istDateString, istDateToUtc } from "../src/lib/time";
+import appliancesdata from "../src/db/appliancesdata.json";
 
 const db = new PrismaClient();
 
@@ -73,87 +74,26 @@ async function main() {
     await db.bookingStatusHistory.deleteMany();
     await db.booking.deleteMany();
 
-    // ---- sample services for every appliance (AC ones come from the normal seed) ----
-    // Refrigerator Install and Geyser Install are retired — not in this list, so a fresh seed never
-    // recreates them (the now-stale rows from an older seed are deactivated separately, below).
-    const extra: { category: string; subType: string; serviceType: string; price: number; warrantyDays: number; image: string; desc: string[] }[] = [
-        {
-            category: "REFRIGERATOR",
-            subType: "Double Door",
-            serviceType: "Refrigerator Repair",
-            price: 349,
-            warrantyDays: 15,
-            image: "/images/appliances/refrigerator-repair.png",
-            desc: ["Diagnosis of cooling, compressor and electrical faults", "Spare parts cost confirmed before any repair"],
-        },
-        {
-            category: "REFRIGERATOR",
-            subType: "Single Door",
-            serviceType: "Refrigerator Repair",
-            price: 299,
-            warrantyDays: 15,
-            image: "/images/appliances/refrigerator-repair.png",
-            desc: ["Diagnosis of cooling, compressor and electrical faults", "Spare parts cost confirmed before any repair"],
-        },
-        {
-            category: "WASHING_MACHINE",
-            subType: "Top Load",
-            serviceType: "Washing Machine Repair",
-            price: 349,
-            warrantyDays: 15,
-            image: "/images/appliances/washing-machine-repair.png",
-            desc: ["Diagnosis of motor, drum and electrical faults", "Spare parts cost confirmed before any repair"],
-        },
-        {
-            category: "WASHING_MACHINE",
-            subType: "Front Load",
-            serviceType: "Washing Machine Deep Clean",
-            price: 899,
-            warrantyDays: 0,
-            image: "/images/appliances/washing-machine-clean.png",
-            desc: ["Drum and tub deep clean to remove odour and residue", "Exterior wipe-down included"],
-        },
-        {
-            category: "GEYSER",
-            subType: "Electric",
-            serviceType: "Geyser Repair",
-            price: 299,
-            warrantyDays: 15,
-            image: "/images/appliances/geyser-repair.jpg",
-            desc: ["Diagnosis of heating element, thermostat and wiring faults", "Spare parts cost confirmed before any repair"],
-        },
-        {
-            // Retired: hidden again below, but kept so the older sample bookings that used it still have a service.
-            category: "GEYSER",
-            subType: "Standard",
-            serviceType: "Geyser Install",
-            price: 449,
-            warrantyDays: 30,
-            image: "/images/appliances/geyser.webp",
-            desc: ["Mounting, pipe connection and safety check"],
-        },
-    ];
-    for (const item of extra) {
-        await db.service.upsert({
-            where: {
-                applianceCategory_applianceSubType_serviceType: {
-                    applianceCategory: item.category as never,
-                    applianceSubType: item.subType,
-                    serviceType: item.serviceType,
-                },
-            },
-            update: {},
-            create: {
-                applianceCategory: item.category as never,
-                applianceSubType: item.subType,
-                serviceType: item.serviceType,
-                price: item.price,
-                image: item.image,
-                desc: item.desc,
-                warrantyDurationDays: item.warrantyDays,
-            },
+    // ---- services of every appliance: the normal seed adds them hidden, the sample data shows the usual ones ----
+    for (const s of appliancesdata.filter((x) => x.shown)) {
+        await db.service.updateMany({
+            where: { applianceCategory: s.category as never, applianceSubType: s.subType, serviceType: s.serviceType },
+            data: { isActive: true },
         });
     }
+    // Retired and hidden, but kept so the older sample bookings that used it still have a service.
+    const retired = { applianceCategory: "GEYSER" as const, applianceSubType: "Standard", serviceType: "Geyser Install" };
+    await db.service.upsert({
+        where: { applianceCategory_applianceSubType_serviceType: retired },
+        update: {},
+        create: {
+            ...retired,
+            price: 449,
+            image: "/images/appliances/geyser.webp",
+            desc: ["Mounting, pipe connection and safety check"],
+            warrantyDurationDays: 30,
+        },
+    });
     await db.service.updateMany({ where: { serviceType: { in: ["Refrigerator Install", "Geyser Install"] } }, data: { isActive: false } });
     const svc = async (category: string, serviceType: string) =>
         db.service.findFirstOrThrow({ where: { applianceCategory: category as never, serviceType }, orderBy: { price: "asc" } });

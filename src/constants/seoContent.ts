@@ -1,4 +1,5 @@
 import type { ApplianceCategoryValue } from "@/constants/appliances";
+import { knowledgeFor } from "@/content/applianceKnowledge";
 
 export interface CategoryContent {
     // Used in headings: "{heading} Repair & Installation in Bareilly"
@@ -45,6 +46,8 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
             "Loud compressor noise or frequent on-off",
             "Door not sealing properly",
             "Refrigerator not switching on",
+            "Food freezing in the fridge part",
+            "Freezer cold but fridge part warm",
         ],
         specificFaq: {
             question: (d) => `Why is my refrigerator in ${d} not cooling properly?`,
@@ -64,6 +67,8 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
             "Loud noise or heavy vibration",
             "Not filling with water",
             "Machine not starting or showing error codes",
+            "Door stuck after the wash",
+            "Bad smell or marks on clothes",
         ],
         specificFaq: {
             question: (d) => `Why is my washing machine in ${d} not draining?`,
@@ -83,6 +88,9 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
             "Low hot water flow",
             "Thermostat or heating element failure",
             "Scale build-up inside the tank",
+            "Shock from the tap or geyser",
+            "Noise while heating",
+            "Rusty or smelly hot water",
         ],
         specificFaq: {
             question: (d) => `Why is my geyser in ${d} not heating the water?`,
@@ -108,7 +116,7 @@ export function buildFaqs(district: string, servedDistricts: string[], category?
         },
     ];
     if (content) {
-        faqs.push({ question: content.specificFaq.question(district), answer: content.specificFaq.answer });
+        faqs.push({ question: content.specificFaq.question(district), answer: content.specificFaq.answer }, ...(knowledgeFor(category!)?.faqs ?? []));
     }
     faqs.push(
         {

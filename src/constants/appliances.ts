@@ -33,7 +33,7 @@ export const SUB_TYPES: Record<ApplianceCategoryValue, string[]> = {
 
 export const SERVICE_TYPE_SUGGESTIONS: Record<ApplianceCategoryValue, string[]> = {
     AC: ["AC Repair", "AC Install", "AC Uninstall", "AC Service Lite", "Anti-rust deep clean AC service", "Gas leak fix & refill"],
-    REFRIGERATOR: ["Refrigerator Repair", "Refrigerator Install", "Refrigerator Uninstall", "Gas leak fix & refill"],
+    REFRIGERATOR: ["Refrigerator Repair", "Refrigerator Install", "Refrigerator Uninstall", "Fridge gas leak fix & refill"],
     WASHING_MACHINE: ["Washing Machine Repair", "Washing Machine Install", "Washing Machine Uninstall", "Washing Machine Deep Clean"],
     GEYSER: ["Geyser Repair", "Geyser Install", "Geyser Uninstall", "Geyser Descaling"],
 };
