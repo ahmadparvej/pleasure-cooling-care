@@ -3,10 +3,9 @@ import Image from "next/image";
 import React from "react";
 import toast from "react-hot-toast";
 import Link from "next/link";
-import { Check, Star } from "lucide-react";
+import { Check, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/custom/CartProvider";
-import { CATEGORY_LABELS } from "@/constants/appliances";
 import { groupServices, strikeoutPrice, type ServiceGroup } from "@/lib/serviceGroups";
 import type { ServiceItem } from "@/types/service";
 import { rupees } from "@/lib/money";
@@ -54,7 +53,7 @@ export function AddToCartButton({ group }: { group: ServiceGroup }) {
 
   if (group.subTypes.length > 1) {
     return (
-      <Button asChild variant="default" className="tap h-7 shrink-0 whitespace-nowrap px-3 text-[11px] sm:h-8 sm:text-xs">
+      <Button asChild variant="default" className="tap h-8 shrink-0 px-5 text-[13px] font-semibold sm:h-9 sm:text-sm">
         <Link href={`/services/${group.serviceIds[0]}`}>Add</Link>
       </Button>
     );
@@ -63,7 +62,7 @@ export function AddToCartButton({ group }: { group: ServiceGroup }) {
   return (
     <Button
       variant="default"
-      className="tap h-7 shrink-0 whitespace-nowrap px-3 text-[11px] sm:h-8 sm:text-xs"
+      className="tap h-8 shrink-0 px-5 text-[13px] font-semibold sm:h-9 sm:text-sm"
       onClick={() => {
         addToCart(group.serviceIds[0]);
         addedToast();
@@ -74,13 +73,11 @@ export function AddToCartButton({ group }: { group: ServiceGroup }) {
   );
 }
 
-// Photo-forward cards, 2 across on a phone and up to 4 on a laptop: image fills the top; below it, the price sits next to the Add control
-// and never wraps (a tiny "starts from" label sits above it instead, when subtypes are priced
-// differently, so the price/strikeout/Add row is always in the exact same shape and position card to
-// card), exactly 2 one-line feature tags, and a guarantee + "Details" row shares one line at the bottom.
+// Service cards, 2 across on a phone and up to 4 on a laptop. Top to bottom: photo, name and types, price, what is included,
+// then Details on the left and Add on the right. Each part shares its row with the cards beside it (subgrid), so prices and
+// buttons line up even when one name needs two lines.
 const ServiceCard = ({ services, reviewCount, averageRating }: { services: ServiceItem[]; reviewCount: number; averageRating: number }) => {
   const groups = groupServices(services);
-  const showCategory = new Set(groups.map((g) => g.category)).size > 1;
 
   if (groups.length === 0) {
     return <div className="flex h-40 w-full items-center justify-center text-muted-foreground">Services will be listed here soon.</div>;
@@ -88,77 +85,59 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
 
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-      {groups.map((element) => {
-        const minPrice = Math.min(...element.prices);
-        // "starts from" whenever the card covers more than one appliance subtype (Split/Window, Double
-        // Door/Single Door, ...) — shown even if those subtypes happen to be priced the same, since the
-        // price could vary by type and the phrasing should stay consistent across every multi-type card.
-        const multi = element.subTypes.length > 1;
-        return (
-          <div key={element.key} className="flex flex-col overflow-hidden rounded-xl border bg-white shadow-sm">
-            <div className="relative aspect-[4/3] w-full bg-slate-100">
-              <Image src={element.image || FALLBACK_IMAGE} alt="" fill sizes="(max-width: 640px) 50vw, 300px" className="object-cover" />
-            </div>
+      {groups.map((element) => (
+        <div key={element.key} className="row-span-5 grid grid-rows-subgrid gap-y-0 overflow-hidden rounded-xl border bg-white shadow-sm">
+          <div className="relative aspect-[4/3] w-full bg-slate-100">
+            <Image src={element.image || FALLBACK_IMAGE} alt="" fill sizes="(max-width: 640px) 50vw, 300px" className="object-cover" />
+          </div>
 
-            <div className="flex flex-1 flex-col gap-1 p-2.5">
-              {showCategory && (
-                <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wide text-muted-foreground">{CATEGORY_LABELS[element.category]}</span>
-              )}
-              <p className="text-xs font-semibold leading-tight text-slate-900 sm:text-sm">
-                {element.serviceType} <span className="font-normal text-muted-foreground">({element.subTypes.join(" / ")})</span>
-              </p>
-
-              <div className="mt-0.5 flex items-center justify-between gap-2">
-                <div>
-                  <p className={`text-[11px] sm:text-xs leading-tight text-slate-500 ${multi ? "" : "invisible"}`}>starts from</p>
-                  <div className="flex flex-wrap items-baseline gap-x-1.5">
-                    <span className="whitespace-nowrap text-sm font-bold text-slate-900 sm:text-base">{rupees(minPrice)}</span>
-                    <span className="whitespace-nowrap text-[11px] font-normal text-muted-foreground line-through sm:text-xs">
-                      {rupees(strikeoutPrice(element.prices))}
-                    </span>
-                  </div>
-                </div>
-                <AddToCartButton group={element} />
-              </div>
-
+          <div className="px-2.5 pt-2.5 sm:px-3.5 sm:pt-3">
+            <h3 className="text-sm font-bold leading-[18px] text-slate-900 sm:text-base sm:leading-[22px]">{element.serviceType}</h3>
+            <div className="mt-0.5 flex items-start justify-between gap-2 text-xs text-slate-500 sm:text-[13px] sm:leading-[18px]">
+              <span className="min-w-0">{element.subTypes.join(" / ")}</span>
               {reviewCount > 0 && (
-                <div className="mt-0.5 flex items-center gap-1">
-                  <Star className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span className="text-[11px] font-semibold text-slate-700 sm:text-xs">{averageRating.toFixed(1)}</span>
-                  <span className="text-[11px] font-normal text-muted-foreground sm:text-xs">
-                    ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
-                  </span>
-                </div>
+                <span className="flex shrink-0 items-center gap-1" role="img" aria-label={`Rated ${averageRating.toFixed(1)} out of 5 by our customers`}>
+                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+                  <span className="font-semibold text-slate-700">{averageRating.toFixed(1)}</span>
+                </span>
               )}
-
-              {SHORT_FEATURES[element.serviceType] && (
-                <ul className="mt-0.5 grid gap-0.5">
-                  {SHORT_FEATURES[element.serviceType].map((line) => (
-                    <li key={line} className="flex items-center gap-1 whitespace-nowrap text-[11px] font-normal text-slate-600 sm:text-xs">
-                      <Check className="h-2.5 w-2.5 shrink-0 text-emerald-600" aria-hidden="true" />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 pt-1">
-                {element.warrantyDays > 0 ? (
-                  <span className="whitespace-nowrap text-[11px] font-medium text-emerald-700 sm:text-xs">{element.warrantyDays}-day guarantee</span>
-                ) : (
-                  <span />
-                )}
-                <Link
-                  href={`/services/${element.serviceIds[0]}`}
-                  className="tap whitespace-nowrap text-[11px] font-semibold text-blue-700 hover:underline sm:text-xs"
-                >
-                  Details <span aria-hidden="true">&rarr;</span>
-                </Link>
-              </div>
             </div>
           </div>
-        );
-      })}
+
+          <div className="flex flex-wrap items-baseline gap-x-1.5 px-2.5 pt-2 sm:px-3.5">
+            {/* "From" whenever the card covers more than one type, as the price can differ by type. */}
+            {element.subTypes.length > 1 && <span className="text-xs text-slate-500">From</span>}
+            <span className="text-[17px] font-bold leading-6 text-slate-900 sm:text-xl">{rupees(Math.min(...element.prices))}</span>
+            <s className="text-xs text-slate-500">{rupees(strikeoutPrice(element.prices))}</s>
+          </div>
+
+          <ul className="grid content-start gap-[3px] px-2.5 pt-2 text-xs text-slate-600 sm:px-3.5 sm:text-[13px] sm:leading-[18px]">
+            {(SHORT_FEATURES[element.serviceType] ?? []).map((line) => (
+              <li key={line} className="flex items-start gap-1.5">
+                <Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" strokeWidth={3} aria-hidden="true" />
+                {line}
+              </li>
+            ))}
+            {element.warrantyDays > 0 && (
+              <li className="flex items-start gap-1.5 font-semibold text-emerald-700">
+                <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                {element.warrantyDays}-day guarantee
+              </li>
+            )}
+          </ul>
+
+          <div className="mx-2.5 mb-2.5 mt-2.5 flex items-center justify-between gap-2 border-t pt-2.5 sm:mx-3.5 sm:mb-3.5 sm:mt-3 sm:pt-3">
+            <Link
+              href={`/services/${element.serviceIds[0]}`}
+              aria-label={`Details of ${element.serviceType}`}
+              className="tap text-[13px] font-semibold text-blue-700 hover:underline sm:text-sm"
+            >
+              Details
+            </Link>
+            <AddToCartButton group={element} />
+          </div>
+        </div>
+      ))}
     </div>
   );
 };
