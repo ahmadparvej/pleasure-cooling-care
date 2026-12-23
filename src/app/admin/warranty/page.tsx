@@ -13,6 +13,7 @@ import { CATEGORY_LABELS } from "@/constants/appliances";
 import type { AssignableTechnician } from "@/lib/domain/adminBookings";
 import { ApproveClaimSchema, RejectClaimSchema } from "@/schema/warranty";
 import type { ClaimItem, ClaimStatusValue } from "@/lib/domain/warranty";
+import { serviceLabel } from "@/lib/words";
 
 const FILTERS: { key: ClaimStatusValue; label: string }[] = [
   { key: "PENDING", label: "Waiting" },
@@ -119,10 +120,7 @@ function ClaimCard({ claim }: { claim: ClaimItem }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-slate-900">
-            {claim.serviceType}{" "}
-            <span className="font-normal text-slate-600">
-              ({CATEGORY_LABELS[claim.applianceCategory]}, {claim.town})
-            </span>
+            {serviceLabel(claim.serviceType, claim.applianceCategory)} <span className="font-normal text-slate-600">in {claim.town}</span>
           </p>
           <Link href={`/admin/bookings/${claim.originalBookingId}`} className="text-sm text-blue-700 hover:underline">
             {claim.bookingRef}

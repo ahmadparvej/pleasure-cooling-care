@@ -78,10 +78,11 @@ export default function StoreLedgerPage(props: { params: Promise<{ id: string }>
                   )}
                   {i.bookingId && !isOwner && <> · {i.bookingRef}</>}
                 </p>
-                {i.note && <p className="text-sm text-slate-600">{i.note}</p>}
+                {i.note && i.type !== "OWNER_SHARE_OWED" && i.note !== TYPE_LABEL[i.type] && <p className="text-sm text-slate-600">{i.note}</p>}
               </div>
               <p className={`shrink-0 text-sm font-semibold ${i.amount < 0 ? "text-emerald-700" : "text-slate-900"}`}>
-                {i.amount < 0 ? "−" : "+"} {rupees(Math.abs(i.amount))}
+                {i.amount < 0 ? "-" : "+"}
+                {rupees(Math.abs(i.amount))}
               </p>
             </li>
           ))}

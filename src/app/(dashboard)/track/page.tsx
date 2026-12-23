@@ -21,6 +21,8 @@ import Footer from "@/components/custom/footer";
 import { BUSINESS } from "@/constants/business";
 import { normalizeIndianMobile, isValidIndianMobile } from "@/lib/phone";
 import type { TrackedBooking } from "@/lib/domain/bookings";
+import { rupees } from "@/lib/money";
+import { serviceLabel, slotLabel } from "@/lib/words";
 
 const STATUS_STYLE: Record<BookingStatusValue, { icon: React.ElementType; className: string }> = {
   NEW: { icon: MdMarkEmailRead, className: "bg-blue-100 text-blue-800" },
@@ -266,16 +268,11 @@ export default function TrackPage() {
                       {STATUS_LABELS[b.status]}
                     </span>
                   </div>
-                  <div className="font-semibold">
-                    {b.serviceType}{" "}
-                    <span className="text-sm font-normal text-muted-foreground">
-                      ({CATEGORY_LABELS[b.applianceCategory]}, {b.applianceSubType})
-                    </span>
-                  </div>
+                  <div className="font-semibold">{serviceLabel(b.serviceType, b.applianceCategory, b.applianceSubType)}</div>
                   <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                     <dt className="text-muted-foreground">Requested for</dt>
                     <dd>
-                      {formatDate(b.date)}, {b.time}
+                      {formatDate(b.date)}, {slotLabel(b.time)}
                     </dd>
                     {b.confirmedArrivalAt && (
                       <>
@@ -292,7 +289,7 @@ export default function TrackPage() {
                     <dt className="text-muted-foreground">Area</dt>
                     <dd>{b.district}</dd>
                     <dt className="text-muted-foreground">Price</dt>
-                    <dd>₹{b.price}</dd>
+                    <dd>{rupees(b.price)}</dd>
                   </dl>
                   {b.review && (
                     <p className="text-sm text-muted-foreground">
@@ -483,7 +480,7 @@ export default function TrackPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
               <AlertDialogDescription>
-                {toCancel?.serviceType} on {toCancel && formatDate(toCancel.date)}, {toCancel?.time}. This cannot be undone.
+                {toCancel?.serviceType} on {toCancel && formatDate(toCancel.date)}, {toCancel && slotLabel(toCancel.time)}. This cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <ReferenceField id="cancel-reference" value={reference} onChange={setReference} />

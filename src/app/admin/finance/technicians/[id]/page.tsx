@@ -49,7 +49,7 @@ export default function TechnicianLedgerPage(props: { params: Promise<{ id: stri
         />
       </Panel>
 
-      <h2 className="mb-2 text-base font-semibold text-slate-800">Ledger</h2>
+      <h2 className="mb-2 text-base font-semibold text-slate-800">History</h2>
       {ledger.items.length === 0 ? (
         <EmptyState title="Nothing yet" text="Commission appears here when a job is completed." />
       ) : (
@@ -72,7 +72,8 @@ export default function TechnicianLedgerPage(props: { params: Promise<{ id: stri
                 {i.note && <p className="text-sm text-slate-600">{i.note}</p>}
               </div>
               <p className={`shrink-0 text-sm font-semibold ${i.amount < 0 ? "text-emerald-700" : "text-slate-900"}`}>
-                {i.amount < 0 ? "−" : "+"} {rupees(Math.abs(i.amount))}
+                {i.amount < 0 ? "-" : "+"}
+                {rupees(Math.abs(i.amount))}
               </p>
             </li>
           ))}

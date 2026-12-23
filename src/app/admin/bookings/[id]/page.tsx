@@ -17,6 +17,8 @@ import { CATEGORY_LABELS } from "@/constants/appliances";
 import { ADMIN_STATUS_LABELS } from "@/constants/booking";
 import { mapsLinkFor } from "@/lib/maps";
 import type { AdminBookingDetail } from "@/lib/domain/adminBookings";
+import { rupees } from "@/lib/money";
+import { placeLabel, slotLabel } from "@/lib/words";
 
 const dt = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
@@ -52,7 +54,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
   }
 
   const maps = mapsLinkFor(booking);
-  const fullAddress = `${booking.streetAddress}, ${booking.town}, ${booking.district} ${booking.pincode}`;
+  const fullAddress = `${booking.streetAddress}, ${placeLabel(booking.town, booking.district)} ${booking.pincode}`;
 
   return (
     <div className="grid gap-4">
@@ -94,7 +96,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
                 <div className="shrink-0 text-right">
                   {editingPrice ? null : (
                     <>
-                      <p className="text-lg font-semibold">₹{booking.price}</p>
+                      <p className="text-lg font-semibold">{rupees(booking.price)}</p>
                       {booking.canEditPrice && (
                         <button type="button" className="tap text-sm font-medium text-blue-700" onClick={() => setEditingPrice(true)}>
                           Change price
@@ -109,7 +111,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
 
               <dl className="divide-y border-t">
                 <Row label="Visit">
-                  {friendlyDay(booking.date)}, {booking.time}
+                  {friendlyDay(booking.date)}, {slotLabel(booking.time)}
                 </Row>
                 {booking.confirmedArrivalAt && <Row label="Arrival set">{dt(booking.confirmedArrivalAt)}</Row>}
                 {booking.etaAt && booking.status === "ARRIVING" && <Row label="Technician ETA">{dt(booking.etaAt)}</Row>}
@@ -117,10 +119,10 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
                 {booking.warrantyRedoOfRef && <Row label="Free re-service of">{booking.warrantyRedoOfRef}</Row>}
                 {booking.status === "COMPLETED" && (
                   <>
-                    <Row label="Service charge">₹{booking.laborAmount}</Row>
-                    <Row label="Parts">₹{booking.partsAmount}</Row>
-                    <Row label="Cash collected">₹{booking.amountCollected ?? 0}</Row>
-                    <Row label="Your commission">{booking.commission !== null ? `₹${booking.commission}` : "None"}</Row>
+                    <Row label="Service charge">{rupees(booking.laborAmount)}</Row>
+                    <Row label="Parts">{rupees(booking.partsAmount)}</Row>
+                    <Row label="Cash collected">{rupees(booking.amountCollected ?? 0)}</Row>
+                    <Row label="Your commission">{booking.commission !== null ? `${rupees(booking.commission)}` : "None"}</Row>
                     <Row label="Completed">{booking.completedAt ? dt(booking.completedAt) : "-"}</Row>
                     {booking.warrantyExpiresAt && <Row label="Guarantee until">{dt(booking.warrantyExpiresAt)}</Row>}
                   </>
@@ -184,7 +186,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
                   </div>
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <p className="text-muted-foreground">{fullAddress}</p>
-                    <CopyButton className="shrink-0" textToCopy={fullAddress} />
+                    <CopyButton textToCopy={fullAddress} />
                   </div>
                   {maps && (
                     <p className="text-xs text-muted-foreground">

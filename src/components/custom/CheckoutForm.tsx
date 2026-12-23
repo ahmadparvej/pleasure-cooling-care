@@ -28,6 +28,9 @@ import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } fr
 import { readAttribution } from "@/lib/attribution";
 import type { ServiceItem } from "@/types/service";
 import type { ServiceAreaItem } from "@/lib/domain/serviceAreas";
+import { rupees } from "@/lib/money";
+import { serviceLabel, slotLabel } from "@/lib/words";
+import { friendlyDay } from "@/components/custom/technician/techFormat";
 
 const selectClass =
   "flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
@@ -162,15 +165,15 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
           {resolvedLines.map(({ line, service }) => (
             <li key={line.serviceId} className="flex items-center justify-between gap-2">
               <span className="truncate">
-                {service!.serviceType} ({CATEGORY_LABELS[service!.applianceCategory]}) &times; {line.qty}
+                {serviceLabel(service!.serviceType, service!.applianceCategory, service!.applianceSubType)} &times; {line.qty}
               </span>
-              <span className="shrink-0 font-medium">₹{service!.price * line.qty}</span>
+              <span className="shrink-0 font-medium">{rupees(service!.price * line.qty)}</span>
             </li>
           ))}
         </ul>
         <div className="mt-2 flex items-center justify-between border-t pt-2 text-sm font-semibold text-slate-900">
           <span>Total</span>
-          <span>₹{orderTotal}</span>
+          <span>{rupees(orderTotal)}</span>
         </div>
       </div>
 
@@ -207,7 +210,7 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
               {slots.length === 0 && <option value="">No slots left today</option>}
               {slots.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {slotLabel(t)}
                 </option>
               ))}
             </select>
@@ -258,11 +261,9 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
             <AlertDialogDescription asChild>
               <div className="grid gap-1 text-sm text-muted-foreground">
                 <span>
-                  {summary?.items} {summary?.items === 1 ? "item" : "items"}, ₹{summary?.total} total
+                  {summary?.items} {summary?.items === 1 ? "item" : "items"}, {rupees(summary?.total ?? 0)} total
                 </span>
-                <span>
-                  {summary?.values.date} at {summary?.values.time}
-                </span>
+                <span>{summary && `${friendlyDay(summary.values.date)} at ${slotLabel(summary.values.time)}`}</span>
                 <span>
                   {summary?.values.streetAddress}, {summary?.values.town} {summary?.values.pincode}
                 </span>

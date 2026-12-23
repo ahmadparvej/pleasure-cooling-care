@@ -111,3 +111,13 @@ for (const [who, start] of Object.entries(START)) {
         expect(seen.size).toBeGreaterThan(3);
     });
 }
+
+test("home page on a phone: the slide dots and View all can be tapped", async ({ openPage }) => {
+    const page = await openPage({ width: 390, height: 844 });
+    await page.goto("/home");
+    const dot = page.getByRole("tab", { name: "Show ac slide" });
+    await dot.click();
+    await expect(dot).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("button", { name: /View all/ }).click();
+    await expect.poll(() => page.evaluate(() => Math.abs(document.getElementById("services")!.getBoundingClientRect().top))).toBeLessThan(200);
+});

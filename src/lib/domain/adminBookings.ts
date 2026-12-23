@@ -9,6 +9,7 @@ import { bookingWhere, canAccessStore, storeOnlyWhere, technicianWhere, type Adm
 import { createBooking } from "./bookings";
 import { notifyAssigned, notifyCancelled, notifyPriceChanged } from "./notifications";
 import { fail, ok, type Result } from "./result";
+import { rupees } from "@/lib/money";
 
 const PAGE_SIZE = 20;
 
@@ -456,7 +457,7 @@ export async function updateBookingPrice(scope: AdminScope, bookingId: string, r
     if (!OPEN_STATUSES.includes(booking.status)) return fail("closed", "The price of a closed booking cannot be changed");
     if (booking.price === parsed.data.price) return ok((await getBookingDetail(scope, bookingId))!);
 
-    const note = `Price changed from ₹${booking.price} to ₹${parsed.data.price}${parsed.data.note ? `: ${parsed.data.note}` : ""}`;
+    const note = `Price changed from ${rupees(booking.price)} to ${rupees(parsed.data.price)}${parsed.data.note ? `: ${parsed.data.note}` : ""}`;
     const changed = await db.$transaction(async (tx) => {
         const result = await tx.booking.updateMany({
             where: { id: bookingId, status: booking.status },

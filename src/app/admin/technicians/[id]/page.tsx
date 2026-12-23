@@ -13,6 +13,7 @@ import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import { rupees } from "@/lib/money";
 import type { ProfileJob, TechnicianProfile } from "@/lib/domain/technicianProfile";
+import { serviceLabel, slotLabel } from "@/lib/words";
 
 const RANK_LABEL = { BRONZE: "Bronze", SILVER: "Silver", GOLD: "Gold", DIAMOND: "Diamond" } as const;
 const RANK_STYLE = {
@@ -28,11 +29,9 @@ function JobRow({ j }: { j: ProfileJob }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-slate-900">
-            {friendlyDay(j.date)}, {j.time}
+            {friendlyDay(j.date)}, {slotLabel(j.time)}
           </p>
-          <p className="text-sm text-slate-900">
-            {j.serviceType} <span className="font-normal text-slate-600">· {CATEGORY_LABELS[j.applianceCategory]}</span>
-          </p>
+          <p className="text-sm text-slate-900">{serviceLabel(j.serviceType, j.applianceCategory)}</p>
         </div>
         <AdminStatusBadge status={j.status} />
       </div>

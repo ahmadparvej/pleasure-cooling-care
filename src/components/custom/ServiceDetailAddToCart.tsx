@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/custom/CartProvider";
 import type { ServiceGroup } from "@/lib/serviceGroups";
+import { rupees } from "@/lib/money";
 
 // The details page's real variant picker: one selectable card per subtype with its own price, and a
 // single "Add to cart" button that adds whichever one is selected — the full version of the choice a
@@ -44,14 +45,14 @@ export default function ServiceDetailAddToCart({ group }: { group: ServiceGroup 
               }`}
             >
               <p className="text-sm font-semibold text-slate-900">{t}</p>
-              <p className="text-sm font-bold text-slate-900">₹{group.prices[i]}</p>
+              <p className="text-sm font-bold text-slate-900">{rupees(group.prices[i])}</p>
             </button>
           ))}
         </div>
       )}
 
       <Button size="lg" className="h-12 w-full text-base font-semibold" onClick={add}>
-        Add to cart — ₹{group.prices[index]}
+        Add to cart · {rupees(group.prices[index])}
       </Button>
     </div>
   );

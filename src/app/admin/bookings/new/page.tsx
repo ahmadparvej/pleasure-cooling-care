@@ -17,6 +17,8 @@ import { normalizeIndianMobile } from "@/lib/phone";
 import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } from "@/lib/time";
 import type { ServiceItem } from "@/types/service";
 import type { AdminAreaItem } from "@/lib/domain/serviceAreas";
+import { rupees } from "@/lib/money";
+import { slotLabel } from "@/lib/words";
 
 // Slots still bookable on a day. Today, only ones far enough ahead.
 const slotsFor = (date: string) =>
@@ -152,12 +154,12 @@ function NewBookingForm({ services, areas }: { services: ServiceItem[]; areas: A
                 id="nb-service"
                 label="Service"
                 error={form.error("serviceId")}
-                hint={chosen ? `₹${chosen.price}${chosen.warrantyDurationDays ? ` · ${chosen.warrantyDurationDays}-day guarantee` : ""}` : undefined}
+                hint={chosen ? `${rupees(chosen.price)}${chosen.warrantyDurationDays ? ` · ${chosen.warrantyDurationDays}-day guarantee` : ""}` : undefined}
               >
                 <select id="nb-service" className={selectClass} value={serviceId} onChange={(e) => form.setValue("serviceId", e.target.value)}>
                   {options.map((o) => (
                     <option key={o.id} value={o.id}>
-                      {o.serviceType} · ₹{o.price}
+                      {o.serviceType} · {rupees(o.price)}
                     </option>
                   ))}
                 </select>
@@ -205,7 +207,7 @@ function NewBookingForm({ services, areas }: { services: ServiceItem[]; areas: A
                 {slots.length === 0 && <option value="">No slots left today. Choose another day.</option>}
                 {slots.map((t) => (
                   <option key={t} value={t}>
-                    {t}
+                    {slotLabel(t)}
                   </option>
                 ))}
               </select>

@@ -29,6 +29,9 @@ import { captureAttribution, readAttribution } from "@/lib/attribution";
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/custom/TurnstileWidget";
 import type { ServiceItem } from "@/types/service";
 import type { ServiceAreaItem } from "@/lib/domain/serviceAreas";
+import { rupees } from "@/lib/money";
+import { placeLabel, slotLabel } from "@/lib/words";
+import { friendlyDay } from "@/components/custom/technician/techFormat";
 
 const FormSchema = BookingInputSchema.pick({
   customerName: true,
@@ -272,7 +275,7 @@ export default function BookingForm({
               <select id="bf-service" className={selectClass} {...register("serviceId")}>
                 {options.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.serviceType} - ₹{s.price}
+                    {s.serviceType} · {rupees(s.price)}
                   </option>
                 ))}
               </select>
@@ -280,7 +283,7 @@ export default function BookingForm({
 
             {selected && (
               <p className="text-sm rounded-md bg-blue-900/60 px-3 py-2" aria-live="polite">
-                Price: <strong>₹{selected.price}</strong>
+                Price: <strong>{rupees(selected.price)}</strong>
                 {selected.warrantyDurationDays > 0 && <> &middot; {selected.warrantyDurationDays}-day guarantee</>}
               </p>
             )}
@@ -311,7 +314,7 @@ export default function BookingForm({
                   {slots.length === 0 && <option value="">No slots left today. Choose another day.</option>}
                   {slots.map((t) => (
                     <option key={t} value={t}>
-                      {t}
+                      {slotLabel(t)}
                     </option>
                   ))}
                 </select>
@@ -389,13 +392,11 @@ export default function BookingForm({
             <AlertDialogDescription asChild>
               <div className="text-sm text-muted-foreground grid gap-1">
                 <span>
-                  {pendingService?.serviceType} ({shown?.applianceSubType}) - ₹{pendingService?.price}
+                  {pendingService?.serviceType} ({shown?.applianceSubType}) · {rupees(pendingService?.price ?? 0)}
                 </span>
+                <span>{shown && `${friendlyDay(shown.date)} at ${slotLabel(shown.time)}`}</span>
                 <span>
-                  {shown?.date} at {shown?.time}
-                </span>
-                <span>
-                  {shown?.streetAddress}, {shown?.town}, {pendingArea?.district} {shown?.pincode}
+                  {shown?.streetAddress}, {shown && placeLabel(shown.town, pendingArea?.district ?? "")} {shown?.pincode}
                 </span>
                 <span>Mobile: {shown?.mobile}</span>
                 <span className="pt-2">Please be available at this time.</span>

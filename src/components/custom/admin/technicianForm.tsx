@@ -265,7 +265,7 @@ export default function TechnicianForm({ technician }: { technician?: Technician
             </Field>
           </div>
           <div className="sm:col-span-2">
-            <Field id="t-photo-link" error={form.error("photo")} label="Photo" hint="A path like /photo.jpg or an https link. Uploads come later.">
+            <Field id="t-photo-link" error={form.error("photo")} label="Photo" hint="A path like /photo.jpg or an https link. Or use Add photo above.">
               <Input {...form.bind("t-photo-link", "photo")} />
             </Field>
           </div>

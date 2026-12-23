@@ -23,6 +23,8 @@ const STATUS_STYLE: Record<NotificationItem["status"], { label: string; badge: s
 
 const WHO_ICON: Record<NotificationItem["recipient"], React.ElementType> = { customer: UserRound, technician: Wrench, admin: Building2 };
 
+const WHO_LABEL: Record<NotificationItem["recipient"], string> = { customer: "Customer", technician: "Technician", admin: "Office" };
+
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
@@ -160,7 +162,7 @@ export default function NotificationsPage() {
                       </span>
                     </div>
                     <p className="text-sm text-slate-600">
-                      {m.recipient} {m.to} &middot; {when(m.createdAt)}
+                      {WHO_LABEL[m.recipient]} {m.to} &middot; {when(m.createdAt)}
                       {m.bookingRef && m.bookingId && (
                         <>
                           {" "}

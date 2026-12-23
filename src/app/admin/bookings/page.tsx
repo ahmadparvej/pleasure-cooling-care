@@ -16,6 +16,8 @@ import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { BOOKING_GROUPS, BOOKING_GROUP_LABELS, type BookingGroup } from "@/constants/booking";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, type CategoryFilter } from "@/constants/appliances";
 import type { AdminBookingList } from "@/lib/domain/adminBookings";
+import { rupees } from "@/lib/money";
+import { slotLabel } from "@/lib/words";
 
 export default function BookingsPage() {
   const router = useRouter();
@@ -138,7 +140,7 @@ export default function BookingsPage() {
                         >
                           <TableCell>
                             <div className="whitespace-nowrap font-medium">{friendlyDay(b.date)}</div>
-                            <div className="text-xs text-slate-600">{b.time}</div>
+                            <div className="text-xs text-slate-600">{slotLabel(b.time)}</div>
                           </TableCell>
                           <TableCell>
                             <Link href={`/admin/bookings/${b.id}`} className="block truncate font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
@@ -157,7 +159,7 @@ export default function BookingsPage() {
                             <div className="text-xs text-slate-600">{b.district}</div>
                           </TableCell>
                           <TableCell className="truncate">{b.technicianName ?? <span className="text-slate-600">Not assigned</span>}</TableCell>
-                          <TableCell className="whitespace-nowrap text-right">₹{b.price}</TableCell>
+                          <TableCell className="whitespace-nowrap text-right">{rupees(b.price)}</TableCell>
                           <TableCell className="pl-4 xl:pl-6">
                             <AdminStatusBadge status={b.status} />
                           </TableCell>

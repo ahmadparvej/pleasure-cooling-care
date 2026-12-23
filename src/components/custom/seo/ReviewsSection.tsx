@@ -1,6 +1,7 @@
 import { BsStar, BsStarFill } from "react-icons/bs";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import type { PublicReview, ReviewSummary } from "@/lib/domain/reviews";
+import { serviceLabel } from "@/lib/words";
 
 export function Stars({ value }: { value: number }) {
   return (
@@ -48,7 +49,7 @@ export default function ReviewsSection({
             </div>
             {r.comment && <p className="mt-2 text-sm leading-relaxed">{r.comment}</p>}
             <p className="mt-2 text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">{r.customerName}</span> · {r.serviceType} ({CATEGORY_LABELS[r.applianceCategory]}) · Technician{" "}
+              <span className="font-medium text-foreground">{r.customerName}</span> · {serviceLabel(r.serviceType, r.applianceCategory)} · Technician{" "}
               {r.technicianFirstName}
             </p>
           </li>

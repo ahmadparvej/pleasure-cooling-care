@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { istDateString, istDateToUtc } from "@/lib/time";
-import { round2, splitCommission, type CommissionTerms } from "@/lib/money";
+import { type CommissionTerms, round2, rupees, splitCommission } from "@/lib/money";
 import { monthRange, type DateRange } from "@/lib/dateRange";
 import { bookingWhere, canAccessStore, isOwner, storeOnlyWhere, technicianWhere, type AdminScope } from "@/lib/scope";
 import { AmountsCorrectionSchema, ExpenseInputSchema, SettlementInputSchema } from "@/schema/finance";
@@ -14,8 +14,8 @@ const num = (d: Prisma.Decimal | null | undefined): number => (d ? Number(d) : 0
 const between = (range: DateRange) => (range.start && range.end ? { gte: range.start, lt: range.end } : undefined);
 
 export function commissionNote(laborAmount: number, terms: CommissionTerms): string {
-    const flat = terms.flatAmount > 0 ? ` + ₹${terms.flatAmount} flat` : "";
-    return `${terms.ratePercent}% of ₹${laborAmount}${flat}`;
+    const flat = terms.flatAmount > 0 ? ` + ${rupees(terms.flatAmount)} flat` : "";
+    return `${terms.ratePercent}% of ${rupees(laborAmount)}${flat}`;
 }
 
 // ---------- technician ledger (what a technician owes their store) ----------
@@ -263,7 +263,7 @@ export async function correctCompletedAmounts(scope: AdminScope, bookingId: stri
                 toStatus: "COMPLETED",
                 changedByType: "admin",
                 changedById: scope.adminId,
-                note: `Amounts corrected (service ₹${booking.laborAmount} to ₹${laborAmount}, parts ₹${booking.partsAmount} to ₹${partsAmount}, collected ₹${booking.amountCollected ?? 0} to ₹${amountCollected}): ${note}`,
+                note: `Amounts corrected (service ${rupees(booking.laborAmount)} to ${rupees(laborAmount)}, parts ${rupees(booking.partsAmount)} to ${rupees(partsAmount)}, collected ${rupees(booking.amountCollected ?? 0)} to ${rupees(amountCollected)}): ${note}`,
             },
         });
         return difference;

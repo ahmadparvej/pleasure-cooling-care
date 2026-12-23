@@ -13,6 +13,7 @@ import { istLocalToUtc, slotToHHmm } from "@/lib/time";
 import type { z } from "@/schema/z";
 import { AssignInputSchema } from "@/schema/adminBooking";
 import type { AdminBookingDetail, AssignableTechnician } from "@/lib/domain/adminBookings";
+import { slotLabel } from "@/lib/words";
 
 const toIstLocal = (d: Date) => d.toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" }).replace(" ", "T").slice(0, 16);
 
@@ -117,7 +118,7 @@ export default function AssignPanel({ booking, onChanged }: { booking: AdminBook
         <Input type="datetime-local" {...form.bind("arrival", "arrivalAt")} />
         <FieldError id="arrival">{form.error("arrivalAt")}</FieldError>
         <p className="text-xs text-muted-foreground">
-          The customer asked for {friendlyDay(booking.date)} at {booking.time}. This is the time you are confirming.
+          The customer asked for {friendlyDay(booking.date)} at {slotLabel(booking.time)}. This is the time you are confirming.
         </p>
       </div>
 

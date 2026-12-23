@@ -16,6 +16,7 @@ import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { getStorefrontAreas, getStorefrontReviews, getStorefrontServices, getStorefrontTechnicians } from "@/lib/storefront";
 import { discountPercent, groupPriceLabel, groupServices, strikeoutPrice, type ServiceGroup } from "@/lib/serviceGroups";
+import { rupees } from "@/lib/money";
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
 
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { group } = data;
   return {
     title: `${group.serviceType} (${group.subTypes.join(" / ")})`,
-    description: `${group.serviceType} for ${CATEGORY_LABELS[group.category]} at home — ${groupPriceLabel(group.prices)}${
+    description: `${group.serviceType} for ${CATEGORY_LABELS[group.category]} at home. ${groupPriceLabel(group.prices)}${
       group.warrantyDays > 0 ? `, ${group.warrantyDays}-day guarantee` : ""
     }. Book online and track your booking with your mobile number.`,
   };
@@ -115,7 +116,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl font-bold text-slate-900">{groupPriceLabel(group.prices)}</span>
-                  <span className="text-base font-normal text-muted-foreground line-through">₹{strikeoutPrice(group.prices)}</span>
+                  <span className="text-base font-normal text-muted-foreground line-through">{rupees(strikeoutPrice(group.prices))}</span>
                   <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">{discountPercent(group.prices)}% off</span>
                 </div>
                 {group.subTypes.length === 1 && (
@@ -128,7 +129,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
                 <ul className="mt-1 text-sm text-muted-foreground">
                   {group.subTypes.map((t, i) => (
                     <li key={t}>
-                      {t}: ₹{group.prices[i]}
+                      {t}: {rupees(group.prices[i])}
                     </li>
                   ))}
                 </ul>
@@ -238,7 +239,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
           </h2>
           <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
             <li>• The guarantee covers the work done, not spare parts fitted by anyone else.</li>
-            <li>• The exact repair cost depends on what the technician finds — you&apos;ll be told before any paid work starts.</li>
+            <li>• The exact repair cost depends on what the technician finds. You&apos;ll be told before any paid work starts.</li>
           </ul>
         </section>
 

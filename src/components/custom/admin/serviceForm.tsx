@@ -14,6 +14,7 @@ import { ActionBar, PageTitle, Panel } from "@/components/custom/admin/ui";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, SERVICE_TYPE_SUGGESTIONS, SUB_TYPES, type ApplianceCategoryValue } from "@/constants/appliances";
 import { ServiceCreateSchema, ServiceInputSchema } from "@/schema/service";
 import type { ServiceItem } from "@/types/service";
+import { rupees } from "@/lib/money";
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
 const GUARANTEE_CHOICES = [0, 7, 15, 30, 90];
@@ -224,8 +225,9 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
                 <button
                   type="button"
                   aria-label={`Remove point ${i + 1}`}
+                  disabled={bullets.length === 1 && !b}
                   onClick={() => change("desc", bullets.length === 1 ? [""] : bullets.filter((_, at) => at !== i))}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-slate-600"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-slate-600 disabled:opacity-40"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -304,7 +306,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
               <p className="text-sm font-semibold">
                 {name || "Service name"} <span className="text-xs font-normal text-slate-600">({subTypes.join(" / ") || "type"})</span>
               </p>
-              <p className="text-sm font-semibold text-slate-900">₹ {price || 0}</p>
+              <p className="text-sm font-semibold text-slate-900">{rupees(price || 0)}</p>
               {days > 0 && (
                 <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-600">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> {days}-day guarantee

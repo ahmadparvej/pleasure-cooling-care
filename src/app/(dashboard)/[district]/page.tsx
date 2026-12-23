@@ -11,6 +11,7 @@ import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, CATEGORY_SLUGS } from "@/constan
 import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
 import { breadcrumbJsonLd, faqJsonLd, localBusinessJsonLd } from "@/lib/seo";
 import { districtSlug, getStorefrontAreas, getStorefrontServices } from "@/lib/storefront";
+import { rupees } from "@/lib/money";
 
 export const revalidate = 300;
 
@@ -84,7 +85,7 @@ export default async function DistrictPage({ params }: Props) {
                 <Link key={c} href={`/${slug}/${CATEGORY_SLUGS[c]}`} className="rounded-md border p-4 hover:bg-accent transition-colors">
                   <h3 className="font-semibold">{CATEGORY_LABELS[c]} repair &amp; installation</h3>
                   <p className="text-sm text-muted-foreground mt-1">{CATEGORY_CONTENT[c].intro(area.district).split(". ")[0]}.</p>
-                  <p className="text-sm mt-2 font-medium">Starting from ₹{Math.min(...prices)}</p>
+                  <p className="text-sm mt-2 font-medium">Starting from {rupees(Math.min(...prices))}</p>
                 </Link>
               );
             })}

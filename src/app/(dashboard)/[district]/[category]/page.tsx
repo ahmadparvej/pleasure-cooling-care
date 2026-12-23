@@ -13,6 +13,7 @@ import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
 import { breadcrumbJsonLd, faqJsonLd, localBusinessJsonLd, serviceJsonLd } from "@/lib/seo";
 import ReviewsSection from "@/components/custom/seo/ReviewsSection";
 import { districtSlug, getStorefrontAreas, getStorefrontReviews, getStorefrontServices } from "@/lib/storefront";
+import { rupees } from "@/lib/money";
 
 export const revalidate = 300;
 
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const from = Math.min(...categoryServices.map((s) => s.price));
   return {
     title: `${content.heading} Repair & Installation in ${area.district}`,
-    description: `Book ${content.noun} repair and installation at home in ${area.district}. Prices from ₹${from}. Track your booking online with your mobile number.`,
+    description: `Book ${content.noun} repair and installation at home in ${area.district}. Prices from ${rupees(from)}. Track your booking online with your mobile number.`,
     alternates: { canonical: `/${districtSlug(area.district)}/${CATEGORY_SLUGS[category]}` },
   };
 }

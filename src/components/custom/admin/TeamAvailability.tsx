@@ -7,6 +7,7 @@ import { EmptyState, ListSkeleton, RowList } from "@/components/custom/admin/ui"
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { addDaysToDateString, istDateString } from "@/lib/time";
 import type { TeamAvailability as Data } from "@/lib/domain/availability";
+import { slotLabel } from "@/lib/words";
 
 const STATE_STYLE = {
   FREE: { label: "Free", cls: "bg-emerald-100 text-emerald-800" },
@@ -82,7 +83,7 @@ export default function TeamAvailability({ showStore }: { showStore: boolean }) 
                         className={`rounded px-0.5 py-1 text-center text-xs leading-tight ${t.state === "OFF" ? "bg-slate-100 text-slate-400" : taken ? "bg-blue-700 font-semibold text-white" : "bg-blue-50 text-blue-800"}`}
                         title={taken ? "Has a job" : "Free"}
                       >
-                        {slot.replace(":00 ", "").replace(" ", "")}
+                        {slotLabel(slot).replace(":00 ", "")}
                       </span>
                     );
                   })}
@@ -93,7 +94,7 @@ export default function TeamAvailability({ showStore }: { showStore: boolean }) 
                     {t.jobs.map((j) => (
                       <li key={j.id}>
                         <Link href={`/admin/bookings/${j.id}`} className="hover:underline">
-                          {j.time} · {j.serviceType} · {j.town}
+                          {slotLabel(j.time)} · {j.serviceType} · {j.town}
                         </Link>
                       </li>
                     ))}

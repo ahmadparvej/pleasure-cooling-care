@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { ACTIVITY_GROUPS, describeAction, type ActivityGroupKey } from "@/constants/activity";
 import { isOwner, type AdminScope } from "@/lib/scope";
+import { formatIst } from "@/lib/time";
 import { fail, ok, type Result } from "./result";
 
 const PAGE_SIZE = 30;
@@ -30,11 +31,32 @@ export interface ActivityList {
 
 const SECRET_KEYS = new Set(["pin", "password", "newPin", "pinHash", "accountNumber", "ifsc", "idNumber"]);
 
-function summarise(value: unknown): string | null {
+// "isActive" -> "active", "partsAmount" -> "parts amount"
+const plainKey = (key: string) =>
+    key
+        .replace(/^(is|show)(?=[A-Z])/, "")
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .toLowerCase();
+
+// true -> "yes", "AD_SPEND" -> "ad spend", a stored time -> "26 Sep, 4:00 pm"
+function plainValue(value: unknown): string {
+    if (typeof value === "boolean") return value ? "yes" : "no";
+    const text = String(value);
+    if (/^(?=.{3})[A-Z]{2,}(_[A-Z]+)*$/.test(text)) return text.replace(/_/g, " ").toLowerCase();
+    if (/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(text)) return formatIst(new Date(text));
+    return text;
+}
+
+// One side of a change in plain words. When both sides are known, only what is different is shown.
+export function summarise(value: unknown, other?: unknown): string | null {
     if (!value || typeof value !== "object") return null;
+    const against = other && typeof other === "object" ? (other as Record<string, unknown>) : null;
     const parts = Object.entries(value as Record<string, unknown>)
-        .filter(([k, v]) => !SECRET_KEYS.has(k) && v !== null && v !== undefined && typeof v !== "object")
-        .map(([k, v]) => `${k}: ${String(v)}`);
+        .filter(
+            ([k, v]) => !SECRET_KEYS.has(k) && !/^id$|Id$|^(created|updated)At$/.test(k) && v !== null && v !== undefined && v !== "" && typeof v !== "object",
+        )
+        .filter(([k, v]) => !against || !(k in against) || String(against[k]) !== String(v))
+        .map(([k, v]) => `${plainKey(k)}: ${plainValue(v)}`);
     return parts.length ? parts.join(", ").slice(0, 300) : null;
 }
 
@@ -98,7 +120,7 @@ export async function listActivity(scope: AdminScope, options: { group?: Activit
             entity: r.entity,
             entityId: r.entityId,
             href: hrefFor(r.entity, r.entityId),
-            details: { before: summarise(r.before), after: summarise(r.after) },
+            details: { before: summarise(r.before, r.after), after: summarise(r.after, r.before) },
         })),
         page,
         pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),

@@ -54,7 +54,7 @@ export default function EarningsPage() {
               <dt className="text-muted-foreground">Cash collected from customers</dt>
               <dd className="text-right">{rupees(data.totals.collected)}</dd>
               <dt className="text-muted-foreground">Commission to the office</dt>
-              <dd className="text-right">- {rupees(data.totals.commission)}</dd>
+              <dd className="text-right">{rupees(-data.totals.commission)}</dd>
               <dt className="text-muted-foreground">Jobs completed</dt>
               <dd className="text-right">{data.totals.jobs}</dd>
             </dl>
@@ -113,7 +113,8 @@ export default function EarningsPage() {
                       </p>
                     </div>
                     <p className="font-medium">
-                      {s.amount < 0 ? "-" : "+"} {rupees(Math.abs(s.amount))}
+                      {s.amount < 0 ? "-" : "+"}
+                      {rupees(Math.abs(s.amount))}
                     </p>
                   </li>
                 ))}

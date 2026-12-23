@@ -1,5 +1,6 @@
 import type { ApplianceCategoryValue } from "@/constants/appliances";
 import type { ServiceItem } from "@/types/service";
+import { rupees } from "@/lib/money";
 
 export interface ServiceGroup {
     key: string;
@@ -48,7 +49,7 @@ export function groupServices(services: ServiceItem[]): ServiceGroup[] {
 // "₹299" when every subtype in the group costs the same, "From ₹399" when they don't.
 export function groupPriceLabel(prices: number[]): string {
     const min = Math.min(...prices);
-    return prices.every((p) => p === min) ? `₹${min}` : `From ₹${min}`;
+    return prices.every((p) => p === min) ? `${rupees(min)}` : `From ${rupees(min)}`;
 }
 
 // A struck-through "before" price next to the real one — a flat 20% markup on the lowest price in the

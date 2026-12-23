@@ -57,7 +57,7 @@ export default function StorefrontTopBar({ areas, compact = false, tone = "light
             </button>
           </div>
           {districts.length === 0 ? (
-            <p className="text-sm text-muted-foreground">We&apos;re setting up service areas — check back soon.</p>
+            <p className="text-sm text-muted-foreground">We&apos;re setting up service areas. Please check back soon.</p>
           ) : (
             <ul className="grid gap-1.5">
               {areas.map((a) => (

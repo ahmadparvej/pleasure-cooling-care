@@ -8,6 +8,7 @@ import { useCart } from "@/components/custom/CartProvider";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import { MAX_QTY_PER_LINE, MAX_TOTAL_UNITS } from "@/lib/cart";
 import type { ServiceItem } from "@/types/service";
+import { rupees } from "@/lib/money";
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
 
@@ -69,7 +70,7 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
-                      <p className="text-sm font-semibold text-slate-900">₹{service.price * line.qty}</p>
+                      <p className="text-sm font-semibold text-slate-900">{rupees(service.price * line.qty)}</p>
                     </div>
                   </>
                 ) : (
@@ -89,7 +90,7 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
       <div className="mt-4 flex items-center justify-between rounded-xl border bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:mt-0 lg:flex-col lg:items-stretch lg:gap-4 lg:p-5">
         <div>
           <p className="text-xs text-muted-foreground">Total</p>
-          <p className="text-lg font-bold text-slate-900 lg:text-2xl">₹{total}</p>
+          <p className="text-lg font-bold text-slate-900 lg:text-2xl">{rupees(total)}</p>
         </div>
         {resolved.some((r) => r.service) ? (
           <Button asChild size="lg">

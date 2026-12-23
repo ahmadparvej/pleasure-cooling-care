@@ -14,6 +14,7 @@ import { ActionBar, Chips, EmptyState, ListSkeleton, PageTitle, RowList, SearchB
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
 import { PriceChangeSchema, QuickEditSchema, bulkPrice } from "@/schema/service";
 import type { AdminServiceItem } from "@/lib/domain/services";
+import { rupees } from "@/lib/money";
 
 type Category = ApplianceCategoryValue | "ALL";
 type Status = "all" | "shown" | "hidden";
@@ -113,7 +114,7 @@ function PriceChangeSheet({ chosen, onDone }: { chosen: AdminServiceItem[]; onDo
                   {s.serviceType} ({s.applianceSubType})
                 </span>
                 <span className="shrink-0">
-                  ₹{s.price} → <strong>₹{next}</strong>
+                  {rupees(s.price)} → <strong>{rupees(next)}</strong>
                 </span>
               </li>
             ))}
@@ -274,12 +275,12 @@ export default function ServicesPage() {
                           type="button"
                           onClick={() => setEditing({ open: true, service: s })}
                           className="min-h-[36px] shrink-0 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 hover:border-blue-700 hover:text-blue-700 lg:min-w-[5.5rem] lg:text-right"
-                          aria-label={`Change price of ${s.serviceType} ${s.applianceSubType}, now ₹${s.price}`}
+                          aria-label={`Change price of ${s.serviceType} ${s.applianceSubType}, now ${rupees(s.price)}`}
                         >
-                          ₹{s.price}
+                          {rupees(s.price)}
                         </button>
                       ) : (
-                        <span className="shrink-0 px-1 text-sm font-semibold text-slate-900">₹{s.price}</span>
+                        <span className="shrink-0 px-1 text-sm font-semibold text-slate-900">{rupees(s.price)}</span>
                       )}
                     </div>
                     <div className="mt-1 flex items-center justify-between gap-2 lg:mt-0 lg:w-[24rem]">

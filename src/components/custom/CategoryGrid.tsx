@@ -22,7 +22,10 @@ export default function CategoryGrid({ services, value, onChange }: { services: 
         </h2>
         <button
           type="button"
-          onClick={() => onChange("all")}
+          onClick={() => {
+            onChange("all");
+            document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+          }}
           className="tap flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-medium text-blue-700"
         >
           View all <span aria-hidden="true">&rarr;</span>

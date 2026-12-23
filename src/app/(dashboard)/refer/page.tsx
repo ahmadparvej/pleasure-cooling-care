@@ -17,7 +17,7 @@ const STEPS = [
   {
     Icon: Gift,
     title: "You both save",
-    text: "We're finalising the exact reward and how it's credited. Once it's live, this page will show your personal referral details.",
+    text: "The reward is not ready yet. Once it is, this page will show how much you save and how you get it.",
   },
 ];
 
@@ -27,7 +27,7 @@ export default function ReferPage() {
       <main className="page-read py-10 sm:py-14 lg:min-h-[65vh]">
         <h1 className="mb-2 text-center text-3xl font-bold text-slate-900">Refer and earn</h1>
         <p className="mb-8 text-center text-muted-foreground">
-          Refer a friend or family member and you&apos;ll both save on your next service — we&apos;re putting the final details together.
+          Refer a friend or family member and you will both save on your next service. We are still working out the details.
         </p>
         <ul className="grid gap-4">
           {STEPS.map(({ Icon, title, text }) => (

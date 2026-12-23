@@ -45,9 +45,10 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
   }, []);
 
   useEffect(() => {
-    const id = setInterval(() => setActive((i) => (i + 1) % SLIDES.length), SLIDE_MS);
-    return () => clearInterval(id);
-  }, []);
+    // Counted from the last change, so a slide picked by hand stays its full time.
+    const id = setTimeout(() => setActive((active + 1) % SLIDES.length), SLIDE_MS);
+    return () => clearTimeout(id);
+  }, [active]);
 
   return (
     <div className="lg:page lg:pt-6">
@@ -80,7 +81,7 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
               Book now <span aria-hidden="true">&rarr;</span>
             </Link>
 
-            <div className="-mb-2.5 -ml-0.5 -mt-2 flex sm:-mt-0.5" role="tablist" aria-label="Hero slides">
+            <div className="relative z-10 -mb-2.5 -ml-0.5 -mt-2 flex sm:-mt-0.5" role="tablist" aria-label="Hero slides">
               {SLIDES.map((slide, i) => (
                 <button
                   key={slide.category}

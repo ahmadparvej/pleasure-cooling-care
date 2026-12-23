@@ -7,6 +7,7 @@ import { EmptyState, ListSkeleton, RowList } from "@/components/custom/admin/ui"
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { addDaysToDateString, istDateString } from "@/lib/time";
 import type { Schedule } from "@/lib/domain/adminBookings";
+import { slotLabel } from "@/lib/words";
 
 const dayName = (date: string) => new Date(`${date}T00:00:00+05:30`).toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" });
 const dayNumber = (date: string) => Number(date.slice(8, 10));
@@ -117,9 +118,9 @@ export default function SchedulePanel() {
       ) : (
         <div className="grid gap-4">
           {slots.map(([slot, list]) => (
-            <section key={slot} aria-label={slot}>
+            <section key={slot} aria-label={slotLabel(slot)}>
               <h3 className="mb-1.5 flex items-center gap-2 text-base font-semibold text-slate-900">
-                {slot}
+                {slotLabel(slot)}
                 <span className="text-xs font-normal text-slate-600">
                   {list.length} {list.length === 1 ? "job" : "jobs"}
                 </span>

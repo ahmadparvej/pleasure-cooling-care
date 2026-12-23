@@ -16,6 +16,8 @@ import { CATEGORY_LABELS } from "@/constants/appliances";
 import { mapsLinkFor } from "@/lib/maps";
 import { JobCompleteSchema, JobDelaySchema, ReassignRequestSchema } from "@/schema/technicianJob";
 import type { JobDetail } from "@/lib/domain/technicianJobs";
+import { rupees } from "@/lib/money";
+import { placeLabel, slotLabel } from "@/lib/words";
 
 type Mode = "eta" | "delay" | "complete" | null;
 
@@ -188,7 +190,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
           <CategoryBadge category={job.applianceCategory} size="h-10 w-10" iconSize="h-5 w-5" />
           <div className="min-w-0">
             <h1 className="text-xl font-bold">
-              {friendlyDay(job.date)}, {job.time}
+              {friendlyDay(job.date)}, {slotLabel(job.time)}
             </h1>
             <p className="font-medium">{job.serviceType}</p>
             <p className="text-sm text-muted-foreground">
@@ -199,7 +201,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
         {job.isWarrantyRedo && <p className="mt-2 text-sm font-medium text-green-700">Free re-service under guarantee</p>}
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted-foreground">Quoted price</dt>
-          <dd>₹{job.price}</dd>
+          <dd>{rupees(job.price)}</dd>
           {job.confirmedArrivalAt && (
             <>
               <dt className="text-muted-foreground">Arrival time set</dt>
@@ -223,11 +225,11 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
           {job.status === "COMPLETED" && (
             <>
               <dt className="text-muted-foreground">Service charge</dt>
-              <dd>₹{job.laborAmount}</dd>
+              <dd>{rupees(job.laborAmount)}</dd>
               <dt className="text-muted-foreground">Parts</dt>
-              <dd>₹{job.partsAmount}</dd>
+              <dd>{rupees(job.partsAmount)}</dd>
               <dt className="text-muted-foreground">Collected</dt>
-              <dd>₹{job.amountCollected ?? 0}</dd>
+              <dd>{rupees(job.amountCollected ?? 0)}</dd>
             </>
           )}
         </dl>
@@ -239,7 +241,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
         {job.mobile ? (
           <>
             <p className="text-sm text-muted-foreground">
-              {job.streetAddress}, {job.town}, {job.district} {job.pincode}
+              {job.streetAddress}, {placeLabel(job.town, job.district)} {job.pincode}
             </p>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <Button asChild variant="outline" className="h-12">
@@ -259,9 +261,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
             </div>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            {job.town}, {job.district}
-          </p>
+          <p className="text-sm text-muted-foreground">{placeLabel(job.town, job.district)}</p>
         )}
       </section>
 

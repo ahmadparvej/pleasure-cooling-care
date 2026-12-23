@@ -16,6 +16,7 @@ import { CATEGORY_LABELS } from "@/constants/appliances";
 import { rupees } from "@/lib/money";
 import { BlockInputSchema } from "@/schema/customer";
 import type { CustomerDetail } from "@/lib/domain/customers";
+import { placeLabel, serviceLabel, slotLabel } from "@/lib/words";
 
 function BlockForm({ url, onClose }: { url: string; onClose: () => void }) {
   const form = useZodForm(BlockInputSchema, { reason: "" });
@@ -132,16 +133,14 @@ export default function CustomerPage(props: { params: Promise<{ mobile: string }
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-900">
-                      {friendlyDay(b.date)}, {b.time}
+                      {friendlyDay(b.date)}, {slotLabel(b.time)}
                     </p>
-                    <p className="truncate text-sm text-slate-900">
-                      {b.serviceType} <span className="font-normal text-slate-600">· {CATEGORY_LABELS[b.applianceCategory]}</span>
-                    </p>
+                    <p className="truncate text-sm text-slate-900">{serviceLabel(b.serviceType, b.applianceCategory)}</p>
                   </div>
                   <AdminStatusBadge status={b.status} />
                 </div>
                 <p className="mt-0.5 text-sm text-slate-600">
-                  {b.bookingRef} · {b.town}, {b.district} · {b.technicianName ?? "No technician"} ·{" "}
+                  {b.bookingRef} · {placeLabel(b.town, b.district)} · {b.technicianName ?? "No technician"} ·{" "}
                   {b.isWarrantyRedo ? "Free re-service" : rupees(b.amountCollected ?? b.price)}
                   {b.rating ? ` · ${b.rating}★` : ""}
                 </p>

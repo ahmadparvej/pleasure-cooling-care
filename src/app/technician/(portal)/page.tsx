@@ -10,6 +10,7 @@ import CategoryTabs from "@/components/custom/CategoryTabs";
 import { CategoryBadge } from "@/components/custom/categoryIcons";
 import { CATEGORY_LABELS, type ApplianceCategoryValue, type CategoryFilter } from "@/constants/appliances";
 import type { JobListItem } from "@/lib/domain/technicianJobs";
+import { placeLabel, serviceLabel, slotLabel } from "@/lib/words";
 
 type Buckets = { upcoming: JobListItem[]; ongoing: JobListItem[]; completed: JobListItem[] };
 type Tab = keyof Buckets;
@@ -92,15 +93,11 @@ export default function JobsPage() {
                     {job.reassignRequested && <span className="text-xs font-medium text-red-700">Waiting for the office</span>}
                   </div>
                   <p className="text-lg font-semibold">
-                    {friendlyDay(job.date)}, {job.time}
+                    {friendlyDay(job.date)}, {slotLabel(job.time)}
                   </p>
                   <p className="font-medium">{job.customerName}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {job.serviceType} &middot; {CATEGORY_LABELS[job.applianceCategory]} ({job.applianceSubType})
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {job.town}, {job.district}
-                  </p>
+                  <p className="text-sm text-muted-foreground">{serviceLabel(job.serviceType, job.applianceCategory, job.applianceSubType)}</p>
+                  <p className="text-sm text-muted-foreground">{placeLabel(job.town, job.district)}</p>
                 </div>
               </Link>
             </li>

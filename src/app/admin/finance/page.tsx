@@ -60,7 +60,7 @@ export default function FinancePage() {
             <StatTile
               label="Profit"
               value={rupees(summary.profit)}
-              note={summary.viewer === "OWNER" ? "Your income − costs − ads" : "Your share − store costs"}
+              note={summary.viewer === "OWNER" ? "Income less expenses and ads" : "Your share less store costs"}
               bad={summary.profit < 0}
             />
           </StatStrip>
@@ -94,8 +94,8 @@ export default function FinancePage() {
                       {!s.isMain && s.owesOwner > 0 && <span className="shrink-0 text-sm font-semibold text-slate-900">Owes {rupees(s.owesOwner)}</span>}
                     </div>
                     <p className="mt-0.5 text-sm text-slate-600">
-                      {jobs(s.jobs)} · technicians paid {rupees(s.commission)}
-                      {!s.isMain && (
+                      {jobs(s.jobs)} {s.jobs > 0 && <> · technicians paid {rupees(s.commission)}</>}
+                      {!s.isMain && s.jobs > 0 && (
                         <>
                           {" "}
                           · owner {rupees(s.ownerShare)} · store keeps {rupees(s.storeKeeps)}

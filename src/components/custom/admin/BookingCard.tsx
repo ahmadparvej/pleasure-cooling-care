@@ -6,6 +6,8 @@ import { RowCard, Tag } from "@/components/custom/admin/ui";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import type { AdminBookingListItem } from "@/lib/domain/adminBookings";
+import { rupees } from "@/lib/money";
+import { placeLabel, serviceLabel, slotLabel } from "@/lib/words";
 
 function waited(iso: string): string {
   const minutes = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
@@ -25,21 +27,19 @@ export default function BookingCard({ b, overdue, underTime }: { b: AdminBooking
     <RowCard href={`/admin/bookings/${b.id}`} tone={alert ? "alert" : undefined}>
       <div className="flex items-start justify-between gap-3">
         <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-semibold text-slate-900">
-          {underTime ? b.customerName : `${friendlyDay(b.date)}, ${b.time}`}
+          {underTime ? b.customerName : `${friendlyDay(b.date)}, ${slotLabel(b.time)}`}
           {overdue && <Tag tone="red">Overdue</Tag>}
           {b.reassignRequested && <Tag tone="red">Cannot attend</Tag>}
         </p>
         <AdminStatusBadge status={b.status} />
       </div>
       <div className="mt-0.5 flex items-baseline justify-between gap-3 text-sm">
-        <p className="min-w-0 text-slate-900">
-          {b.serviceType} <span className="text-slate-600">({CATEGORY_LABELS[b.applianceCategory]})</span>
-        </p>
-        <span className="shrink-0 font-medium text-slate-900">₹{b.price}</span>
+        <p className="min-w-0 text-slate-900">{serviceLabel(b.serviceType, b.applianceCategory)}</p>
+        <span className="shrink-0 font-medium text-slate-900">{rupees(b.price)}</span>
       </div>
       <p className="mt-0.5 text-sm text-slate-600">
         {!underTime && `${b.customerName}, `}
-        {b.town}, {b.district}
+        {placeLabel(b.town, b.district)}
         {showStore && ` · ${b.storeName}`}
       </p>
       <p className="mt-0.5 text-sm text-slate-600">

@@ -9,6 +9,7 @@ import { useCart } from "@/components/custom/CartProvider";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import { groupServices, strikeoutPrice, type ServiceGroup } from "@/lib/serviceGroups";
 import type { ServiceItem } from "@/types/service";
+import { rupees } from "@/lib/money";
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
 
@@ -110,10 +111,10 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
               <div className="mt-0.5 flex items-center justify-between gap-2">
                 <div>
                   <p className={`text-[11px] sm:text-xs leading-tight text-slate-500 ${multi ? "" : "invisible"}`}>starts from</p>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="whitespace-nowrap text-sm font-bold text-slate-900 sm:text-base">₹{minPrice}</span>
+                  <div className="flex flex-wrap items-baseline gap-x-1.5">
+                    <span className="whitespace-nowrap text-sm font-bold text-slate-900 sm:text-base">{rupees(minPrice)}</span>
                     <span className="whitespace-nowrap text-[11px] font-normal text-muted-foreground line-through sm:text-xs">
-                      ₹{strikeoutPrice(element.prices)}
+                      {rupees(strikeoutPrice(element.prices))}
                     </span>
                   </div>
                 </div>

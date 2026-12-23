@@ -10,6 +10,7 @@ import { Stars } from "@/components/custom/seo/ReviewsSection";
 import { Chips, EmptyState, ListSkeleton, PageTitle, RowList } from "@/components/custom/admin/ui";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import type { AdminReview } from "@/lib/domain/reviews";
+import { serviceLabel } from "@/lib/words";
 
 type Filter = "all" | "low" | "hidden";
 
@@ -51,7 +52,7 @@ export default function ReviewsPage() {
               </div>
               {r.comment ? <p className="text-sm">{r.comment}</p> : <p className="text-sm text-muted-foreground">No comment</p>}
               <p className="text-sm text-slate-600">
-                <span className="font-medium text-foreground">{r.customerName}</span> · {r.serviceType} ({CATEGORY_LABELS[r.applianceCategory]}) · Technician{" "}
+                <span className="font-medium text-foreground">{r.customerName}</span> · {serviceLabel(r.serviceType, r.applianceCategory)} · Technician{" "}
                 {r.technicianName} ·{" "}
                 <Link href={`/admin/bookings/${r.bookingId}`} className="text-blue-700 underline">
                   {r.bookingRef}

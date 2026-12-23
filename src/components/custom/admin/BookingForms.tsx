@@ -21,6 +21,8 @@ import { istDateString } from "@/lib/time";
 import { BookingEditSchema, CancelInputSchema, NoteInputSchema, PriceInputSchema } from "@/schema/adminBooking";
 import { AmountsCorrectionSchema } from "@/schema/finance";
 import type { AdminBookingDetail } from "@/lib/domain/adminBookings";
+import { rupees } from "@/lib/money";
+import { slotLabel } from "@/lib/words";
 
 // The small forms on a booking. Each one hands back the booking as the server now has it.
 
@@ -102,7 +104,7 @@ export function AmountsForm({ booking, onSaved, onClose }: Props) {
   const save = useSave<{ booking: AdminBookingDetail; commissionChange: number }>({
     fail: "Could not correct the amounts",
     onDone: ({ booking: b, commissionChange: change }) => {
-      toast.success(change === 0 ? "Amounts corrected" : `Amounts corrected. Commission changed by ${change > 0 ? "+" : "-"}₹${Math.abs(change)}`);
+      toast.success(change === 0 ? "Amounts corrected" : `Amounts corrected. Commission changed by ${change > 0 ? "+" : "-"}${rupees(Math.abs(change))}`);
       onSaved(b);
       onClose();
     },
@@ -185,7 +187,9 @@ export function EditBookingForm({ booking, onSaved, onClose }: Props) {
           <Field id="edit-time" label="Time" labelClass={labelClass} error={form.error("time")}>
             <select className="h-10 rounded-md border border-input bg-background px-2 text-sm" {...form.bind("edit-time", "time")}>
               {TIME_SLOTS.map((t) => (
-                <option key={t}>{t}</option>
+                <option key={t} value={t}>
+                  {slotLabel(t)}
+                </option>
               ))}
             </select>
           </Field>

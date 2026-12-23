@@ -13,7 +13,7 @@ export default function ReferAndEarn() {
         <h2 id="refer-heading" className="text-xl font-bold">
           Refer a friend, both of you save
         </h2>
-        <p className="max-w-md text-sm text-blue-100">Tell a friend or family member about us. We&apos;re putting the details together — check back soon.</p>
+        <p className="max-w-md text-sm text-blue-100">Tell a friend or family member about us. The reward details will be here soon.</p>
         <Button asChild variant="secondary" className="mt-1">
           <Link href="/refer">Learn more</Link>
         </Button>

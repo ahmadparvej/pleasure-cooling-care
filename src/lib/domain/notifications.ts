@@ -5,6 +5,7 @@ import { MAX_CUSTOMER_SMS_PER_DAY, SMS_TEMPLATES, renderSms, type SmsTemplateKey
 import { sendSms, smsIsConfigured, type SmsResult } from "@/lib/sms/msg91";
 import { absoluteUrl } from "@/lib/site";
 import { formatIst, formatIstDay } from "@/lib/time";
+import { slotLabel } from "@/lib/words";
 import { storeOnlyWhere, type AdminScope } from "@/lib/scope";
 import { fail, ok, type Result } from "./result";
 
@@ -82,7 +83,7 @@ async function safely(label: string, work: () => Promise<void>): Promise<void> {
     }
 }
 
-const requestedWhen = (b: BookingForSms) => `${formatIstDay(b.date)}, ${b.time}`;
+const requestedWhen = (b: BookingForSms) => `${formatIstDay(b.date)}, ${slotLabel(b.time)}`;
 const trackUrl = () => absoluteUrl("/track");
 
 export async function notifyBookingReceived(bookingId: string): Promise<void> {

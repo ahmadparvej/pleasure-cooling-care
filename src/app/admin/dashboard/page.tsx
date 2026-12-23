@@ -9,8 +9,7 @@ import { EmptyState, ListSkeleton, PageTitle, Panel, StatStrip, StatTile, Tag } 
 import { UNASSIGNED_ALERT_MINUTES } from "@/constants/booking";
 import { istDateString } from "@/lib/time";
 import type { DashboardStats } from "@/lib/domain/adminBookings";
-
-const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+import { rupees } from "@/lib/money";
 
 // One thing that waits for a person: how many, and what.
 function Todo({ href, count, children }: { href: string; count: number; children: React.ReactNode }) {
