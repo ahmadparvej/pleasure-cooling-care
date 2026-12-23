@@ -82,7 +82,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const cityName = cityId ? me?.cities.find((c) => c.id === cityId)?.district : null;
 
   return (
-    <div className="portal min-h-screen bg-slate-50 tabular-nums md:pl-60">
+    <div className="portal min-h-screen bg-white tabular-nums md:pl-60">
       {/* Laptop and tablet: every destination in the side bar. */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r bg-white md:flex" aria-label="Admin">
         <div className="flex h-14 items-center gap-2 border-b px-4 font-semibold text-blue-700">
