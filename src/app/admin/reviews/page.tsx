@@ -27,7 +27,7 @@ export default function ReviewsPage() {
   const toggle = (r: AdminReview) => save.send("PUT", urlOf(r), { isPublic: !r.isPublic });
 
   return (
-    <div className="max-w-4xl 2xl:max-w-6xl">
+    <div>
       <PageTitle
         title="Reviews"
         sub="Shown on the website straight away. Hide one if it is abusive or not genuine. Hidden reviews do not count towards a technician's rating."

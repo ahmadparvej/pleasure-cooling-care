@@ -107,7 +107,7 @@ export default function TechniciansPage() {
                   <TableHead className="w-[10%] text-right">Open jobs</TableHead>
                   <TableHead className="w-[10%] text-right">Completed</TableHead>
                   <TableHead className="w-[10%] text-right">Rating</TableHead>
-                  <TableHead className="w-[26%]">Districts</TableHead>
+                  <TableHead className="w-[26%] pl-6 xl:pl-10">Districts</TableHead>
                   <TableHead className="w-[12%]">Status</TableHead>
                 </TableRow>
               </TableHeader>
@@ -126,7 +126,7 @@ export default function TechniciansPage() {
                     <TableCell className="text-right">{t.activeJobs}</TableCell>
                     <TableCell className="text-right">{t.jobsCompletedCount}</TableCell>
                     <TableCell className="text-right">{t.ratingCount > 0 ? t.averageRating.toFixed(1) : "-"}</TableCell>
-                    <TableCell className="truncate">{t.districts.join(", ") || "-"}</TableCell>
+                    <TableCell className="truncate pl-6 xl:pl-10">{t.districts.join(", ") || "-"}</TableCell>
                     <TableCell>
                       <StatusPill t={t} />
                     </TableCell>

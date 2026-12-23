@@ -243,7 +243,7 @@ export default function ServicesPage() {
         <div className="grid gap-4">
           {groups.map((g) => (
             <section key={g.category} aria-labelledby={`h-${g.category}`}>
-              <h2 id={`h-${g.category}`} className="mb-2 text-sm font-semibold text-slate-900">
+              <h2 id={`h-${g.category}`} className="mb-2 text-base font-semibold text-slate-900">
                 {CATEGORY_LABELS[g.category]} <span className="ml-1 text-xs font-normal text-slate-600">{g.items.length}</span>
               </h2>
               <RowList>

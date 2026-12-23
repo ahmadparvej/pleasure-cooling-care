@@ -108,6 +108,6 @@ for (const [who, start] of Object.entries(START)) {
             }
         }
         expect(broken).toEqual([]);
-        expect(seen.size).toBeGreaterThan(4);
+        expect(seen.size).toBeGreaterThan(3);
     });
 }

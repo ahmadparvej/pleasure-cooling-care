@@ -152,6 +152,16 @@
   }
 }
 
+@layer utilities {
+  /* Admin and technician portals: small text was too small to read easily on a tablet or laptop. */
+  @media (min-width: 640px) {
+    :where(.portal) .text-xs {
+      font-size: 0.8125rem;
+      line-height: 1.125rem;
+    }
+  }
+}
+
 @layer components {
   /* The customer site: every section keeps to one width, so their edges line up. */
   .page {

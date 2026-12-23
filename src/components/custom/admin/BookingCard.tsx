@@ -24,7 +24,7 @@ export default function BookingCard({ b, overdue, underTime }: { b: AdminBooking
   return (
     <RowCard href={`/admin/bookings/${b.id}`} tone={alert ? "alert" : undefined}>
       <div className="flex items-start justify-between gap-3">
-        <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-slate-900">
+        <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-semibold text-slate-900">
           {underTime ? b.customerName : `${friendlyDay(b.date)}, ${b.time}`}
           {overdue && <Tag tone="red">Overdue</Tag>}
           {b.reassignRequested && <Tag tone="red">Cannot attend</Tag>}

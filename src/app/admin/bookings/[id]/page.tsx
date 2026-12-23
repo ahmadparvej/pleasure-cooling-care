@@ -143,7 +143,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
 
           <Card className="shadow-none">
             <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 p-4 pb-1">
-              <CardTitle className="text-sm">Customer</CardTitle>
+              <CardTitle className="text-base">Customer</CardTitle>
               {booking.canEdit && !editOpen && (
                 <button type="button" className="tap text-sm font-medium text-blue-700" onClick={() => setEditOpen(true)}>
                   Edit
@@ -182,7 +182,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
                       </Button>
                     )}
                   </div>
-                  <div className="flex items-start justify-between gap-3 text-sm">
+                  <div className="flex items-center justify-between gap-3 text-sm">
                     <p className="text-muted-foreground">{fullAddress}</p>
                     <CopyButton className="shrink-0" textToCopy={fullAddress} />
                   </div>
@@ -198,7 +198,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
 
           <Card className="shadow-none">
             <CardHeader className="p-4 pb-1">
-              <CardTitle className="text-sm">Notes and history</CardTitle>
+              <CardTitle className="text-base">Notes and history</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 px-4 pb-4">
               <NoteForm booking={booking} onSaved={put} />
@@ -227,7 +227,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
         <div className="grid content-start gap-4">
           <Card className="shadow-none">
             <CardHeader className="p-4 pb-1">
-              <CardTitle className="text-sm">Technician</CardTitle>
+              <CardTitle className="text-base">Technician</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 px-4 pb-4">
               {booking.technician ? (

@@ -50,7 +50,7 @@ export default function NotificationsPage() {
   const failed = counts?.FAILED ?? 0;
 
   return (
-    <div className="grid max-w-4xl 2xl:max-w-6xl gap-3">
+    <div className="grid gap-3">
       <div className="-mb-2">
         <PageTitle title="Messages" sub="Every SMS the app sends, and what happened to it" />
       </div>
@@ -101,27 +101,29 @@ export default function NotificationsPage() {
               { key: "SENT", label: "Sent", count: counts?.SENT },
             ]}
           />
-          <SearchBox
-            id="msg-search"
-            label="Search by phone number or booking reference"
-            placeholder="Phone number or booking ref"
-            value={query}
-            onChange={setQuery}
-          />
-          <Chips
-            label="Sent to"
-            value={who}
-            onChange={(v) => {
-              setWho(v);
-              setPage(1);
-            }}
-            options={[
-              { key: "ALL", label: "Everyone" },
-              { key: "customer", label: "Customers" },
-              { key: "technician", label: "Technicians" },
-              { key: "admin", label: "Office" },
-            ]}
-          />
+          <div className="grid gap-3 lg:flex lg:items-center lg:justify-between">
+            <SearchBox
+              id="msg-search"
+              label="Search by phone number or booking reference"
+              placeholder="Phone number or booking ref"
+              value={query}
+              onChange={setQuery}
+            />
+            <Chips
+              label="Sent to"
+              value={who}
+              onChange={(v) => {
+                setWho(v);
+                setPage(1);
+              }}
+              options={[
+                { key: "ALL", label: "Everyone" },
+                { key: "customer", label: "Customers" },
+                { key: "technician", label: "Technicians" },
+                { key: "admin", label: "Office" },
+              ]}
+            />
+          </div>
 
           {failed > 0 && (
             <div className="flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900">

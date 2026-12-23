@@ -82,7 +82,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const cityName = cityId ? me?.cities.find((c) => c.id === cityId)?.district : null;
 
   return (
-    <div className="min-h-screen bg-slate-50 tabular-nums md:pl-60">
+    <div className="portal min-h-screen bg-slate-50 tabular-nums md:pl-60">
       {/* Laptop and tablet: every destination in the side bar. */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r bg-white md:flex" aria-label="Admin">
         <div className="flex h-14 items-center gap-2 border-b px-4 font-semibold text-blue-700">
@@ -184,7 +184,7 @@ function Frame({ children }: { children: React.ReactNode }) {
                     <item.Icon className="h-6 w-6" aria-hidden="true" />
                     {count > 0 && (
                       <span
-                        className="absolute -right-2.5 -top-1.5 min-w-[18px] rounded-full bg-red-600 px-1 text-center text-[10px] font-semibold leading-[18px] text-white"
+                        className="absolute -right-2.5 -top-1.5 min-w-[18px] rounded-full bg-red-600 px-1 text-center text-[11px] font-semibold leading-[18px] text-white"
                         aria-label={`${count} waiting`}
                       >
                         {count > 99 ? "99+" : count}

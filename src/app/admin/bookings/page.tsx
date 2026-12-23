@@ -119,13 +119,13 @@ export default function BookingsPage() {
                 <Table className="table-fixed">
                   <TableHeader>
                     <TableRow className="bg-slate-50 hover:bg-slate-50">
-                      <TableHead className="w-[12%]">When</TableHead>
-                      <TableHead className="w-[18%]">Customer</TableHead>
-                      <TableHead className="w-[20%]">Service</TableHead>
-                      <TableHead className="w-[16%]">Area</TableHead>
-                      <TableHead className="w-[14%]">Technician</TableHead>
+                      <TableHead className="w-[14%]">When</TableHead>
+                      <TableHead className="w-[16%]">Customer</TableHead>
+                      <TableHead className="w-[18%]">Service</TableHead>
+                      <TableHead className="w-[14%]">Area</TableHead>
+                      <TableHead className="w-[16%]">Technician</TableHead>
                       <TableHead className="w-[8%] text-right">Price</TableHead>
-                      <TableHead className="w-[12%]">Status</TableHead>
+                      <TableHead className="w-[14%] pl-4 xl:pl-6">Status</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -137,7 +137,7 @@ export default function BookingsPage() {
                           onClick={() => router.push(`/admin/bookings/${b.id}`)}
                         >
                           <TableCell>
-                            <div className="font-medium">{friendlyDay(b.date)}</div>
+                            <div className="whitespace-nowrap font-medium">{friendlyDay(b.date)}</div>
                             <div className="text-xs text-slate-600">{b.time}</div>
                           </TableCell>
                           <TableCell>
@@ -157,8 +157,8 @@ export default function BookingsPage() {
                             <div className="text-xs text-slate-600">{b.district}</div>
                           </TableCell>
                           <TableCell className="truncate">{b.technicianName ?? <span className="text-slate-600">Not assigned</span>}</TableCell>
-                          <TableCell className="text-right">₹{b.price}</TableCell>
-                          <TableCell>
+                          <TableCell className="whitespace-nowrap text-right">₹{b.price}</TableCell>
+                          <TableCell className="pl-4 xl:pl-6">
                             <AdminStatusBadge status={b.status} />
                           </TableCell>
                         </TableRow>

@@ -32,7 +32,7 @@ export default function TechnicianLedgerPage(props: { params: Promise<{ id: stri
   if (!ledger) return <ListSkeleton rows={3} />;
 
   return (
-    <div className="max-w-4xl 2xl:max-w-6xl">
+    <div>
       <PageTitle title={ledger.technician.name} back={{ href: "/admin/finance", label: "Money" }} sub={ledger.technician.phone} />
 
       <div className="mb-4 rounded-lg border bg-white px-4 py-3">
@@ -49,7 +49,7 @@ export default function TechnicianLedgerPage(props: { params: Promise<{ id: stri
         />
       </Panel>
 
-      <h2 className="mb-2 text-sm font-semibold text-slate-800">Ledger</h2>
+      <h2 className="mb-2 text-base font-semibold text-slate-800">Ledger</h2>
       {ledger.items.length === 0 ? (
         <EmptyState title="Nothing yet" text="Commission appears here when a job is completed." />
       ) : (

@@ -23,14 +23,12 @@ export default function ActivityPage() {
   if (status === 403 || (me && !me.isOwner)) return <EmptyState title="Only the owner can see this" />;
 
   return (
-    <div className="max-w-4xl 2xl:max-w-6xl">
+    <div>
       <PageTitle title="Activity" sub={data ? `${data.total} recorded changes` : "Who changed what, and when"} />
 
-      <div className="mb-2">
+      <div className="mb-3 grid gap-2 2xl:flex 2xl:items-center 2xl:justify-between">
         <SearchBox id="activity-search" label="Search the activity log" placeholder="Search by action or reference" value={query} onChange={setQuery} />
-      </div>
 
-      <div className="mb-3">
         <Chips<ActivityGroupKey>
           label="Kind of change"
           value={group}

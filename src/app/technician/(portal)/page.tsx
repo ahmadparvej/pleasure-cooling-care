@@ -49,7 +49,7 @@ export default function JobsPage() {
 
   return (
     <div>
-      <h1 className="mb-3 text-xl font-bold">My jobs</h1>
+      <h1 className="mb-3 text-xl font-semibold md:text-2xl">My jobs</h1>
 
       <AvailabilityCard />
 

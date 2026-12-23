@@ -32,7 +32,7 @@ export function PageTitle({
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-min max-w-full flex-1 [overflow-wrap:break-word]">
           <h1 className="text-xl font-semibold leading-7 text-slate-900 md:text-2xl">{title}</h1>
-          {sub && <p className="mt-0.5 max-w-2xl text-sm text-slate-600">{sub}</p>}
+          {sub && <p className="mt-0.5 max-w-4xl text-sm text-slate-600">{sub}</p>}
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
@@ -58,7 +58,7 @@ export function Panel({
     <section className={`min-w-0 overflow-hidden rounded-lg border bg-white ${className}`}>
       {(title || action) && (
         <div className="flex min-h-[44px] items-center justify-between gap-2 border-b px-4 py-2">
-          {title && <h2 className="text-sm font-semibold text-slate-900">{title}</h2>}
+          {title && <h2 className="text-base font-semibold text-slate-900">{title}</h2>}
           {action}
         </div>
       )}

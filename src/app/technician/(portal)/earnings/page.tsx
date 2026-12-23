@@ -25,7 +25,7 @@ export default function EarningsPage() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-      <h1 className="lg:col-span-2 text-xl font-bold">Earnings</h1>
+      <h1 className="text-xl font-semibold md:text-2xl lg:col-span-2">Earnings</h1>
 
       <div className="lg:col-span-2 flex items-center justify-between rounded-lg border bg-background p-2 shadow-sm">
         <Button variant="ghost" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Previous month">

@@ -194,7 +194,7 @@ export default function WarrantyPage() {
   const { data: claims } = useApi<ClaimItem[]>(`/api/admin/warranty-claims?status=${filter}`, { fail: "Could not load claims" });
 
   return (
-    <div className="max-w-4xl 2xl:max-w-6xl">
+    <div>
       <PageTitle title="Guarantee claims" sub="A free re-service, requested from the customer's tracking page" />
 
       <div className="mb-3">

@@ -69,7 +69,7 @@ export default function CustomerPage(props: { params: Promise<{ mobile: string }
   const t = customer.totals;
 
   return (
-    <div className="max-w-4xl 2xl:max-w-6xl">
+    <div>
       <PageTitle
         back={{ href: "/admin/customers", label: "Customers" }}
         title={customer.names[0]}

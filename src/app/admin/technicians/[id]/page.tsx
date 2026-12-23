@@ -57,7 +57,7 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
   const s = data.stats;
 
   return (
-    <div className="max-w-4xl 2xl:max-w-6xl">
+    <div>
       <PageTitle
         title={t.name}
         back={{ href: "/admin/technicians", label: "Team" }}

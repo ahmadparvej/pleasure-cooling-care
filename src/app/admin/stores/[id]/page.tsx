@@ -25,7 +25,7 @@ export default function StoreLedgerPage(props: { params: Promise<{ id: string }>
   if (!ledger) return <ListSkeleton rows={3} />;
 
   return (
-    <div className="max-w-4xl 2xl:max-w-6xl">
+    <div>
       <PageTitle title={ledger.store.name} back={{ href: "/admin/stores", label: "Stores" }} />
 
       <div className="mb-4 rounded-lg border bg-white px-4 py-3">
@@ -57,7 +57,7 @@ export default function StoreLedgerPage(props: { params: Promise<{ id: string }>
         </Panel>
       )}
 
-      <h2 className="mb-2 text-sm font-semibold text-slate-800">History</h2>
+      <h2 className="mb-2 text-base font-semibold text-slate-800">History</h2>
       {ledger.items.length === 0 ? (
         <EmptyState title="Nothing yet" text="The owner's share appears here when a job is completed." />
       ) : (

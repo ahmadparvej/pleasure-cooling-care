@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(({ className, ...props }, ref) => (
   <div className="relative w-full overflow-auto">
-    <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
+    <table ref={ref} className={cn("w-full caption-bottom text-sm xl:text-[15px]", className)} {...props} />
   </div>
 ));
 Table.displayName = "Table";
@@ -32,14 +32,17 @@ TableRow.displayName = "TableRow";
 const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(({ className, ...props }, ref) => (
   <th
     ref={ref}
-    className={cn("h-10 px-3 text-left align-middle text-xs font-medium text-slate-600 first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0", className)}
+    className={cn(
+      "h-10 whitespace-nowrap px-2 text-left xl:px-3 align-middle text-xs font-medium text-slate-600 first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0",
+      className,
+    )}
     {...props}
   />
 ));
 TableHead.displayName = "TableHead";
 
 const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<HTMLTableCellElement>>(({ className, ...props }, ref) => (
-  <td ref={ref} className={cn("px-3 py-2.5 align-middle first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0", className)} {...props} />
+  <td ref={ref} className={cn("px-2 py-2.5 align-middle xl:px-3 first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0", className)} {...props} />
 ));
 TableCell.displayName = "TableCell";
 

@@ -184,7 +184,7 @@ export default function StoresPage() {
   const closeAdmin = () => setAdminSheet((s) => ({ ...s, open: false }));
 
   return (
-    <div className="max-w-4xl 2xl:max-w-6xl pb-6">
+    <div className="pb-6">
       <PageTitle
         title={isOwner ? "Stores" : "My store"}
         sub={isOwner ? "A store is a group of cities run by you or by a co-admin. Money terms and balances are per store." : undefined}
