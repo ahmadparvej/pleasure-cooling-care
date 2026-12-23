@@ -3,7 +3,7 @@ import React, { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import BookingCard from "@/components/custom/admin/BookingCard";
 import { useApi } from "@/components/custom/data/useApi";
-import { EmptyState, ListSkeleton } from "@/components/custom/admin/ui";
+import { EmptyState, ListSkeleton, RowList } from "@/components/custom/admin/ui";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { addDaysToDateString, istDateString } from "@/lib/time";
 import type { Schedule } from "@/lib/domain/adminBookings";
@@ -31,19 +31,19 @@ export default function SchedulePanel() {
   const days = data?.days ?? [];
 
   return (
-    <div className="grid gap-3">
-      <div className="flex items-center justify-between gap-2">
+    <div className="grid gap-4">
+      <div className="flex items-center justify-between gap-4 sm:justify-start">
         <button
           type="button"
           onClick={() => setDate(addDaysToDateString(date, -1))}
           aria-label="Previous day"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white"
+          className="flex h-10 w-10 items-center justify-center rounded-md border bg-white hover:bg-slate-50"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <div className="text-center" aria-live="polite">
+        <div className="text-center sm:min-w-[9rem]" aria-live="polite">
           <p className="font-semibold text-slate-900">{friendlyDay(date)}</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             {date === today ? (
               ""
             ) : (
@@ -57,14 +57,14 @@ export default function SchedulePanel() {
           type="button"
           onClick={() => setDate(addDaysToDateString(date, 1))}
           aria-label="Next day"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white"
+          className="flex h-10 w-10 items-center justify-center rounded-md border bg-white hover:bg-slate-50"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
 
       {days.length > 0 && (
-        <div className="grid grid-cols-7 gap-1" role="group" aria-label="Pick a day">
+        <div className="grid grid-cols-7 gap-1 lg:grid-cols-[repeat(14,minmax(0,1fr))]" role="group" aria-label="Pick a day">
           {days.map((d) => {
             const active = d.date === date;
             return (
@@ -74,9 +74,9 @@ export default function SchedulePanel() {
                 onClick={() => setDate(d.date)}
                 aria-pressed={active}
                 aria-label={`${friendlyDay(d.date)}, ${d.count} ${d.count === 1 ? "job" : "jobs"}`}
-                className={`flex min-h-[52px] flex-col items-center justify-center rounded-lg border text-xs ${active ? "border-blue-700 bg-blue-700 text-white" : d.date === today ? "border-blue-300 bg-blue-50" : "bg-white"}`}
+                className={`flex min-h-[52px] flex-col items-center justify-center rounded-md border text-xs ${active ? "border-blue-700 bg-blue-700 text-white" : d.date === today ? "border-blue-300 bg-blue-50" : "bg-white"}`}
               >
-                <span className={active ? "text-blue-100" : "text-slate-500"}>{dayName(d.date)}</span>
+                <span className={active ? "text-blue-100" : "text-slate-600"}>{dayName(d.date)}</span>
                 <span className="text-sm font-semibold">{dayNumber(d.date)}</span>
                 <span
                   className={`mt-0.5 h-1.5 min-w-[6px] rounded-full px-1 text-[9px] leading-[6px] ${d.count === 0 ? "" : active ? "bg-white" : d.count >= 5 ? "bg-blue-900" : d.count >= 3 ? "bg-blue-600" : "bg-blue-300"}`}
@@ -89,7 +89,7 @@ export default function SchedulePanel() {
       )}
 
       {technicians.length > 0 && (
-        <div className="grid gap-1">
+        <div className="grid gap-1 sm:max-w-xs">
           <label htmlFor="schedule-tech" className="text-xs font-medium text-slate-700">
             Technician
           </label>
@@ -115,18 +115,22 @@ export default function SchedulePanel() {
       ) : items.length === 0 ? (
         <EmptyState title="Nothing planned for this day" text={data.items.length > 0 ? "No jobs match this technician." : undefined} />
       ) : (
-        <div className="grid gap-3">
+        <div className="grid gap-4">
           {slots.map(([slot, list]) => (
             <section key={slot} aria-label={slot}>
-              <h3 className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <h3 className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-900">
                 {slot}
-                <span className="rounded-full bg-slate-200 px-1.5 text-[11px] text-slate-700">{list.length}</span>
+                <span className="text-xs font-normal text-slate-600">
+                  {list.length} {list.length === 1 ? "job" : "jobs"}
+                </span>
               </h3>
-              <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+              <RowList>
                 {list.map((b) => (
-                  <BookingCard key={b.id} b={b} />
+                  <li key={b.id}>
+                    <BookingCard b={b} underTime />
+                  </li>
                 ))}
-              </div>
+              </RowList>
             </section>
           ))}
         </div>

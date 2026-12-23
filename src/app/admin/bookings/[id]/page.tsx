@@ -1,14 +1,16 @@
 "use client";
 import React, { use, useState } from "react";
 import Link from "next/link";
-import { MdArrowBack, MdCall, MdDirections, MdWhatsapp } from "react-icons/md";
+import { MdCall, MdDirections, MdWhatsapp } from "react-icons/md";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageTitle } from "@/components/custom/admin/ui";
 import AdminStatusBadge from "@/components/custom/admin/AdminStatusBadge";
 import AssignPanel from "@/components/custom/admin/AssignPanel";
 import { AmountsForm, CancelBookingDialog, EditBookingForm, NoteForm, PriceForm } from "@/components/custom/admin/BookingForms";
 import { useApi } from "@/components/custom/data/useApi";
 import CopyButton from "@/components/custom/copy";
+import Waiting from "@/components/custom/data/Waiting";
 import Loading from "@/components/custom/loading";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { CATEGORY_LABELS } from "@/constants/appliances";
@@ -48,9 +50,11 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
   }
   if (!booking) {
     return (
-      <div className="w-full h-[400px] flex items-center justify-center">
-        <Loading label="Please Wait..." />
-      </div>
+      <Waiting>
+        <div className="w-full h-[400px] flex items-center justify-center">
+          <Loading label="Please Wait..." />
+        </div>
+      </Waiting>
     );
   }
 
@@ -58,22 +62,21 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
   const fullAddress = `${booking.streetAddress}, ${booking.town}, ${booking.district} ${booking.pincode}`;
 
   return (
-    <div className="grid gap-3">
-      <Link href="/admin/bookings" className="inline-flex items-center gap-1 text-sm text-blue-700">
-        <MdArrowBack className="h-5 w-5" aria-hidden="true" /> Bookings
-      </Link>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-mono text-xl font-semibold">{booking.bookingRef}</h1>
-        <AdminStatusBadge status={booking.status} />
-        <span className="text-sm text-muted-foreground">
-          Received {dt(booking.createdAt)} via {booking.source.toLowerCase()}
-          {booking.utmCampaign ? `, campaign ${booking.utmCampaign}` : booking.utmSource ? `, from ${booking.utmSource}` : ""}
-        </span>
+    <div className="grid gap-4">
+      <div className="-mb-4">
+        <PageTitle
+          back={{ href: "/admin/bookings", label: "Bookings" }}
+          title={
+            <span className="flex flex-wrap items-center gap-3">
+              {booking.bookingRef} <AdminStatusBadge status={booking.status} />
+            </span>
+          }
+          sub={`Received ${dt(booking.createdAt)} via ${booking.source.toLowerCase()}${booking.utmCampaign ? `, campaign ${booking.utmCampaign}` : booking.utmSource ? `, from ${booking.utmSource}` : ""}`}
+        />
       </div>
 
       {booking.reassignReason && (
-        <div role="alert" className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+        <div role="alert" className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
           <p className="font-semibold">{booking.technician?.name ?? "The technician"} cannot attend this job</p>
           <p>{booking.reassignReason}</p>
           <p className="mt-1 text-xs">Choose someone else below. Until you do, the job stays with them.</p>
@@ -84,10 +87,10 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
         <p className="rounded-md border border-slate-300 bg-slate-50 p-3 text-sm">Cancelled: {booking.cancelReason}</p>
       )}
 
-      <div className="grid gap-3 lg:grid-cols-3">
-        <div className="grid content-start gap-3 lg:col-span-2">
-          <Card>
-            <CardContent className="grid gap-3 p-3">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid content-start gap-4 lg:col-span-2">
+          <Card className="shadow-none">
+            <CardContent className="grid gap-3 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-semibold">{booking.serviceType}</p>
@@ -98,9 +101,9 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
                 <div className="shrink-0 text-right">
                   {editingPrice ? null : (
                     <>
-                      <p className="text-lg font-bold">₹{booking.price}</p>
+                      <p className="text-lg font-semibold">₹{booking.price}</p>
                       {booking.canEditPrice && (
-                        <button type="button" className="tap text-xs font-medium text-blue-700" onClick={() => setEditingPrice(true)}>
+                        <button type="button" className="tap text-sm font-medium text-blue-700" onClick={() => setEditingPrice(true)}>
                           Change price
                         </button>
                       )}
@@ -111,7 +114,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
 
               {editingPrice && <PriceForm booking={booking} onSaved={put} onClose={() => setEditingPrice(false)} />}
 
-              <dl className="divide-y rounded-lg border px-2.5">
+              <dl className="divide-y border-t">
                 <Row label="Visit">
                   {friendlyDay(booking.date)}, {booking.time}
                 </Row>
@@ -145,16 +148,16 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 p-3 pb-1">
-              <CardTitle className="text-base">Customer</CardTitle>
+          <Card className="shadow-none">
+            <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 p-4 pb-1">
+              <CardTitle className="text-sm">Customer</CardTitle>
               {booking.canEdit && !editOpen && (
-                <button type="button" className="tap text-xs font-medium text-blue-700" onClick={() => setEditOpen(true)}>
+                <button type="button" className="tap text-sm font-medium text-blue-700" onClick={() => setEditOpen(true)}>
                   Edit
                 </button>
               )}
             </CardHeader>
-            <CardContent className="grid gap-3 px-3 pb-3">
+            <CardContent className="grid gap-3 px-4 pb-4">
               {editOpen ? (
                 <EditBookingForm booking={booking} onSaved={put} onClose={() => setEditOpen(false)} />
               ) : (
@@ -179,7 +182,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
                       </a>
                     </Button>
                     {maps && (
-                      <Button asChild size="sm">
+                      <Button asChild variant="outline" size="sm">
                         <a href={maps} target="_blank" rel="noopener noreferrer">
                           <MdDirections className="mr-1.5 h-4 w-4" aria-hidden="true" /> Maps
                         </a>
@@ -200,11 +203,11 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="p-3 pb-1">
-              <CardTitle className="text-base">Notes and history</CardTitle>
+          <Card className="shadow-none">
+            <CardHeader className="p-4 pb-1">
+              <CardTitle className="text-sm">Notes and history</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3 px-3 pb-3">
+            <CardContent className="grid gap-3 px-4 pb-4">
               <NoteForm booking={booking} onSaved={put} />
               <details open={booking.history.length <= 4}>
                 <summary className="cursor-pointer text-sm font-medium text-slate-700">History ({booking.history.length})</summary>
@@ -228,12 +231,12 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
           </Card>
         </div>
 
-        <div className="grid content-start gap-3">
-          <Card>
-            <CardHeader className="p-3 pb-1">
-              <CardTitle className="text-base">Technician</CardTitle>
+        <div className="grid content-start gap-4">
+          <Card className="shadow-none">
+            <CardHeader className="p-4 pb-1">
+              <CardTitle className="text-sm">Technician</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3 px-3 pb-3">
+            <CardContent className="grid gap-3 px-4 pb-4">
               {booking.technician ? (
                 <div className="text-sm">
                   <p className="font-medium">

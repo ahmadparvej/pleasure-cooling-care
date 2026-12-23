@@ -8,6 +8,7 @@ import { useZodForm } from "@/components/custom/data/useZodForm";
 import { FieldError } from "@/components/custom/admin/Field";
 import { ApiError } from "@/components/custom/data/api";
 import { CATEGORY_LABELS } from "@/constants/appliances";
+import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { istLocalToUtc, slotToHHmm } from "@/lib/time";
 import type { z } from "@/schema/z";
 import { AssignInputSchema } from "@/schema/adminBooking";
@@ -25,7 +26,7 @@ function defaultArrival(b: AdminBookingDetail): string {
 
 function Badge({ tone, children }: { tone: "good" | "warn" | "plain"; children: React.ReactNode }) {
   const cls = tone === "good" ? "bg-green-100 text-green-800" : tone === "warn" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700";
-  return <span className={`rounded-full px-2 py-0.5 text-xs ${cls}`}>{children}</span>;
+  return <span className={`rounded px-1.5 py-0.5 text-xs ${cls}`}>{children}</span>;
 }
 
 export default function AssignPanel({ booking, onChanged }: { booking: AdminBookingDetail; onChanged: (b: AdminBookingDetail) => void }) {
@@ -116,7 +117,7 @@ export default function AssignPanel({ booking, onChanged }: { booking: AdminBook
         <Input type="datetime-local" {...form.bind("arrival", "arrivalAt")} />
         <FieldError id="arrival">{form.error("arrivalAt")}</FieldError>
         <p className="text-xs text-muted-foreground">
-          The customer asked for {booking.date} at {booking.time}. This is the time you are confirming.
+          The customer asked for {friendlyDay(booking.date)} at {booking.time}. This is the time you are confirming.
         </p>
       </div>
 

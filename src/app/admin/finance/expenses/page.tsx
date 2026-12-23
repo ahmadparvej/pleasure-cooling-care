@@ -5,11 +5,12 @@ import toast from "react-hot-toast";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { useApi, useSave } from "@/components/custom/data/useApi";
 import { asNumber, asOptional, useZodForm } from "@/components/custom/data/useZodForm";
 import Field from "@/components/custom/admin/Field";
 import RangeSelector, { rangeQuery, type RangeValue } from "@/components/custom/admin/RangeSelector";
-import { EmptyState, ListSkeleton, PageTitle, Panel } from "@/components/custom/admin/ui";
+import { EmptyState, ListSkeleton, PageTitle, Pager, Panel, RowList } from "@/components/custom/admin/ui";
 import { istDateString } from "@/lib/time";
 import { rupees } from "@/lib/money";
 import { ExpenseInputSchema } from "@/schema/finance";
@@ -86,17 +87,10 @@ export default function ExpensesPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageTitle
-        title="Expenses and ad spend"
-        sub={
-          <Link href="/admin/finance" className="text-blue-700 underline">
-            Back to Money
-          </Link>
-        }
-      />
+    <div className="max-w-4xl">
+      <PageTitle title="Expenses and ad spend" back={{ href: "/admin/finance", label: "Money" }} />
 
-      <Panel title="Add an entry" className="mb-3">
+      <Panel title="Add an entry" className="mb-4">
         <ExpenseForm />
       </Panel>
 
@@ -116,20 +110,20 @@ export default function ExpensesPage() {
       ) : list.items.length === 0 ? (
         <EmptyState title="Nothing recorded in this period" />
       ) : (
-        <ul className="grid gap-2">
+        <RowList>
           {list.items.map((i) => (
-            <li key={i.id} className="flex items-start justify-between gap-2 rounded-xl border bg-white p-3 shadow-sm">
+            <li key={i.id} className="flex items-start justify-between gap-2 px-4 py-3">
               <div className="min-w-0">
-                <p className="font-semibold text-slate-900">
+                <p className="text-sm font-medium text-slate-900">
                   {i.category}{" "}
                   <span
-                    className={`ml-1 rounded px-1.5 py-0.5 text-[11px] font-medium ${i.type === "AD_SPEND" ? "bg-blue-100 text-blue-800" : "bg-slate-100 text-slate-700"}`}
+                    className={`ml-1 rounded px-1.5 py-0.5 text-xs font-medium ${i.type === "AD_SPEND" ? "bg-blue-100 text-blue-800" : "bg-slate-100 text-slate-700"}`}
                   >
                     {i.type === "AD_SPEND" ? "Ad spend" : "Expense"}
                   </span>
                 </p>
-                <p className="text-xs text-slate-500">
-                  {i.date}
+                <p className="text-sm text-slate-600">
+                  {friendlyDay(i.date)}
                   {i.bookingId && (
                     <>
                       {" · "}
@@ -142,10 +136,10 @@ export default function ExpensesPage() {
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <span className="font-bold text-slate-900">{rupees(i.amount)}</span>
+                <span className="text-sm font-semibold text-slate-900">{rupees(i.amount)}</span>
                 <button
                   onClick={() => remove(i.id)}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                  className="flex h-9 w-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100"
                   aria-label={`Delete ${i.category} on ${i.date}`}
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -153,22 +147,10 @@ export default function ExpensesPage() {
               </div>
             </li>
           ))}
-        </ul>
+        </RowList>
       )}
 
-      {list && list.pageCount > 1 && (
-        <div className="mt-3 flex items-center justify-center gap-3">
-          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Previous
-          </Button>
-          <span className="text-sm">
-            Page {page} of {list.pageCount}
-          </span>
-          <Button variant="outline" size="sm" disabled={page >= list.pageCount} onClick={() => setPage(page + 1)}>
-            Next
-          </Button>
-        </div>
-      )}
+      {list && <Pager page={page} pageCount={list.pageCount} onPage={setPage} />}
     </div>
   );
 }

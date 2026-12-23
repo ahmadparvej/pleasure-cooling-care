@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
-import type { Page } from "@playwright/test";
-import { MANAGER, OWNER, arrivalAt, book, day, db, newMobile, owes, signIn, storeOwes, technicianByEmail } from "../flows/client";
+import type { Page, Route } from "@playwright/test";
+import { MANAGER, OWNER, anyService, arrivalAt, book, day, db, newMobile, owes, signIn, storeOwes, technicianByEmail } from "../flows/client";
 import { LAPTOP, PHONE, RAVI, addCookies, expect, test } from "./fixtures";
 
 // Every form in the admin and technician screens: what is typed is what is saved, and a mistake is shown at its own box.
@@ -621,6 +621,39 @@ test("a save with no connection fails at once and is never sent later", async ()
     await button(page, "Save changes").click();
     await page.waitForURL("**/admin/services");
     expect((await db.service.findUniqueOrThrow({ where: { id: service.id } })).price).toBe(444);
+});
+
+for (const [path, api] of [
+    ["/admin/dashboard", "**/api/admin/dashboard"],
+    ["/admin/customers", "**/api/admin/customers?*"],
+    ["/admin/services/:id", "**/api/services/*"],
+    ["/technician", "**/api/technician/jobs"],
+    ["/technician/earnings", "**/api/technician/earnings?*"],
+    ["/technician/profile", "**/api/technician/me"],
+]) {
+    test(`${path} offers another try when it could not load`, async () => {
+        const broken = (route: Route) => route.fulfill({ status: 500, json: { status: "error", message: "" } });
+        await page.route(api, broken);
+        await open(page, path.replace(":id", (await anyService()).id));
+        await expect(page.getByText("This could not be loaded")).toBeVisible();
+        // Still broken: it goes back to loading, then says so again.
+        await button(page, "Try again").click();
+        await expect(page.getByText("This could not be loaded")).toHaveCount(0);
+        await expect(page.getByText("This could not be loaded")).toBeVisible();
+        await page.unroute(api, broken);
+        await button(page, "Try again").click();
+        await expect(page.getByText("This could not be loaded")).toHaveCount(0);
+        await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+        await expect(page.getByText(/^Loading/)).toHaveCount(0);
+    });
+}
+
+test("the login pages of a real build start empty", async () => {
+    for (const path of ["/login", "/technician/login"]) {
+        await page.context().clearCookies();
+        await open(page, path);
+        for (const box of await page.locator("main input").all()) await expect(box).toHaveValue("");
+    }
 });
 
 test("a login that ran out leads back to the login page", async () => {

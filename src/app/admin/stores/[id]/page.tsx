@@ -1,11 +1,10 @@
 "use client";
 import React, { use, useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
 import LedgerForm from "@/components/custom/admin/LedgerForm";
 import { useApi } from "@/components/custom/data/useApi";
-import { EmptyState, ListSkeleton, PageTitle, Panel } from "@/components/custom/admin/ui";
+import { EmptyState, ListSkeleton, PageTitle, Pager, Panel, RowList } from "@/components/custom/admin/ui";
 import { rupees } from "@/lib/money";
 import type { StoreLedger } from "@/lib/domain/finance";
 
@@ -26,18 +25,11 @@ export default function StoreLedgerPage(props: { params: Promise<{ id: string }>
   if (!ledger) return <ListSkeleton rows={3} />;
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageTitle
-        title={ledger.store.name}
-        sub={
-          <Link href="/admin/stores" className="text-blue-700 underline">
-            Stores
-          </Link>
-        }
-      />
+    <div className="max-w-4xl">
+      <PageTitle title={ledger.store.name} back={{ href: "/admin/stores", label: "Stores" }} />
 
-      <div className={`mb-3 rounded-xl border p-3 ${ledger.balance > 0 ? "border-blue-200 bg-blue-50" : "bg-white"}`}>
-        <p className="text-xs text-slate-600">
+      <div className="mb-4 rounded-lg border bg-white px-4 py-3">
+        <p className="text-sm text-slate-600">
           {ledger.balance > 0
             ? isOwner
               ? "Owes you"
@@ -48,11 +40,11 @@ export default function StoreLedgerPage(props: { params: Promise<{ id: string }>
                 : "The owner owes your store"
               : "Settled"}
         </p>
-        <p className={`text-2xl font-bold ${ledger.balance > 0 ? "text-blue-900" : ""}`}>{rupees(Math.abs(ledger.balance))}</p>
+        <p className="text-2xl font-semibold text-slate-900">{rupees(Math.abs(ledger.balance))}</p>
       </div>
 
       {isOwner && (
-        <Panel title="Record" className="mb-3">
+        <Panel title="Record" className="mb-4">
           <LedgerForm
             url={url}
             kinds={[
@@ -69,12 +61,12 @@ export default function StoreLedgerPage(props: { params: Promise<{ id: string }>
       {ledger.items.length === 0 ? (
         <EmptyState title="Nothing yet" text="The owner's share appears here when a job is completed." />
       ) : (
-        <ul className="grid gap-2">
+        <RowList>
           {ledger.items.map((i) => (
-            <li key={i.id} className="flex items-start justify-between gap-2 rounded-xl border bg-white p-3 shadow-sm">
+            <li key={i.id} className="flex items-start justify-between gap-2 px-4 py-3">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-900">{TYPE_LABEL[i.type]}</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm font-medium text-slate-900">{TYPE_LABEL[i.type]}</p>
+                <p className="text-sm text-slate-600">
                   {when(i.createdAt)}
                   {i.bookingId && isOwner && (
                     <>
@@ -86,29 +78,17 @@ export default function StoreLedgerPage(props: { params: Promise<{ id: string }>
                   )}
                   {i.bookingId && !isOwner && <> · {i.bookingRef}</>}
                 </p>
-                {i.note && <p className="text-xs text-slate-600">{i.note}</p>}
+                {i.note && <p className="text-sm text-slate-600">{i.note}</p>}
               </div>
-              <p className={`shrink-0 font-bold ${i.amount < 0 ? "text-emerald-700" : "text-slate-900"}`}>
+              <p className={`shrink-0 text-sm font-semibold ${i.amount < 0 ? "text-emerald-700" : "text-slate-900"}`}>
                 {i.amount < 0 ? "−" : "+"} {rupees(Math.abs(i.amount))}
               </p>
             </li>
           ))}
-        </ul>
+        </RowList>
       )}
 
-      {ledger.pageCount > 1 && (
-        <div className="mt-3 flex items-center justify-center gap-3">
-          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Previous
-          </Button>
-          <span className="text-sm">
-            Page {page} of {ledger.pageCount}
-          </span>
-          <Button variant="outline" size="sm" disabled={page >= ledger.pageCount} onClick={() => setPage(page + 1)}>
-            Next
-          </Button>
-        </div>
-      )}
+      <Pager page={page} pageCount={ledger.pageCount} onPage={setPage} />
     </div>
   );
 }

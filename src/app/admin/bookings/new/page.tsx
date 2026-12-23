@@ -1,9 +1,7 @@
 "use client";
 import React, { useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
@@ -11,7 +9,7 @@ import { useApi, useSave } from "@/components/custom/data/useApi";
 import { useZodForm } from "@/components/custom/data/useZodForm";
 import { ApiError } from "@/components/custom/data/api";
 import Field from "@/components/custom/admin/Field";
-import { ListSkeleton, PageTitle, Panel } from "@/components/custom/admin/ui";
+import { ActionBar, ListSkeleton, PageTitle, Panel } from "@/components/custom/admin/ui";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
 import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, TIME_SLOTS } from "@/constants/booking";
 import { BookingInputSchema } from "@/schema/booking";
@@ -96,13 +94,14 @@ function NewBookingForm({ services, areas }: { services: ServiceItem[]; areas: A
   const submit = form.handleSubmit((v) => save.send("POST", "/api/admin/bookings", { ...v, idempotencyKey: key.current }));
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-2xl pb-20" noValidate>
-      <Link href="/admin/bookings" className="mb-1 inline-flex items-center gap-1 text-sm text-blue-700">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Bookings
-      </Link>
-      <PageTitle title="New booking" sub="For a customer who phoned. They will get the usual confirmation message." />
+    <form onSubmit={submit} className="max-w-3xl pb-20" noValidate>
+      <PageTitle
+        back={{ href: "/admin/bookings", label: "Bookings" }}
+        title="New booking"
+        sub="For a customer who phoned. They will get the usual confirmation message."
+      />
 
-      <div className="grid gap-3">
+      <div className="grid gap-4">
         <Panel title="Customer">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field id="nb-name" label="Name" error={form.error("customerName")}>
@@ -215,8 +214,8 @@ function NewBookingForm({ services, areas }: { services: ServiceItem[]; areas: A
         </Panel>
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-30 border-t bg-white p-2 shadow-lg md:bottom-0 md:left-60">
-        <div className="mx-auto flex max-w-2xl gap-2">
+      <ActionBar>
+        <div className="flex max-w-3xl gap-2">
           <Button type="button" variant="outline" className="h-11 flex-1" onClick={() => router.push("/admin/bookings")} disabled={saving}>
             Cancel
           </Button>
@@ -224,7 +223,7 @@ function NewBookingForm({ services, areas }: { services: ServiceItem[]; areas: A
             {saving ? "Creating..." : "Create booking"}
           </Button>
         </div>
-      </div>
+      </ActionBar>
     </form>
   );
 }

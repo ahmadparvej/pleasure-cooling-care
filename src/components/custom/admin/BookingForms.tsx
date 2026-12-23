@@ -42,7 +42,7 @@ function Chips({ items, onPick }: { items: string[]; onPick: (v: string) => void
           key={r}
           type="button"
           onClick={() => onPick(r)}
-          className="rounded-full border bg-slate-50 px-2.5 py-1 text-xs text-slate-700 active:bg-slate-100"
+          className="rounded-md border bg-slate-50 px-2.5 py-1 text-xs text-slate-700 active:bg-slate-100"
         >
           {r}
         </button>

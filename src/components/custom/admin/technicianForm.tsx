@@ -17,13 +17,13 @@ import { ImagePlus, Trash2 } from "lucide-react";
 import { MdWhatsapp } from "react-icons/md";
 import { BUSINESS } from "@/constants/business";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
 import type { TechnicianDetail } from "@/lib/domain/technicians";
 import { useApi, useSave } from "@/components/custom/data/useApi";
 import { asNumber, useZodForm } from "@/components/custom/data/useZodForm";
 import BaseField from "@/components/custom/admin/Field";
+import { PageTitle, Tag } from "@/components/custom/admin/ui";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
 import type { z } from "@/schema/z";
 import { CreateTechnicianSchema, UpdateTechnicianSchema, type CreateTechnicianInput, type UpdateTechnicianInput } from "@/schema/technician";
@@ -182,25 +182,28 @@ export default function TechnicianForm({ technician }: { technician?: Technician
   const saving = save.saving || save.saved || remover.saving || remover.saved;
 
   return (
-    <form onSubmit={submit} className="mx-auto grid max-w-3xl gap-3" noValidate>
-      <h1 className="text-xl font-semibold">{technician ? `Edit ${technician.name}` : "Add technician"}</h1>
+    <form onSubmit={submit} className="grid max-w-3xl gap-4" noValidate>
+      <div className="-mb-4">
+        <PageTitle
+          back={technician ? { href: `/admin/technicians/${technician.id}`, label: technician.name } : { href: "/admin/technicians", label: "Team" }}
+          title={technician ? `Edit ${technician.name}` : "Add technician"}
+        />
+      </div>
 
       {technician && (
         <div className="flex flex-wrap gap-2 text-sm">
-          <Badge>{technician.rank}</Badge>
-          <Badge variant="outline">{technician.jobsCompletedCount} jobs completed</Badge>
-          <Badge variant="outline">
-            {technician.ratingCount > 0 ? `${technician.averageRating.toFixed(2)} rating (${technician.ratingCount})` : "No ratings yet"}
-          </Badge>
-          {technician.isLocked && <Badge className="bg-red-600">Locked after wrong PINs</Badge>}
+          <Tag>{technician.rank.charAt(0) + technician.rank.slice(1).toLowerCase()}</Tag>
+          <Tag>{technician.jobsCompletedCount} jobs completed</Tag>
+          <Tag>{technician.ratingCount > 0 ? `${technician.averageRating.toFixed(1)} rating (${technician.ratingCount})` : "No ratings yet"}</Tag>
+          {technician.isLocked && <Tag tone="red">Locked after wrong PINs</Tag>}
         </div>
       )}
 
-      <Card>
-        <CardHeader className="p-3 pb-1">
-          <CardTitle className="text-base">Personal details</CardTitle>
+      <Card className="shadow-none">
+        <CardHeader className="p-4 pb-1">
+          <CardTitle className="text-sm">Personal details</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 px-3 pb-3 sm:grid-cols-2">
+        <CardContent className="grid gap-4 px-4 pb-4 sm:grid-cols-2">
           <div className="flex items-center gap-3 sm:col-span-2">
             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border bg-slate-100">
               {photo ? (
@@ -229,7 +232,7 @@ export default function TechnicianForm({ technician }: { technician?: Technician
                   </Button>
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground">A clear face photo. JPG, PNG or WebP, up to 2 MB.</p>
+              <p className="text-xs text-muted-foreground">A clear face photo. JPG, PNG or WebP, up to 2 MB.</p>
             </div>
           </div>
 
@@ -269,11 +272,11 @@ export default function TechnicianForm({ technician }: { technician?: Technician
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader className="p-3 pb-1">
-          <CardTitle className="text-base">Login and work</CardTitle>
+      <Card className="shadow-none">
+        <CardHeader className="p-4 pb-1">
+          <CardTitle className="text-sm">Login and work</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 px-3 pb-3">
+        <CardContent className="grid gap-4 px-4 pb-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="t-email" error={form.error("workEmail")} label="Work email" hint="The technician logs in with this email and a PIN.">
               <Input type="email" autoComplete="off" {...form.bind("t-email", "workEmail")} />
@@ -368,11 +371,11 @@ export default function TechnicianForm({ technician }: { technician?: Technician
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader className="p-3 pb-1">
-          <CardTitle className="text-base">Bank and ID (optional)</CardTitle>
+      <Card className="shadow-none">
+        <CardHeader className="p-4 pb-1">
+          <CardTitle className="text-sm">Bank and ID (optional)</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 px-3 pb-3 sm:grid-cols-2">
+        <CardContent className="grid gap-4 px-4 pb-4 sm:grid-cols-2">
           <Field id="t-holder" error={form.error("accountHolderName")} label="Account holder name">
             <Input {...form.bind("t-holder", "accountHolderName")} />
           </Field>

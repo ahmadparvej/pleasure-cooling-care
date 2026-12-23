@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { Building2, ChevronRight, MapPin, Plus, UserPlus, Users } from "lucide-react";
+import { ChevronRight, MapPin, Plus, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -10,7 +10,7 @@ import { useAdmin } from "@/components/custom/admin/AdminContext";
 import { useApi, useSave } from "@/components/custom/data/useApi";
 import { asNumber, asTrimmed, useZodForm } from "@/components/custom/data/useZodForm";
 import Field from "@/components/custom/admin/Field";
-import { EmptyState, ListSkeleton, PageTitle } from "@/components/custom/admin/ui";
+import { EmptyState, ListSkeleton, PageTitle, Tag } from "@/components/custom/admin/ui";
 import { rupees } from "@/lib/money";
 import { CoAdminCreateSchema, CoAdminUpdateSchema, StoreInputSchema, StoreUpdateSchema } from "@/schema/stores";
 import type { StoreItem } from "@/lib/domain/stores";
@@ -111,7 +111,7 @@ function StoreForm({ store, onDone }: { store?: StoreItem; onDone: () => void })
           Store is active (move its cities to another store before switching it off)
         </label>
       )}
-      <p className="text-[11px] text-slate-500">New rates apply to jobs completed from now on. Finished jobs keep the terms they were done under.</p>
+      <p className="text-xs text-slate-600">New rates apply to jobs completed from now on. Finished jobs keep the terms they were done under.</p>
       <Button type="submit" className="h-11" disabled={save.saving}>
         {save.saving ? "Saving..." : "Save"}
       </Button>
@@ -184,7 +184,7 @@ export default function StoresPage() {
   const closeAdmin = () => setAdminSheet((s) => ({ ...s, open: false }));
 
   return (
-    <div className="mx-auto max-w-3xl pb-6">
+    <div className="max-w-4xl pb-6">
       <PageTitle
         title={isOwner ? "Stores" : "My store"}
         sub={isOwner ? "A store is a group of cities run by you or by a co-admin. Money terms and balances are per store." : undefined}
@@ -202,18 +202,17 @@ export default function StoresPage() {
       ) : stores.length === 0 ? (
         <EmptyState title="No stores" />
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid gap-4">
           {stores.map((s) => (
-            <li key={s.id} className={`rounded-xl border bg-white p-3 shadow-sm ${s.isActive ? "" : "bg-slate-50"}`}>
+            <li key={s.id} className={`rounded-lg border bg-white p-4 ${s.isActive ? "" : "bg-slate-50"}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
-                    <Building2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
                     {s.name}
-                    {s.isMain && <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-blue-800">Yours</span>}
-                    {!s.isActive && <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-slate-700">Off</span>}
+                    {s.isMain && <Tag tone="blue">Yours</Tag>}
+                    {!s.isActive && <Tag>Off</Tag>}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-600">{terms(s)}</p>
+                  <p className="mt-0.5 text-sm text-slate-600">{terms(s)}</p>
                 </div>
                 {isOwner && (
                   <Button size="sm" variant="outline" onClick={() => setStoreSheet({ open: true, store: s })}>
@@ -224,12 +223,12 @@ export default function StoresPage() {
 
               <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Cities">
                 {s.cities.length === 0 ? (
-                  <span className="text-xs text-slate-500">No cities yet</span>
+                  <span className="text-xs text-slate-600">No cities yet</span>
                 ) : (
                   s.cities.map((c) => (
                     <span
                       key={c.id}
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${c.isActive ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-500"}`}
+                      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs ${c.isActive ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-600"}`}
                     >
                       <MapPin className="h-3 w-3" aria-hidden="true" />
                       {c.district}
@@ -238,7 +237,7 @@ export default function StoresPage() {
                 )}
               </div>
 
-              <div className="mt-2 flex items-center gap-3 text-xs text-slate-600">
+              <div className="mt-2 flex items-center gap-3 text-sm text-slate-600">
                 <span className="inline-flex items-center gap-1">
                   <Users className="h-3.5 w-3.5" aria-hidden="true" /> {s.technicianCount} {s.technicianCount === 1 ? "technician" : "technicians"}
                 </span>
@@ -246,13 +245,10 @@ export default function StoresPage() {
               </div>
 
               {!s.isMain && (
-                <Link
-                  href={`/admin/stores/${s.id}`}
-                  className={`mt-2 flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${s.owesOwner > 0 ? "border-blue-200 bg-blue-50" : "bg-slate-50"}`}
-                >
+                <Link href={`/admin/stores/${s.id}`} className="mt-3 flex items-center justify-between rounded-md border px-3 py-2 text-sm hover:bg-slate-50">
                   <span>
                     {isOwner ? "Owes you" : "Your store owes the owner"}
-                    <strong className={`ml-2 ${s.owesOwner > 0 ? "text-blue-900" : ""}`}>{rupees(s.owesOwner)}</strong>
+                    <strong className="ml-2">{rupees(s.owesOwner)}</strong>
                   </span>
                   <span className="inline-flex items-center gap-0.5 text-xs font-medium text-blue-700">
                     {isOwner ? "Record payment" : "See details"} <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -261,12 +257,12 @@ export default function StoresPage() {
               )}
 
               {!s.isMain && (
-                <div className="mt-2 border-t pt-2">
+                <div className="mt-4">
                   <div className="mb-1 flex items-center justify-between">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Co-admins</p>
+                    <p className="text-sm font-semibold text-slate-900">Co-admins</p>
                     {isOwner && (
                       <button
-                        className="inline-flex items-center gap-1 text-xs font-medium text-blue-700"
+                        className="tap inline-flex items-center gap-1 text-sm font-medium text-blue-700"
                         onClick={() => setAdminSheet({ open: true, store: s })}
                       >
                         <UserPlus className="h-3.5 w-3.5" aria-hidden="true" /> Add
@@ -274,20 +270,20 @@ export default function StoresPage() {
                     )}
                   </div>
                   {s.admins.length === 0 ? (
-                    <p className="text-xs text-slate-500">No co-admin yet.</p>
+                    <p className="text-xs text-slate-600">No co-admin yet.</p>
                   ) : (
-                    <ul className="grid gap-1">
+                    <ul className="divide-y rounded-md border">
                       {s.admins.map((ad) => (
-                        <li key={ad.id} className="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-sm">
+                        <li key={ad.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
                           <span className="min-w-0">
                             <span className="block truncate font-medium">{ad.name || ad.email}</span>
-                            <span className="block truncate text-xs text-slate-500">
+                            <span className="block truncate text-xs text-slate-600">
                               {ad.email}
                               {ad.phone ? ` · ${ad.phone}` : ""}
                             </span>
                           </span>
                           <span className="flex shrink-0 items-center gap-2">
-                            {!ad.isActive && <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-slate-700">Off</span>}
+                            {!ad.isActive && <Tag>Off</Tag>}
                             {isOwner && (
                               <Button size="sm" variant="outline" onClick={() => setAdminSheet({ open: true, store: s, admin: ad })}>
                                 Edit
@@ -306,7 +302,7 @@ export default function StoresPage() {
       )}
 
       {isOwner && (
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-slate-600">
           To move a city to another store, or add a new city, use{" "}
           <Link href="/admin/service-areas" className="text-blue-700 underline">
             Cities

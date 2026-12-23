@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import Waiting from "@/components/custom/data/Waiting";
 import { useApi } from "@/components/custom/data/useApi";
 import { currentMonth, shiftMonth } from "@/lib/dateRange";
 import { rupees } from "@/lib/money";
@@ -20,8 +21,7 @@ const dayLabel = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { da
 export default function EarningsPage() {
   const thisMonth = currentMonth();
   const [month, setMonth] = useState(thisMonth);
-  const { data, failed } = useApi<TechnicianEarnings>(`/api/technician/earnings?month=${month}`);
-  const error = failed && !data;
+  const { data } = useApi<TechnicianEarnings>(`/api/technician/earnings?month=${month}`, { fail: "Could not load your earnings" });
 
   return (
     <div className="grid gap-4">
@@ -39,8 +39,11 @@ export default function EarningsPage() {
         </Button>
       </div>
 
-      {error && <p className="py-6 text-center text-muted-foreground">Could not load your earnings. Please try again.</p>}
-      {!data && !error && <p className="py-10 text-center text-muted-foreground">Loading...</p>}
+      {!data && (
+        <Waiting>
+          <p className="py-10 text-center text-muted-foreground">Loading...</p>
+        </Waiting>
+      )}
 
       {data && (
         <>

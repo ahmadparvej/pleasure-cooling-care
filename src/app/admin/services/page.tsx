@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { CheckSquare, Pencil, Plus, Search, ShieldCheck, Square } from "lucide-react";
+import { CheckSquare, Pencil, Plus, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -10,7 +10,7 @@ import { useAdmin } from "@/components/custom/admin/AdminContext";
 import { useApi, useSave } from "@/components/custom/data/useApi";
 import { asNumber, useZodForm } from "@/components/custom/data/useZodForm";
 import Field from "@/components/custom/admin/Field";
-import { Chips, EmptyState, ListSkeleton, PageTitle } from "@/components/custom/admin/ui";
+import { ActionBar, Chips, EmptyState, ListSkeleton, PageTitle, RowList, SearchBox } from "@/components/custom/admin/ui";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
 import { PriceChangeSchema, QuickEditSchema, bulkPrice } from "@/schema/service";
 import type { AdminServiceItem } from "@/lib/domain/services";
@@ -117,7 +117,7 @@ function PriceChangeSheet({ chosen, onDone }: { chosen: AdminServiceItem[]; onDo
                 </span>
               </li>
             ))}
-            {chosen.length > preview.length && <li className="text-slate-500">and {chosen.length - preview.length} more</li>}
+            {chosen.length > preview.length && <li className="text-slate-600">and {chosen.length - preview.length} more</li>}
           </ul>
         )}
         <Button type="submit" className="h-11" disabled={save.saving || form.watch("value") === undefined}>
@@ -209,22 +209,9 @@ export default function ServicesPage() {
         }
       />
 
-      <div className="relative mb-2">
-        <label htmlFor="service-search" className="sr-only">
-          Search services
-        </label>
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-        <Input id="service-search" className="h-11 bg-white pl-9" placeholder="Search services" value={query} onChange={(e) => setQuery(e.target.value)} />
-      </div>
-
-      <div className="mb-3 grid gap-2">
-        <Chips<Category>
-          label="Appliance"
-          value={category}
-          onChange={setCategory}
-          options={[{ key: "ALL", label: "All" }, ...APPLIANCE_CATEGORIES.map((c) => ({ key: c as Category, label: CATEGORY_LABELS[c] }))]}
-        />
+      <div className="mb-3">
         <Chips<Status>
+          look="tabs"
           label="Visibility"
           value={status}
           onChange={setStatus}
@@ -233,6 +220,15 @@ export default function ServicesPage() {
             { key: "shown", label: "Shown", count: services?.filter((s) => s.isActive).length },
             { key: "hidden", label: "Hidden", count: services?.filter((s) => !s.isActive).length },
           ]}
+        />
+      </div>
+      <div className="mb-4 grid gap-2 lg:flex lg:items-center lg:justify-between">
+        <SearchBox id="service-search" label="Search services" placeholder="Search services" value={query} onChange={setQuery} />
+        <Chips<Category>
+          label="Appliance"
+          value={category}
+          onChange={setCategory}
+          options={[{ key: "ALL", label: "All" }, ...APPLIANCE_CATEGORIES.map((c) => ({ key: c as Category, label: CATEGORY_LABELS[c] }))]}
         />
       </div>
 
@@ -247,23 +243,20 @@ export default function ServicesPage() {
         <div className="grid gap-4">
           {groups.map((g) => (
             <section key={g.category} aria-labelledby={`h-${g.category}`}>
-              <h2 id={`h-${g.category}`} className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                {CATEGORY_LABELS[g.category]} · {g.items.length}
+              <h2 id={`h-${g.category}`} className="mb-2 text-sm font-semibold text-slate-900">
+                {CATEGORY_LABELS[g.category]} <span className="ml-1 text-xs font-normal text-slate-600">{g.items.length}</span>
               </h2>
-              <ul className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+              <RowList>
                 {g.items.map((s) => (
-                  <li
-                    key={s.id}
-                    className={`rounded-xl border bg-white p-3 shadow-sm ${s.isActive ? "" : "bg-slate-50"} ${selected.has(s.id) ? "border-blue-600 ring-1 ring-blue-600" : ""}`}
-                  >
-                    <div className="flex items-start gap-2">
+                  <li key={s.id} className={`px-4 py-3 lg:flex lg:items-center lg:gap-6 lg:py-2 ${selected.has(s.id) ? "bg-blue-50" : ""}`}>
+                    <div className="flex items-start gap-3 lg:flex-1 lg:items-center">
                       {selecting && (
                         <button
                           type="button"
                           onClick={() => toggleSelect(s.id)}
                           aria-label={`${selected.has(s.id) ? "Deselect" : "Select"} ${s.serviceType} ${s.applianceSubType}`}
                           aria-pressed={selected.has(s.id)}
-                          className="mt-0.5 shrink-0 text-blue-700"
+                          className="tap shrink-0 text-blue-700"
                         >
                           {selected.has(s.id) ? (
                             <CheckSquare className="h-6 w-6" aria-hidden="true" />
@@ -273,29 +266,28 @@ export default function ServicesPage() {
                         </button>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className={`font-semibold leading-tight ${s.isActive ? "text-slate-900" : "text-slate-500"}`}>{s.serviceType}</p>
-                        <p className="text-xs text-slate-500">{s.applianceSubType}</p>
+                        <p className={`text-sm font-medium ${s.isActive ? "text-slate-900" : "text-slate-600"}`}>{s.serviceType}</p>
+                        <p className="text-sm text-slate-600">{s.applianceSubType}</p>
                       </div>
                       {canEdit ? (
                         <button
                           type="button"
                           onClick={() => setEditing({ open: true, service: s })}
-                          className="shrink-0 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-base font-bold text-blue-800"
+                          className="min-h-[36px] shrink-0 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 hover:border-blue-700 hover:text-blue-700 lg:min-w-[5.5rem] lg:text-right"
                           aria-label={`Change price of ${s.serviceType} ${s.applianceSubType}, now ₹${s.price}`}
                         >
                           ₹{s.price}
                         </button>
                       ) : (
-                        <span className="shrink-0 px-1 text-base font-bold text-blue-800">₹{s.price}</span>
+                        <span className="shrink-0 px-1 text-sm font-semibold text-slate-900">₹{s.price}</span>
                       )}
                     </div>
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <div className="min-w-0 text-xs text-slate-600">
-                        <span className="inline-flex items-center gap-1">
-                          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <div className="mt-1 flex items-center justify-between gap-2 lg:mt-0 lg:w-[24rem]">
+                      <div className="min-w-0 text-sm text-slate-600 lg:grid lg:flex-1 lg:grid-cols-2">
+                        <span className="max-lg:after:content-['_·_']">
                           {s.warrantyDurationDays ? `${s.warrantyDurationDays}-day guarantee` : "No guarantee"}
                         </span>
-                        <span className="ml-2 text-slate-600">
+                        <span>
                           {s.bookingCount} {s.bookingCount === 1 ? "booking" : "bookings"}
                         </span>
                       </div>
@@ -303,7 +295,7 @@ export default function ServicesPage() {
                         <div className="flex shrink-0 items-center gap-2">
                           <Link
                             href={`/admin/services/${s.id}`}
-                            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+                            className="flex h-9 w-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100"
                             aria-label={`Edit ${s.serviceType} ${s.applianceSubType}`}
                           >
                             <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -317,7 +309,7 @@ export default function ServicesPage() {
                         </div>
                       ) : (
                         <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${s.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}
+                          className={`rounded px-1.5 py-0.5 text-xs font-medium ${s.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}
                         >
                           {s.isActive ? "Shown" : "Hidden"}
                         </span>
@@ -325,15 +317,15 @@ export default function ServicesPage() {
                     </div>
                   </li>
                 ))}
-              </ul>
+              </RowList>
             </section>
           ))}
         </div>
       )}
 
       {selecting && (
-        <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-30 border-t bg-white p-2 shadow-lg md:bottom-0 md:left-60">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2">
+        <ActionBar>
+          <div className="flex flex-wrap items-center gap-2">
             <span className="mr-auto text-sm font-medium">{selected.size} selected</span>
             <Button size="sm" variant="outline" onClick={() => setSelected(new Set(visible.map((s) => s.id)))}>
               All {visible.length}
@@ -348,7 +340,7 @@ export default function ServicesPage() {
               Change price
             </Button>
           </div>
-        </div>
+        </ActionBar>
       )}
 
       <Sheet open={editing.open} onOpenChange={(open) => setEditing((e) => ({ ...e, open }))}>

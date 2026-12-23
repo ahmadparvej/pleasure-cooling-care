@@ -80,7 +80,7 @@ function RanksForm({ data }: { data: Loaded }) {
   const order = (form.errors as { order?: { message?: string } }).order?.message;
   return (
     <form className="grid gap-3" onSubmit={form.handleSubmit((v) => send("PUT", URL, { section: "ranks", ...v }))} noValidate>
-      <p className="text-[11px] text-slate-500">
+      <p className="text-xs text-slate-600">
         A technician needs both the completed jobs and the average rating. Everyone starts at Bronze. Saving updates all technicians straight away.
       </p>
       {(["silver", "gold", "diamond"] as const).map((tier) => (
@@ -114,13 +114,17 @@ export default function SettingsPage() {
   const cutoffLabel = CUTOFFS.find((c) => c.value === data.cancelBlockedFrom)?.label ?? "";
 
   return (
-    <div className="mx-auto grid max-w-3xl gap-3">
-      <PageTitle
-        title="Settings"
-        sub={
-          canEdit ? "Rules for the whole business. Each section saves on its own." : "Your store's alert number. The business-wide rules are set by the owner."
-        }
-      />
+    <div className="grid max-w-3xl gap-4">
+      <div className="-mb-4">
+        <PageTitle
+          title="Settings"
+          sub={
+            canEdit
+              ? "Rules for the whole business. Each section saves on its own."
+              : "Your store's alert number. The business-wide rules are set by the owner."
+          }
+        />
+      </div>
 
       <Panel title={`New booking alert${data.store ? ` · ${data.store.name}` : ""}`}>
         <AlertForm data={data} />
@@ -149,22 +153,22 @@ export default function SettingsPage() {
       ) : (
         <Panel title="Rules set by the owner">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-slate-500">Customers can cancel</dt>
+            <dt className="text-slate-600">Customers can cancel</dt>
             <dd>{cutoffLabel}</dd>
-            <dt className="text-slate-500">Silver</dt>
+            <dt className="text-slate-600">Silver</dt>
             <dd>
               {data.ranks.silver.minJobs} jobs and {data.ranks.silver.minRating} rating
             </dd>
-            <dt className="text-slate-500">Gold</dt>
+            <dt className="text-slate-600">Gold</dt>
             <dd>
               {data.ranks.gold.minJobs} jobs and {data.ranks.gold.minRating} rating
             </dd>
-            <dt className="text-slate-500">Diamond</dt>
+            <dt className="text-slate-600">Diamond</dt>
             <dd>
               {data.ranks.diamond.minJobs} jobs and {data.ranks.diamond.minRating} rating
             </dd>
           </dl>
-          <p className="mt-2 text-[11px] text-slate-500">Your store&apos;s commission terms are on the My store screen.</p>
+          <p className="mt-2 text-xs text-slate-600">Your store&apos;s commission terms are on the My store screen.</p>
         </Panel>
       )}
     </div>

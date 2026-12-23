@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import JobStatusBadge from "@/components/custom/technician/JobStatusBadge";
 import Field from "@/components/custom/admin/Field";
+import Waiting from "@/components/custom/data/Waiting";
 import { useApi, useSave } from "@/components/custom/data/useApi";
 import { asNumber, useZodForm } from "@/components/custom/data/useZodForm";
 import { clockTime, friendlyDay } from "@/components/custom/technician/techFormat";
@@ -163,7 +164,12 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
       </div>
     );
   }
-  if (!job) return <p className="py-10 text-center text-muted-foreground">Loading...</p>;
+  if (!job)
+    return (
+      <Waiting>
+        <p className="py-10 text-center text-muted-foreground">Loading...</p>
+      </Waiting>
+    );
 
   const can = (status: string) => job.nextStatuses.includes(status as never);
   const directions = mapsLinkFor(job);

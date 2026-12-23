@@ -8,9 +8,9 @@ import type { ServiceItem } from "@/types/service";
 
 export default function EditServicePage(props: { params: Promise<{ id: string }> }) {
   const params = use(props.params);
-  const { data: service, failed } = useApi<ServiceItem>(`/api/services/${params.id}`, { fresh: true });
+  const { data: service, status } = useApi<ServiceItem>(`/api/services/${params.id}`, { fail: "Could not load the service", quiet: [404], fresh: true });
 
-  if (failed && !service) {
+  if (status === 404) {
     return (
       <div>
         <EmptyState title="This service was not found" text="It may have been deleted." />

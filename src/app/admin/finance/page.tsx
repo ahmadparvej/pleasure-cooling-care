@@ -1,16 +1,17 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
-import { Banknote, Megaphone, PiggyBank, Receipt, TrendingUp, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import RangeSelector, { rangeQuery, type RangeValue } from "@/components/custom/admin/RangeSelector";
-import { EmptyState, ListSkeleton, PageTitle, Panel, RowCard, StatTile } from "@/components/custom/admin/ui";
+import { EmptyState, ListSkeleton, PageTitle, Panel, RowCard, StatStrip, StatTile, Tag } from "@/components/custom/admin/ui";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
 import { useApi } from "@/components/custom/data/useApi";
 import { istDateString } from "@/lib/time";
 import { rupees } from "@/lib/money";
 import type { FinanceSummary } from "@/lib/domain/finance";
+
+const jobs = (n: number) => `${n} ${n === 1 ? "job" : "jobs"}`;
 
 export default function FinancePage() {
   const today = istDateString();
@@ -37,50 +38,15 @@ export default function FinancePage() {
       {!summary ? (
         <ListSkeleton rows={4} />
       ) : (
-        <div className="grid gap-3">
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-            <StatTile
-              label="Profit"
-              value={rupees(summary.profit)}
-              note={summary.viewer === "OWNER" ? "Your income − costs − ads" : "Your share − store costs"}
-              Icon={PiggyBank}
-              tone="strong"
-            />
+        <div className="grid gap-4">
+          {/* Reads as a sum: income, less costs, less ads, leaves the profit. */}
+          <StatStrip label="Profit for this period">
             <StatTile
               label={summary.viewer === "OWNER" ? "Your income" : "Your share"}
               value={rupees(summary.income)}
-              note={
-                summary.viewer === "OWNER"
-                  ? `Of ${rupees(summary.commissionEarned)} technicians paid`
-                  : `Of ${rupees(summary.commissionEarned)} technicians paid`
-              }
-              Icon={TrendingUp}
-              tone="strong"
+              note={`Of ${rupees(summary.commissionEarned)} technicians paid`}
             />
-            <StatTile
-              label="Technicians owe"
-              value={rupees(summary.outstandingCommission)}
-              note="Still to pay in to the store"
-              Icon={Wallet}
-              tone={summary.outstandingCommission > 0 ? "strong" : "plain"}
-            />
-            {summary.stores.some((s) => !s.isMain) && (
-              <StatTile
-                label={summary.viewer === "OWNER" ? "Stores owe you" : "Your store owes the owner"}
-                value={rupees(summary.owedToOwner)}
-                note="Owner's share not yet paid"
-                Icon={Wallet}
-                tone={summary.owedToOwner > 0 ? "strong" : "plain"}
-                href={summary.viewer === "OWNER" ? "/admin/stores" : me?.store ? `/admin/stores/${me.store.id}` : undefined}
-              />
-            )}
-            <StatTile
-              label="Cash collected"
-              value={rupees(summary.sales.collected)}
-              note={`${summary.sales.jobs} jobs · parts ${rupees(summary.sales.parts)}`}
-              Icon={Banknote}
-            />
-            <StatTile label="Expenses" value={rupees(summary.expenses)} Icon={Receipt} href="/admin/finance/expenses" />
+            <StatTile label="Expenses" value={rupees(summary.expenses)} note="See every entry" href="/admin/finance/expenses" />
             <StatTile
               label="Ad spend"
               value={rupees(summary.adSpend)}
@@ -89,27 +55,46 @@ export default function FinancePage() {
                   ? `${rupees(summary.ads.costPerAdBooking)} per ad booking · ${summary.ads.bookingsFromAds}/${summary.ads.totalBookings} from ads`
                   : `${summary.ads.bookingsFromAds}/${summary.ads.totalBookings} bookings from ads`
               }
-              Icon={Megaphone}
               href="/admin/finance/expenses"
             />
-          </div>
+            <StatTile
+              label="Profit"
+              value={rupees(summary.profit)}
+              note={summary.viewer === "OWNER" ? "Your income − costs − ads" : "Your share − store costs"}
+              bad={summary.profit < 0}
+            />
+          </StatStrip>
+
+          <StatStrip label="Cash and money owed">
+            <StatTile
+              label="Cash collected"
+              value={rupees(summary.sales.collected)}
+              note={`${jobs(summary.sales.jobs)} · parts ${rupees(summary.sales.parts)}`}
+            />
+            <StatTile label="Technicians owe" value={rupees(summary.outstandingCommission)} note="Still to pay in to the store" />
+            {summary.stores.some((s) => !s.isMain) && (
+              <StatTile
+                label={summary.viewer === "OWNER" ? "Stores owe you" : "Your store owes the owner"}
+                value={rupees(summary.owedToOwner)}
+                note="Owner's share not yet paid"
+                href={summary.viewer === "OWNER" ? "/admin/stores" : me?.store ? `/admin/stores/${me.store.id}` : undefined}
+              />
+            )}
+          </StatStrip>
 
           {(summary.viewer === "OWNER" ? summary.stores.length > 1 : summary.stores.some((s) => !s.isMain)) && (
-            <Panel title="By store">
-              <ul className="grid gap-2">
+            <Panel title="By store" flush>
+              <ul className="divide-y">
                 {summary.stores.map((s) => (
-                  <li key={s.storeId} className="rounded-lg border p-2.5">
+                  <li key={s.storeId} className="px-4 py-3">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-semibold text-slate-900">
-                        {s.name}{" "}
-                        {s.isMain && <span className="ml-1 rounded bg-blue-100 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-blue-800">Yours</span>}
+                      <p className="text-sm font-semibold text-slate-900">
+                        {s.name} {s.isMain && <Tag tone="blue">Yours</Tag>}
                       </p>
-                      {!s.isMain && s.owesOwner > 0 && (
-                        <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">Owes {rupees(s.owesOwner)}</span>
-                      )}
+                      {!s.isMain && s.owesOwner > 0 && <span className="shrink-0 text-sm font-semibold text-slate-900">Owes {rupees(s.owesOwner)}</span>}
                     </div>
-                    <p className="mt-1 text-xs text-slate-600">
-                      {s.jobs} jobs · technicians paid {rupees(s.commission)}
+                    <p className="mt-0.5 text-sm text-slate-600">
+                      {jobs(s.jobs)} · technicians paid {rupees(s.commission)}
                       {!s.isMain && (
                         <>
                           {" "}
@@ -123,22 +108,22 @@ export default function FinancePage() {
             </Panel>
           )}
 
-          <Panel title="By technician">
+          <Panel title="By technician" flush>
             {summary.technicians.length === 0 ? (
-              <EmptyState title="Nothing in this period" text="Completed jobs and payments will show here." />
+              <EmptyState inside title="Nothing in this period" text="Completed jobs and payments will show here." />
             ) : (
               <>
-                <div className="grid gap-2 lg:hidden">
+                <div className="divide-y lg:hidden">
                   {summary.technicians.map((t) => (
                     <RowCard key={t.technicianId} href={`/admin/finance/technicians/${t.technicianId}`}>
                       <div className="flex items-start justify-between gap-2">
-                        <p className="truncate font-semibold text-slate-900">{t.name}</p>
-                        <p className={`shrink-0 text-sm font-bold ${t.balance > 0 ? "text-blue-700" : "text-slate-700"}`}>
+                        <p className="truncate text-sm font-semibold text-slate-900">{t.name}</p>
+                        <p className={`shrink-0 text-sm font-medium ${t.balance > 0 ? "text-slate-900" : "text-slate-600"}`}>
                           {t.balance > 0 ? `Owes ${rupees(t.balance)}` : rupees(t.balance)}
                         </p>
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
-                        {t.jobs} jobs · collected {rupees(t.collected)} · commission {rupees(t.commission)}
+                      <p className="mt-0.5 text-sm text-slate-600">
+                        {jobs(t.jobs)} · collected {rupees(t.collected)} · commission {rupees(t.commission)}
                       </p>
                     </RowCard>
                   ))}
@@ -146,26 +131,26 @@ export default function FinancePage() {
                 <div className="hidden lg:block">
                   <Table className="table-fixed">
                     <TableHeader>
-                      <TableRow className="bg-slate-50">
-                        <TableHead className="w-[30%] p-2">Technician</TableHead>
-                        <TableHead className="w-[10%] p-2 text-right">Jobs</TableHead>
-                        <TableHead className="w-[20%] p-2 text-right">Cash collected</TableHead>
-                        <TableHead className="w-[20%] p-2 text-right">Commission</TableHead>
-                        <TableHead className="w-[20%] p-2 text-right">Owes you now</TableHead>
+                      <TableRow className="bg-slate-50 hover:bg-slate-50">
+                        <TableHead className="w-[30%]">Technician</TableHead>
+                        <TableHead className="w-[10%] text-right">Jobs</TableHead>
+                        <TableHead className="w-[20%] text-right">Cash collected</TableHead>
+                        <TableHead className="w-[20%] text-right">Commission</TableHead>
+                        <TableHead className="w-[20%] text-right">Owes you now</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {summary.technicians.map((t) => (
                         <TableRow key={t.technicianId}>
-                          <TableCell className="p-2 font-medium">
+                          <TableCell className="font-medium">
                             <Link href={`/admin/finance/technicians/${t.technicianId}`} className="hover:underline">
                               {t.name}
                             </Link>
                           </TableCell>
-                          <TableCell className="p-2 text-right">{t.jobs}</TableCell>
-                          <TableCell className="p-2 text-right">{rupees(t.collected)}</TableCell>
-                          <TableCell className="p-2 text-right">{rupees(t.commission)}</TableCell>
-                          <TableCell className={`p-2 text-right font-medium ${t.balance > 0 ? "text-blue-700" : ""}`}>{rupees(t.balance)}</TableCell>
+                          <TableCell className="text-right">{t.jobs}</TableCell>
+                          <TableCell className="text-right">{rupees(t.collected)}</TableCell>
+                          <TableCell className="text-right">{rupees(t.commission)}</TableCell>
+                          <TableCell className="text-right font-medium">{rupees(t.balance)}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -175,7 +160,7 @@ export default function FinancePage() {
             )}
           </Panel>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Commission terms are per store, on the{" "}
             <Link href="/admin/stores" className="text-blue-700 underline">
               Stores

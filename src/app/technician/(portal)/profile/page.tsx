@@ -3,6 +3,7 @@ import React from "react";
 import Image from "next/image";
 import { MdLogout } from "react-icons/md";
 import { Button } from "@/components/ui/button";
+import Waiting from "@/components/custom/data/Waiting";
 import { useApi } from "@/components/custom/data/useApi";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import type { TechnicianSelf } from "@/lib/domain/technicians";
@@ -10,14 +11,19 @@ import type { TechnicianSelf } from "@/lib/domain/technicians";
 const RANK_LABEL: Record<TechnicianSelf["rank"], string> = { BRONZE: "Bronze", SILVER: "Silver", GOLD: "Gold", DIAMOND: "Diamond" };
 
 export default function ProfilePage() {
-  const { data: me } = useApi<TechnicianSelf>("/api/technician/me");
+  const { data: me } = useApi<TechnicianSelf>("/api/technician/me", { fail: "Could not load your profile" });
 
   const logout = async () => {
     await fetch("/api/technician/logout", { method: "POST" }).catch(() => undefined);
     window.location.href = "/technician/login";
   };
 
-  if (!me) return <p className="py-10 text-center text-muted-foreground">Loading...</p>;
+  if (!me)
+    return (
+      <Waiting>
+        <p className="py-10 text-center text-muted-foreground">Loading...</p>
+      </Waiting>
+    );
 
   return (
     <div className="grid gap-4">

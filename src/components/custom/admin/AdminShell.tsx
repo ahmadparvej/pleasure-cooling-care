@@ -38,15 +38,19 @@ const SidebarLink = React.forwardRef<HTMLAnchorElement, { item: NavItem; active:
         ref={ref}
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium ${active ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-100"}`}
+        className={`flex min-h-[44px] items-center gap-3 rounded-md px-3 text-sm md:min-h-[36px] ${active ? "bg-blue-50 font-semibold text-blue-700" : "font-medium text-slate-700 hover:bg-slate-100"}`}
       >
-        <item.Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <item.Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "" : "text-slate-500"}`} aria-hidden="true" />
         {item.label}
         <Badge count={count} />
       </Link>
     );
   },
 );
+
+// The heading goes above the first item of each group.
+const groupHeading = (items: NavItem[], i: number) =>
+  items[i].group && items[i].group !== items[i - 1]?.group ? <p className="px-3 pb-1 pt-4 text-xs font-medium text-slate-600">{items[i].group}</p> : null;
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   return (
@@ -78,22 +82,25 @@ function Frame({ children }: { children: React.ReactNode }) {
   const cityName = cityId ? me?.cities.find((c) => c.id === cityId)?.district : null;
 
   return (
-    <div className="min-h-screen bg-slate-50 md:pl-60">
+    <div className="min-h-screen bg-slate-50 tabular-nums md:pl-60">
       {/* Laptop and tablet: every destination in the side bar. */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r bg-white md:flex" aria-label="Admin">
         <div className="flex h-14 items-center gap-2 border-b px-4 font-semibold text-blue-700">
           <Snowflake className="h-5 w-5" aria-hidden="true" /> Pleasure Cooling Care
         </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {items.map((item) => (
-            <SidebarLink key={item.href} item={item} active={isActivePath(pathname, item.href)} badges={badges} />
+        <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
+          {items.map((item, i) => (
+            <React.Fragment key={item.href}>
+              {groupHeading(items, i)}
+              <SidebarLink item={item} active={isActivePath(pathname, item.href)} badges={badges} />
+            </React.Fragment>
           ))}
         </nav>
         <div className="border-t p-3">
           {me && (
-            <p className="mb-2 px-3 text-xs text-slate-500">
-              {me.name}
-              <span className="block font-medium text-slate-700">{me.isOwner ? "Owner" : me.store?.name}</span>
+            <p className="mb-2 px-3 text-xs text-slate-600">
+              <span className="block truncate text-sm font-medium text-slate-900">{me.name}</span>
+              {me.isOwner ? me.name !== "Owner" && "Owner" : me.store?.name}
             </p>
           )}
           <button
@@ -118,19 +125,18 @@ function Frame({ children }: { children: React.ReactNode }) {
               {moreCount > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-blue-700" />}
             </button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-72 max-w-[85vw] p-0">
+          <SheetContent side="right" className="w-72 max-w-[85vw] p-0 [&>button]:text-white [&>button]:opacity-100">
             <SheetTitle className="flex h-12 items-center bg-blue-700 px-4 text-base text-white">Menu</SheetTitle>
             <nav className="space-y-1 p-3">
-              {secondary.map((item) => (
-                <SheetClose asChild key={item.href}>
-                  <SidebarLink item={item} active={isActivePath(pathname, item.href)} badges={badges} />
-                </SheetClose>
+              {secondary.map((item, i) => (
+                <React.Fragment key={item.href}>
+                  {groupHeading(secondary, i)}
+                  <SheetClose asChild>
+                    <SidebarLink item={item} active={isActivePath(pathname, item.href)} badges={badges} />
+                  </SheetClose>
+                </React.Fragment>
               ))}
-              {me && (
-                <p className="px-3 pt-2 text-xs text-slate-500">
-                  Signed in as {me.name} · {me.isOwner ? "Owner" : "Co-admin"}
-                </p>
-              )}
+              {me && <p className="px-3 pt-2 text-xs text-slate-600">Signed in as {me.name}</p>}
               <button
                 onClick={logout}
                 className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100"
@@ -143,7 +149,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       </header>
 
       {cityName && (
-        <div className="sticky top-12 z-20 flex items-center justify-between gap-2 bg-blue-50 px-3 py-1.5 text-xs text-blue-900 md:top-0 md:px-6">
+        <div className="sticky top-12 z-20 flex items-center justify-between gap-2 bg-blue-50 px-3 py-1.5 text-xs text-blue-900 md:top-0 md:px-8">
           <span className="inline-flex items-center gap-1 font-medium">
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> Showing {cityName} only
           </span>
@@ -153,7 +159,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <main className="admin-main mx-auto w-full min-w-0 max-w-6xl overflow-x-hidden px-3 pb-24 pt-3 md:px-6 md:pb-10 md:pt-5">
+      <main className="admin-main mx-auto w-full min-w-0 max-w-7xl overflow-x-hidden px-3 pb-24 pt-4 md:px-8 md:pb-12 md:pt-6">
         <Screen key={cityChanges}>{children}</Screen>
       </main>
 
@@ -172,7 +178,7 @@ function Frame({ children }: { children: React.ReactNode }) {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? "text-blue-700" : "text-slate-500"}`}
+                  className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? "text-blue-700" : "text-slate-600"}`}
                 >
                   <span className="relative">
                     <item.Icon className="h-6 w-6" aria-hidden="true" />

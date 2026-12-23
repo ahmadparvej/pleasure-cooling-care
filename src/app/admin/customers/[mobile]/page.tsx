@@ -10,7 +10,7 @@ import { useAdmin } from "@/components/custom/admin/AdminContext";
 import AdminStatusBadge from "@/components/custom/admin/AdminStatusBadge";
 import { useApi, useSave } from "@/components/custom/data/useApi";
 import { useZodForm } from "@/components/custom/data/useZodForm";
-import { EmptyState, ListSkeleton, PageTitle, Panel, RowCard, StatTile } from "@/components/custom/admin/ui";
+import { EmptyState, ListSkeleton, PageTitle, Panel, RowCard, StatStrip, StatTile } from "@/components/custom/admin/ui";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import { rupees } from "@/lib/money";
@@ -62,21 +62,19 @@ export default function CustomerPage(props: { params: Promise<{ mobile: string }
   const t = customer.totals;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-4xl">
       <PageTitle
+        back={{ href: "/admin/customers", label: "Customers" }}
         title={customer.names[0]}
         sub={
           <>
-            <Link href="/admin/customers" className="text-blue-700 underline">
-              Customers
-            </Link>{" "}
-            · {customer.mobile}
+            {customer.mobile}
             {customer.names.length > 1 && ` · also booked as ${customer.names.slice(1).join(", ")}`}
           </>
         }
       />
 
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         <Button asChild variant="outline" size="sm">
           <a href={`tel:+91${customer.mobile}`}>
             <Phone className="mr-1.5 h-4 w-4" aria-hidden="true" /> Call
@@ -93,7 +91,7 @@ export default function CustomerPage(props: { params: Promise<{ mobile: string }
       </div>
 
       {customer.isBlocked && (
-        <div role="status" className="mb-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+        <div role="status" className="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
           <p className="flex items-center gap-1.5 font-semibold">
             <Ban className="h-4 w-4" aria-hidden="true" /> This number is blocked and cannot book
           </p>
@@ -106,39 +104,36 @@ export default function CustomerPage(props: { params: Promise<{ mobile: string }
         </div>
       )}
 
-      <div className="mb-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <StatTile label="Bookings" value={t.bookings} note={`${t.completed} done · ${t.cancelled} cancelled`} tone="strong" />
-        <StatTile label="Paid" value={rupees(t.spent)} note="Cash collected" tone="strong" />
-        <StatTile
-          label="Rating given"
-          value={customer.averageRating ?? "-"}
-          note={customer.averageRating ? "Average of their reviews" : "No reviews yet"}
-          tone="strong"
-        />
-        <StatTile
-          label="Guarantee claims"
-          value={t.claims}
-          note={`Customer since ${new Date(customer.firstBookingAt).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}`}
-        />
+      <div className="mb-4">
+        <StatStrip label="Totals">
+          <StatTile label="Bookings" value={t.bookings} note={`${t.completed} done · ${t.cancelled} cancelled`} />
+          <StatTile label="Paid" value={rupees(t.spent)} note="Cash collected" />
+          <StatTile label="Rating given" value={customer.averageRating ?? "-"} note={customer.averageRating ? "Average of their reviews" : "No reviews yet"} />
+          <StatTile
+            label="Guarantee claims"
+            value={t.claims}
+            note={`Customer since ${new Date(customer.firstBookingAt).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}`}
+          />
+        </StatStrip>
       </div>
 
-      <Panel title="Bookings" className="mb-3">
-        <ul className="grid gap-2">
+      <Panel title="Bookings" flush className="mb-4">
+        <ul className="divide-y">
           {customer.bookings.map((b) => (
             <li key={b.id}>
               <RowCard href={`/admin/bookings/${b.id}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-blue-700">
+                    <p className="text-sm font-semibold text-slate-900">
                       {friendlyDay(b.date)}, {b.time}
                     </p>
-                    <p className="truncate text-sm font-medium text-slate-900">
-                      {b.serviceType} <span className="font-normal text-slate-500">· {CATEGORY_LABELS[b.applianceCategory]}</span>
+                    <p className="truncate text-sm text-slate-900">
+                      {b.serviceType} <span className="font-normal text-slate-600">· {CATEGORY_LABELS[b.applianceCategory]}</span>
                     </p>
                   </div>
                   <AdminStatusBadge status={b.status} />
                 </div>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-0.5 text-sm text-slate-600">
                   {b.bookingRef} · {b.town}, {b.district} · {b.technicianName ?? "No technician"} ·{" "}
                   {b.isWarrantyRedo ? "Free re-service" : rupees(b.amountCollected ?? b.price)}
                   {b.rating ? ` · ${b.rating}★` : ""}

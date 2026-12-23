@@ -7,7 +7,7 @@ import { useAdmin } from "@/components/custom/admin/AdminContext";
 import { useApi, useSave } from "@/components/custom/data/useApi";
 import { asOptional, useZodForm } from "@/components/custom/data/useZodForm";
 import Field from "@/components/custom/admin/Field";
-import { EmptyState, ListSkeleton, PageTitle, Panel } from "@/components/custom/admin/ui";
+import { EmptyState, ListSkeleton, PageTitle, Panel, RowList } from "@/components/custom/admin/ui";
 import { ServiceAreaInputSchema } from "@/schema/serviceArea";
 import type { AdminAreaItem } from "@/lib/domain/serviceAreas";
 import type { StoreItem } from "@/lib/domain/stores";
@@ -65,14 +65,14 @@ export default function ServiceAreasPage() {
   const { send, saving: busy } = useSave({ fail: "Something went wrong", onDone: (_, message) => toast.success(message) });
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-4xl">
       <PageTitle
         title="Cities we serve"
         sub="Customers can book from any town or village inside an open city. Each open city also gets its own page on the website, and belongs to one store."
       />
 
       {isOwner && (
-        <Panel title="Add a city" className="mb-3">
+        <Panel title="Add a city" className="mb-4">
           <AddCity stores={stores} />
         </Panel>
       )}
@@ -82,17 +82,15 @@ export default function ServiceAreasPage() {
       ) : areas.length === 0 ? (
         <EmptyState title="No cities yet" text="Add a city to start taking bookings." />
       ) : (
-        <ul className="grid gap-2">
+        <RowList>
           {areas.map((a) => (
-            <li key={a.id} className="rounded-xl border bg-white p-3 shadow-sm">
+            <li key={a.id} className="px-4 py-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-slate-900">{a.district}</p>
-                  <p className="text-xs text-slate-500">{a.state}</p>
+                  <p className="text-sm font-semibold text-slate-900">{a.district}</p>
+                  <p className="text-sm text-slate-600">{a.state}</p>
                 </div>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${a.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}
-                >
+                <span className={`rounded px-2 py-0.5 text-xs font-medium ${a.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}>
                   {a.isActive ? "Open for bookings" : "Closed"}
                 </span>
               </div>
@@ -148,7 +146,7 @@ export default function ServiceAreasPage() {
               </div>
             </li>
           ))}
-        </ul>
+        </RowList>
       )}
     </div>
   );

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useApi, useSave } from "@/components/custom/data/useApi";
 import { useZodForm } from "@/components/custom/data/useZodForm";
 import Field, { FieldError } from "@/components/custom/admin/Field";
-import { Chips, EmptyState, ListSkeleton, PageTitle } from "@/components/custom/admin/ui";
+import { Chips, EmptyState, ListSkeleton, PageTitle, RowList } from "@/components/custom/admin/ui";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import type { AssignableTechnician } from "@/lib/domain/adminBookings";
 import { ApproveClaimSchema, RejectClaimSchema } from "@/schema/warranty";
@@ -107,35 +107,35 @@ function RejectForm({ claim, onClose }: { claim: ClaimItem; onClose: () => void 
 
 function ClaimCard({ claim }: { claim: ClaimItem }) {
   const [mode, setMode] = useState<"none" | "approve" | "reject">("none");
-  const STATUS_STYLE: Record<ClaimStatusValue, { edge: string; badge: string; label: string; Icon: React.ElementType }> = {
-    PENDING: { edge: "border-l-blue-700", badge: "bg-amber-100 text-amber-800", label: "Waiting", Icon: Clock },
-    APPROVED: { edge: "border-l-blue-300", badge: "bg-emerald-100 text-emerald-800", label: "Approved", Icon: ShieldCheck },
-    REJECTED: { edge: "border-l-slate-400", badge: "bg-slate-100 text-slate-700", label: "Declined", Icon: ShieldX },
+  const STATUS_STYLE: Record<ClaimStatusValue, { badge: string; label: string; Icon: React.ElementType }> = {
+    PENDING: { badge: "bg-amber-100 text-amber-800", label: "Waiting", Icon: Clock },
+    APPROVED: { badge: "bg-emerald-100 text-emerald-800", label: "Approved", Icon: ShieldCheck },
+    REJECTED: { badge: "bg-slate-100 text-slate-700", label: "Declined", Icon: ShieldX },
   };
   const st = STATUS_STYLE[claim.status];
 
   return (
-    <li className={`grid gap-2.5 rounded-xl border border-l-4 bg-white p-3 shadow-sm ${st.edge}`}>
+    <li className="grid gap-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-semibold text-slate-900">
+          <p className="text-sm font-semibold text-slate-900">
             {claim.serviceType}{" "}
-            <span className="font-normal text-slate-500">
+            <span className="font-normal text-slate-600">
               ({CATEGORY_LABELS[claim.applianceCategory]}, {claim.town})
             </span>
           </p>
-          <Link href={`/admin/bookings/${claim.originalBookingId}`} className="font-mono text-xs text-blue-700 hover:underline">
+          <Link href={`/admin/bookings/${claim.originalBookingId}`} className="text-sm text-blue-700 hover:underline">
             {claim.bookingRef}
           </Link>
         </div>
-        <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${st.badge}`}>
+        <span className={`inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 text-xs font-medium ${st.badge}`}>
           <st.Icon className="h-3 w-3" aria-hidden="true" /> {st.label}
         </span>
       </div>
 
       <p className="rounded-md bg-slate-50 p-2.5 text-sm">&ldquo;{claim.issueDescription}&rdquo;</p>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm lg:grid-cols-[auto_1fr_auto_1fr]">
         <dt className="text-muted-foreground">Customer</dt>
         <dd className="flex items-center gap-1.5">
           {claim.customerName}
@@ -164,7 +164,7 @@ function ClaimCard({ claim }: { claim: ClaimItem }) {
           <>
             <dt className="text-muted-foreground">Free re-service</dt>
             <dd>
-              <Link href={`/admin/bookings/${claim.freeBooking.id}`} className="font-mono text-blue-700 hover:underline">
+              <Link href={`/admin/bookings/${claim.freeBooking.id}`} className="text-blue-700 hover:underline">
                 {claim.freeBooking.bookingRef}
               </Link>
             </dd>
@@ -173,11 +173,11 @@ function ClaimCard({ claim }: { claim: ClaimItem }) {
       </dl>
 
       {claim.status === "PENDING" && mode === "none" && (
-        <div className="flex gap-2 border-t pt-2.5">
-          <Button size="sm" className="flex-1" onClick={() => setMode("approve")}>
+        <div className="flex gap-2">
+          <Button size="sm" onClick={() => setMode("approve")}>
             Approve
           </Button>
-          <Button size="sm" variant="outline" className="flex-1" onClick={() => setMode("reject")}>
+          <Button size="sm" variant="outline" onClick={() => setMode("reject")}>
             Decline
           </Button>
         </div>
@@ -194,21 +194,23 @@ export default function WarrantyPage() {
   const { data: claims } = useApi<ClaimItem[]>(`/api/admin/warranty-claims?status=${filter}`, { fail: "Could not load claims" });
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-3">
+    <div className="max-w-4xl">
       <PageTitle title="Guarantee claims" sub="A free re-service, requested from the customer's tracking page" />
 
-      <Chips label="Status" value={filter} onChange={setFilter} options={FILTERS.map((f) => ({ key: f.key, label: f.label }))} />
+      <div className="mb-3">
+        <Chips look="tabs" label="Status" value={filter} onChange={setFilter} options={FILTERS.map((f) => ({ key: f.key, label: f.label }))} />
+      </div>
 
       {!claims ? (
         <ListSkeleton rows={3} />
       ) : claims.length === 0 ? (
         <EmptyState title="No claims here" text={filter === "PENDING" ? "New guarantee claims will show up here first." : "Try another status."} />
       ) : (
-        <ul className="grid gap-2.5">
+        <RowList>
           {claims.map((c) => (
             <ClaimCard key={c.id} claim={c} />
           ))}
-        </ul>
+        </RowList>
       )}
     </div>
   );

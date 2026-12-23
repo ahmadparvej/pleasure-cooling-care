@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import Field, { FieldError } from "@/components/custom/admin/Field";
 import { useSave } from "@/components/custom/data/useApi";
 import { asNumber, useZodForm } from "@/components/custom/data/useZodForm";
-import { PageTitle, Panel } from "@/components/custom/admin/ui";
+import { ActionBar, PageTitle, Panel } from "@/components/custom/admin/ui";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, SERVICE_TYPE_SUGGESTIONS, SUB_TYPES, type ApplianceCategoryValue } from "@/constants/appliances";
 import { ServiceCreateSchema, ServiceInputSchema } from "@/schema/service";
 import type { ServiceItem } from "@/types/service";
@@ -100,7 +100,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
   const previewBullets = bullets.map((b) => b.trim()).filter(Boolean);
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-2xl pb-20" noValidate>
+    <form onSubmit={submit} className="max-w-3xl pb-20" noValidate>
       <button type="button" onClick={cancel} className="mb-1 inline-flex items-center gap-1 text-sm text-blue-700">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Services
       </button>
@@ -109,7 +109,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
         sub={copyOf ? `Copied from ${copyOf.serviceType} (${copyOf.applianceSubType}). Choose the type it is for.` : undefined}
       />
 
-      <div className="grid gap-3">
+      <div className="grid gap-4">
         <Panel title="What it is">
           <div className="grid gap-3">
             <Field id="appliance" label="Appliance">
@@ -139,7 +139,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggleSubType(t)}
-                      className={`min-h-[40px] rounded-full border px-3 text-sm font-medium ${on ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}
+                      className={`min-h-[40px] rounded-md border px-3 text-sm font-medium ${on ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}
                     >
                       {t}
                     </button>
@@ -156,7 +156,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
                     key={s}
                     type="button"
                     onClick={() => change("serviceType", s)}
-                    className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-200"
+                    className="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-200"
                   >
                     {s}
                   </button>
@@ -167,7 +167,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
         </Panel>
 
         <Panel title="Price and guarantee">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid items-start gap-3 sm:grid-cols-2">
             <Field id="price" label="Price (₹)" error={form.error("price")}>
               <Input type="number" inputMode="numeric" min={0} className="h-11" onFocus={(e) => e.target.select()} {...form.bind("price", "price", asNumber)} />
             </Field>
@@ -191,7 +191,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
                     key={d}
                     type="button"
                     onClick={() => change("warrantyDurationDays", d)}
-                    className={`rounded-full px-2.5 py-1 text-xs ${days === d ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700"}`}
+                    className={`rounded-md px-2.5 py-1 text-xs ${days === d ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700"}`}
                   >
                     {d === 0 ? "None" : `${d} days`}
                   </button>
@@ -225,7 +225,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
                   type="button"
                   aria-label={`Remove point ${i + 1}`}
                   onClick={() => change("desc", bullets.length === 1 ? [""] : bullets.filter((_, at) => at !== i))}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-slate-500"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-slate-600"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -265,8 +265,8 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
                   </Button>
                 )}
               </div>
-              <p className="text-[11px] text-slate-500">JPG, PNG or WebP, up to 2 MB. Without a photo the standard one is used.</p>
-              <button type="button" className="justify-self-start text-[11px] text-blue-700 underline" onClick={() => setUseLink((v) => !v)}>
+              <p className="text-xs text-slate-600">JPG, PNG or WebP, up to 2 MB. Without a photo the standard one is used.</p>
+              <button type="button" className="justify-self-start text-xs text-blue-700 underline" onClick={() => setUseLink((v) => !v)}>
                 {useLink ? "Hide link box" : "Use a link instead"}
               </button>
               {useLink && (
@@ -283,7 +283,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
           <label className="flex min-h-[44px] items-center justify-between gap-3 text-sm">
             <span>
               <span className="font-medium">{isActive ? "Shown on the website and open for bookings" : "Hidden from the website"}</span>
-              <span className="block text-xs text-slate-500">Hide a service you do not offer for now. You can show it again any time.</span>
+              <span className="block text-xs text-slate-600">Hide a service you do not offer for now. You can show it again any time.</span>
             </span>
             <button
               type="button"
@@ -302,7 +302,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
           <div className="flex gap-3 rounded-lg border p-3">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">
-                {name || "Service name"} <span className="text-xs font-normal text-slate-500">({subTypes.join(" / ") || "type"})</span>
+                {name || "Service name"} <span className="text-xs font-normal text-slate-600">({subTypes.join(" / ") || "type"})</span>
               </p>
               <p className="text-sm font-semibold text-slate-900">₹ {price || 0}</p>
               {days > 0 && (
@@ -310,7 +310,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> {days}-day guarantee
                 </p>
               )}
-              <ul className="mt-1 list-disc pl-4 text-[11px] italic text-slate-600">
+              <ul className="mt-1 list-disc pl-4 text-xs italic text-slate-600">
                 {previewBullets.map((b, i) => (
                   <li key={i}>{b}</li>
                 ))}
@@ -334,13 +334,13 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
                 <Trash2 className="mr-1 h-4 w-4" aria-hidden="true" /> Delete
               </Button>
             </div>
-            <p className="mt-2 text-[11px] text-slate-500">A service that already has bookings cannot be deleted. Hide it instead.</p>
+            <p className="mt-2 text-xs text-slate-600">A service that already has bookings cannot be deleted. Hide it instead.</p>
           </Panel>
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-30 border-t bg-white p-2 shadow-lg md:bottom-0 md:left-60">
-        <div className="mx-auto flex max-w-2xl gap-2">
+      <ActionBar>
+        <div className="flex max-w-3xl gap-2">
           <Button type="button" variant="outline" className="h-11 flex-1" onClick={cancel} disabled={saving}>
             Cancel
           </Button>
@@ -348,7 +348,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
             {saving ? "Saving..." : editing ? "Save changes" : subTypes.length > 1 ? `Create ${subTypes.length} services` : "Create service"}
           </Button>
         </div>
-      </div>
+      </ActionBar>
     </form>
   );
 }

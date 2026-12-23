@@ -164,13 +164,22 @@ describe("a co-admin stays inside their own store", () => {
 });
 
 describe("logins", () => {
-    test("a switched-off co-admin is out at once, and a changed PIN ends the technician's session", async () => {
+    test("a new password or switching off ends a co-admin's login at once, and a changed PIN ends the technician's session", async () => {
         const store = await db.store.findFirstOrThrow({ where: { isMain: false } });
         const who = { email: `temp${Date.now()}@example.com`, password: "Temporary#1" };
         const made = await owner("POST", "/api/admin/co-admins", { name: "Temp Person", storeId: store.id, ...who });
+        const change = (body: object) => owner("PUT", `/api/admin/co-admins/${made.json.data.id}`, { name: "Temp Person", storeId: store.id, ...body });
+        const old = await signIn(who);
+        expect((await old("GET", "/api/admin/me")).code).toBe(200);
+        expect((await change({ isActive: true })).code).toBe(200);
+        expect((await old("GET", "/api/admin/me")).code, "other changes keep the login").toBe(200);
+        expect((await change({ isActive: true, newPassword: "Temporary#2" })).code).toBe(200);
+        expect((await old("GET", "/api/admin/me")).code).toBe(401);
+        expect((await call("POST", "/api/users/login", who)).json.status).toBe("failed");
+        who.password = "Temporary#2";
         const temp = await signIn(who);
         expect((await temp("GET", "/api/admin/me")).code).toBe(200);
-        await owner("PUT", `/api/admin/co-admins/${made.json.data.id}`, { name: "Temp Person", isActive: false, storeId: store.id });
+        await change({ isActive: false });
         expect((await temp("GET", "/api/admin/me")).code).toBe(401);
         expect((await call("POST", "/api/users/login", who)).json.status).toBe("failed");
 

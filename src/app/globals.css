@@ -134,6 +134,10 @@
 }
 
 @layer components {
+  /* The same thin border as a typing box. The forms plugin gives drop-downs a dark one. */
+  select {
+    border-color: hsl(var(--input));
+  }
   /* Small controls that look the same but can be hit with a thumb. */
   .tap {
     position: relative;

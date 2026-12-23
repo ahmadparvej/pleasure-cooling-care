@@ -2,12 +2,12 @@
 import React, { use } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Ban, CalendarOff, Pencil, Phone, ShieldCheck, Star } from "lucide-react";
+import { Ban, CalendarOff, Pencil, Phone, Star } from "lucide-react";
 import { MdWhatsapp } from "react-icons/md";
 import { Button } from "@/components/ui/button";
 import { useAdmin } from "@/components/custom/admin/AdminContext";
 import AdminStatusBadge from "@/components/custom/admin/AdminStatusBadge";
-import { EmptyState, ListSkeleton, PageTitle, Panel, RowCard, StatTile } from "@/components/custom/admin/ui";
+import { EmptyState, ListSkeleton, PageTitle, Panel, RowCard, StatStrip, StatTile } from "@/components/custom/admin/ui";
 import { useApi } from "@/components/custom/data/useApi";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import { CATEGORY_LABELS } from "@/constants/appliances";
@@ -27,16 +27,16 @@ function JobRow({ j }: { j: ProfileJob }) {
     <RowCard href={`/admin/bookings/${j.id}`} tone={j.reassignRequested ? "alert" : undefined}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-blue-700">
+          <p className="text-sm font-semibold text-slate-900">
             {friendlyDay(j.date)}, {j.time}
           </p>
-          <p className="text-sm font-medium leading-tight text-slate-900">
-            {j.serviceType} <span className="font-normal text-slate-500">· {CATEGORY_LABELS[j.applianceCategory]}</span>
+          <p className="text-sm text-slate-900">
+            {j.serviceType} <span className="font-normal text-slate-600">· {CATEGORY_LABELS[j.applianceCategory]}</span>
           </p>
         </div>
         <AdminStatusBadge status={j.status} />
       </div>
-      <p className="mt-1 text-xs text-slate-600">
+      <p className="mt-0.5 text-sm text-slate-600">
         {j.customerName} · {j.town} · {j.bookingRef} · {rupees(j.amountCollected ?? j.price)}
       </p>
       {j.reassignRequested && <p className="mt-1 text-xs font-semibold text-red-700">Cannot attend. Needs someone else.</p>}
@@ -56,14 +56,10 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
   const s = data.stats;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-4xl">
       <PageTitle
         title={t.name}
-        sub={
-          <Link href="/admin/technicians" className="text-blue-700 underline">
-            Team
-          </Link>
-        }
+        back={{ href: "/admin/technicians", label: "Team" }}
         action={
           <Button asChild size="sm" variant="outline">
             <Link href={`/admin/technicians/${t.id}/edit`}>
@@ -73,7 +69,7 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
         }
       />
 
-      <div className="mb-3 flex items-center gap-3 rounded-xl border bg-white p-3 shadow-sm">
+      <div className="mb-4 flex items-center gap-3 rounded-lg border bg-white p-3">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border bg-slate-100">
           {t.photo ? (
             <Image src={t.photo} alt="" fill sizes="64px" className="object-cover" unoptimized />
@@ -89,22 +85,22 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
               {t.ratingCount > 0 ? `${t.averageRating.toFixed(1)} (${t.ratingCount})` : "No ratings yet"}
             </span>
             <span
-              className={`rounded-full px-2 py-0.5 text-xs font-medium ${t.isLocked ? "bg-red-100 text-red-800" : t.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}
+              className={`rounded px-1.5 py-0.5 text-xs font-medium ${t.isLocked ? "bg-red-100 text-red-800" : t.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}
             >
               {t.isLocked ? "Locked" : t.isActive ? "Active" : "Inactive"}
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-1 text-sm text-slate-600">
             {me?.isOwner && <strong className="font-medium text-slate-800">{t.storeName} · </strong>}
             {t.specializations.map((c) => CATEGORY_LABELS[c]).join(", ") || "No appliances set"}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-sm text-slate-600">
             {t.phone} · {t.workEmail}
           </p>
         </div>
       </div>
 
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         <Button asChild variant="outline" size="sm">
           <a href={`tel:+91${t.phone}`}>
             <Phone className="mr-1.5 h-4 w-4" aria-hidden="true" /> Call
@@ -120,21 +116,22 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
         </Button>
       </div>
 
-      <div className="mb-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <StatTile label="Jobs done" value={s.jobsDone} note={`${s.openJobs} open now`} Icon={ShieldCheck} tone="strong" />
-        <StatTile label="This month" value={s.monthJobs} note={`${rupees(s.monthCollected)} collected`} tone="strong" />
-        <StatTile label="Commission" value={rupees(s.monthCommission)} note="This month" />
-        <StatTile
-          label={s.balance > 0 ? "Owes the store" : "Balance"}
-          value={rupees(Math.abs(s.balance))}
-          note={s.balance > 0 ? "Still to pay in" : s.balance < 0 ? "Store owes them" : "Settled"}
-          tone={s.balance > 0 ? "strong" : "plain"}
-          href={`/admin/finance/technicians/${t.id}`}
-        />
+      <div className="mb-4">
+        <StatStrip label="Numbers">
+          <StatTile label="Jobs done" value={s.jobsDone} note={`${s.openJobs} open now`} />
+          <StatTile label="This month" value={s.monthJobs} note={`${rupees(s.monthCollected)} collected`} />
+          <StatTile label="Commission" value={rupees(s.monthCommission)} note="This month" />
+          <StatTile
+            label={s.balance > 0 ? "Owes the store" : "Balance"}
+            value={rupees(Math.abs(s.balance))}
+            note={s.balance > 0 ? "Still to pay in" : s.balance < 0 ? "Store owes them" : "Settled"}
+            href={`/admin/finance/technicians/${t.id}`}
+          />
+        </StatStrip>
       </div>
 
       {data.offDays.length > 0 && (
-        <div className="mb-3 flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
           <CalendarOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>
             <strong>Not available:</strong> {data.offDays.map((d) => friendlyDay(d)).join(", ")}
@@ -142,11 +139,11 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
         </div>
       )}
 
-      <Panel title={`Coming up (${data.upcoming.length})`} className="mb-3">
+      <Panel title={`Coming up (${data.upcoming.length})`} flush className="mb-4">
         {data.upcoming.length === 0 ? (
-          <EmptyState title="No open jobs" />
+          <EmptyState inside title="No open jobs" />
         ) : (
-          <div className="grid gap-2">
+          <div className="divide-y">
             {data.upcoming.map((j) => (
               <JobRow key={j.id} j={j} />
             ))}
@@ -154,11 +151,11 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
         )}
       </Panel>
 
-      <Panel title="Recent jobs" className="mb-3">
+      <Panel title="Recent jobs" flush className="mb-4">
         {data.recent.length === 0 ? (
-          <EmptyState title="No finished jobs yet" />
+          <EmptyState inside title="No finished jobs yet" />
         ) : (
-          <div className="grid gap-2">
+          <div className="divide-y">
             {data.recent.map((j) => (
               <JobRow key={j.id} j={j} />
             ))}
@@ -166,22 +163,22 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
         )}
       </Panel>
 
-      <Panel title="Reviews" className="mb-3">
+      <Panel title="Reviews" flush className="mb-4">
         {data.reviews.length === 0 ? (
-          <EmptyState title="No reviews yet" />
+          <EmptyState inside title="No reviews yet" />
         ) : (
-          <ul className="grid gap-2">
+          <ul className="divide-y">
             {data.reviews.map((r) => (
-              <li key={r.id} className={`rounded-lg border p-2.5 ${r.isPublic ? "" : "bg-slate-50"}`}>
+              <li key={r.id} className={`px-4 py-3 ${r.isPublic ? "" : "bg-slate-50"}`}>
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-amber-500" aria-label={`${r.rating} out of 5`}>
                     {"★".repeat(r.rating)}
                     {"☆".repeat(5 - r.rating)}
                   </span>
-                  <span className="text-slate-500">{r.date}</span>
+                  <span className="text-slate-600">{friendlyDay(r.date)}</span>
                 </div>
                 {r.comment && <p className="mt-1 text-sm">{r.comment}</p>}
-                <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+                <p className="mt-1 flex items-center gap-1 text-xs text-slate-600">
                   {r.customerName} · {r.serviceType}
                   {!r.isPublic && (
                     <span className="inline-flex items-center gap-0.5 text-red-700">
@@ -195,7 +192,7 @@ export default function TechnicianProfilePage(props: { params: Promise<{ id: str
         )}
       </Panel>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         ID document: {data.hasIdProof ? "on file" : "not added"}. Districts: {t.serviceAreaIds.length ? "set" : "none"}. Joined{" "}
         {new Date(t.joinedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}.
       </p>

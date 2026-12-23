@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcryptjs from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { db } from "@/lib/db";
-import { ADMIN_COOKIE } from "@/helpers/getDataFromToken";
+import { ADMIN_COOKIE, passwordVersionOf } from "@/helpers/getDataFromToken";
 import { clearRateLimit, isRateLimited } from "@/helpers/rateLimit";
 import { getClientIp } from "@/helpers/clientIp";
 import { serverError } from "@/helpers/respond";
@@ -44,6 +44,7 @@ export async function POST(request: NextRequest) {
         const tokenPayload = {
             id: existingUser.id,
             email: existingUser.email,
+            pv: passwordVersionOf(existingUser.password),
         };
 
         const token = jwt.sign(tokenPayload, process.env.SECRET_TOKEN!, { expiresIn: "1d" });

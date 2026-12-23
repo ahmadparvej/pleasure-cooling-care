@@ -7,7 +7,7 @@ export default function Field({
   error,
   hint,
   labelClass = "text-xs font-medium text-slate-700",
-  hintClass = "text-[11px] text-slate-500",
+  hintClass = "text-xs text-slate-600",
   className = "gap-1",
   children,
 }: {

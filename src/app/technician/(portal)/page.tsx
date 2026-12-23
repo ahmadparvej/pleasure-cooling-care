@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AvailabilityCard from "@/components/custom/technician/AvailabilityCard";
 import JobStatusBadge from "@/components/custom/technician/JobStatusBadge";
+import Waiting from "@/components/custom/data/Waiting";
 import { useApi } from "@/components/custom/data/useApi";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 import CategoryTabs from "@/components/custom/CategoryTabs";
@@ -37,7 +38,11 @@ export default function JobsPage() {
   }, [jobs, tab]);
 
   if (!jobs || !tab) {
-    return <p className="py-10 text-center text-muted-foreground">Loading your jobs...</p>;
+    return (
+      <Waiting>
+        <p className="py-10 text-center text-muted-foreground">Loading your jobs...</p>
+      </Waiting>
+    );
   }
 
   const list = jobs[tab].filter((job) => category === "all" || job.applianceCategory === category);
