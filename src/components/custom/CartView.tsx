@@ -34,7 +34,7 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
   const atCap = totalCount >= MAX_TOTAL_UNITS;
 
   return (
-    <div className="px-3 pb-4 sm:px-6 lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-8">
+    <div className="px-3 sm:px-6 lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-8">
       <div>
         <ul className="grid gap-2.5">
           {resolved.map(({ line, service }) => (

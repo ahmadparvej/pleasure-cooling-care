@@ -82,8 +82,8 @@ export default async function CategoryPage({ params }: Props) {
         ])}
       />
 
-      <main>
-        <section className="page py-8 lg:pt-12">
+      <main className="sections">
+        <section className="page">
           <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground mb-3">
             <Link href="/home" className="hover:underline">
               Home
@@ -94,21 +94,21 @@ export default async function CategoryPage({ params }: Props) {
             </Link>{" "}
             / <span>{CATEGORY_LABELS[category]}</span>
           </nav>
-          <h1 className="text-3xl lg:text-4xl font-bold text-gray-800 mb-3">
+          <h1 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-3">
             {content.heading} repair &amp; installation in {area.district}
           </h1>
           <p className="max-w-3xl text-muted-foreground leading-relaxed lg:text-lg">{content.intro(area.district)}</p>
         </section>
 
-        <section aria-labelledby="services-heading" className="page py-2">
-          <h2 id="services-heading" className="text-2xl font-bold text-primary text-center mb-6">
+        <section aria-labelledby="services-heading" className="page">
+          <h2 id="services-heading" className="section-title mb-4">
             {CATEGORY_LABELS[category]} services and prices
           </h2>
           <ServiceCard services={categoryServices} ratings={reviewsData.byService} />
         </section>
 
-        <section aria-labelledby="problems-heading" className="page py-8">
-          <h2 id="problems-heading" className="text-2xl font-bold text-gray-800 mb-3">
+        <section aria-labelledby="problems-heading" className="page">
+          <h2 id="problems-heading" className="section-title mb-4">
             {content.problemsTitle}
           </h2>
           <ul className="list-disc pl-5 grid gap-1 text-muted-foreground sm:grid-cols-2 lg:grid-cols-3">
@@ -118,8 +118,8 @@ export default async function CategoryPage({ params }: Props) {
           </ul>
         </section>
 
-        <section aria-labelledby="how-heading" className="page pb-6">
-          <h2 id="how-heading" className="text-2xl font-bold text-gray-800 mb-4">
+        <section aria-labelledby="how-heading" className="page">
+          <h2 id="how-heading" className="section-title mb-4">
             How it works
           </h2>
           <ol className="grid gap-3 sm:grid-cols-3">
@@ -136,10 +136,9 @@ export default async function CategoryPage({ params }: Props) {
         <ReviewsSection reviews={categoryReviews} heading={`${CATEGORY_LABELS[category]} customer reviews`} />
         <FaqList faqs={faqs} />
         <CoverageLinks areas={areas} services={services} excludeAreaId={area.id} heading="Also serving" />
+        <BookingForm services={services} areas={areas} defaultCategory={category} defaultAreaId={area.id} />
+        <Contact />
       </main>
-
-      <BookingForm services={services} areas={areas} defaultCategory={category} defaultAreaId={area.id} />
-      <Contact />
       <Footer />
     </div>
   );

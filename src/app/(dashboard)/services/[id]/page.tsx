@@ -79,7 +79,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
 
   return (
     <>
-      <main>
+      <main className="sections">
         <JsonLd
           data={breadcrumbJsonLd([
             { name: "Home", path: "/home" },
@@ -89,7 +89,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
         />
         <JsonLd data={faqJsonLd(faqs)} />
 
-        <div className="mx-auto max-w-xl px-3 py-5 sm:px-4 lg:max-w-6xl lg:px-8 lg:py-8">
+        <div className="mx-auto w-full max-w-xl px-3 sm:px-4 lg:max-w-6xl lg:px-8">
           <nav aria-label="Breadcrumb" className="mb-3 text-xs text-muted-foreground">
             <Link href="/home" className="hover:underline">
               Home
@@ -157,12 +157,12 @@ export default async function ServiceDetailsPage({ params }: Props) {
           </div>
         </div>
 
-        <div className="mx-auto grid max-w-xl gap-8 px-3 py-6 sm:px-4 lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-10 lg:px-8">
+        <div className="mx-auto grid w-full max-w-xl gap-8 px-3 sm:px-4 lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-10 lg:px-8">
           <section aria-labelledby="process-heading">
-            <h2 id="process-heading" className="text-2xl font-bold text-slate-900">
+            <h2 id="process-heading" className="section-title">
               Our process
             </h2>
-            <ol className="mt-5">
+            <ol className="mt-4">
               {steps.map((step, i) => (
                 <li key={step.title} className="relative flex gap-4 pb-6 last:pb-0">
                   {i < steps.length - 1 && <span className="absolute bottom-1 left-[13px] top-8 w-0.5 bg-slate-200" aria-hidden="true" />}
@@ -205,10 +205,10 @@ export default async function ServiceDetailsPage({ params }: Props) {
               </section>
             )}
             <section aria-labelledby="need-heading">
-              <h2 id="need-heading" className="text-lg font-bold text-slate-900">
+              <h2 id="need-heading" className="section-title">
                 What we&apos;ll need from you
               </h2>
-              <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+              <div className={`mt-4 grid gap-2 text-center ${isWallMounted ? "grid-cols-3" : "grid-cols-2"}`}>
                 <div className="rounded-xl border border-slate-100 bg-white p-3">
                   <Plug className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
                   <p className="mt-1 text-xs text-slate-700">Power point access</p>

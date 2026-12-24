@@ -215,10 +215,11 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
         ))}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="co-name" label="Full name" error={errors.customerName?.message}>
-            <Input id="co-name" autoComplete="name" {...register("customerName")} />
+            <Input className="h-11" id="co-name" autoComplete="name" {...register("customerName")} />
           </Field>
           <Field id="co-mobile" label="Mobile number" error={errors.mobile?.message}>
             <Input
+              className="h-11"
               id="co-mobile"
               type="tel"
               inputMode="numeric"
@@ -231,7 +232,7 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
 
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="co-date" label="Date" error={errors.date?.message}>
-            <Input id="co-date" type="date" min={today} max={maxDate} {...register("date")} />
+            <Input className="h-11" id="co-date" type="date" min={today} max={maxDate} {...register("date")} />
           </Field>
           <Field id="co-time" label="Time" error={errors.time?.message}>
             <select id="co-time" className={selectClass} {...register("time")}>
@@ -257,16 +258,16 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
             </select>
           </Field>
           <Field id="co-town" label="Town / village" error={errors.town?.message}>
-            <Input id="co-town" autoComplete="address-level2" {...register("town")} />
+            <Input className="h-11" id="co-town" autoComplete="address-level2" {...register("town")} />
           </Field>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="co-pincode" label="Pincode" error={errors.pincode?.message}>
-            <Input id="co-pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} {...register("pincode")} />
+            <Input className="h-11" id="co-pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} {...register("pincode")} />
           </Field>
           <Field id="co-street" label="Street / nearby location" error={errors.streetAddress?.message}>
-            <Input id="co-street" autoComplete="street-address" {...register("streetAddress")} />
+            <Input className="h-11" id="co-street" autoComplete="street-address" {...register("streetAddress")} />
           </Field>
         </div>
 

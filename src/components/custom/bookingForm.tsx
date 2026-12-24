@@ -241,8 +241,8 @@ export default function BookingForm({
   return (
     <section id="bookingForm" aria-labelledby="booking-heading">
       {TURNSTILE_SITE_KEY && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" async defer />}
-      <div className="px-3 py-6 pt-20 text-white bg-blue-800">
-        <h2 id="booking-heading" className="mx-auto max-w-3xl text-lg font-semibold sm:px-3 lg:text-2xl">
+      <div className="px-3 py-8 text-white bg-blue-800 lg:py-12">
+        <h2 id="booking-heading" className="mx-auto max-w-3xl text-xl font-bold sm:px-3 lg:text-2xl">
           Fill out form to book service now
         </h2>
 
@@ -255,7 +255,7 @@ export default function BookingForm({
               setPending(values);
             })}
             noValidate
-            className="mx-auto mt-3 grid max-w-3xl gap-3 sm:px-3"
+            className="mx-auto mt-4 grid max-w-3xl gap-3 sm:px-3"
           >
             <div className="grid gap-3 sm:grid-cols-2">
               <Field id="bf-category" label="Appliance" error={errors.applianceCategory?.message}>

@@ -3,8 +3,8 @@ import { SERVICED_BRANDS } from "@/constants/brands";
 
 export default function BrandsStrip() {
   return (
-    <section aria-labelledby="brands-heading" className="page py-8">
-      <h2 id="brands-heading" className="mb-4 text-center text-2xl font-bold text-slate-900">
+    <section aria-labelledby="brands-heading" className="page">
+      <h2 id="brands-heading" className="section-title mb-4 text-center">
         We service all major brands
       </h2>
       <ul className="mx-auto flex max-w-2xl lg:max-w-none flex-wrap items-center justify-center gap-2">

@@ -248,8 +248,8 @@ export default function TrackPage() {
 
   return (
     <>
-      <main className="page-read py-8 lg:py-12 min-h-[70vh]">
-        <h1 className="text-2xl font-bold text-gray-800 mb-1">Track your booking</h1>
+      <main className="page-read py-6 lg:py-10 min-h-[70vh]">
+        <h1 className="text-2xl font-bold text-slate-900 mb-1">Track your booking</h1>
         <p className="text-sm text-muted-foreground mb-5">Enter the mobile number you used while booking.</p>
 
         <form onSubmit={onSubmit} noValidate className="flex gap-2 mb-6">

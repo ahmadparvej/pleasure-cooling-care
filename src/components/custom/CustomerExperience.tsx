@@ -28,7 +28,7 @@ export default function CustomerExperience({
 }) {
   return (
     <section aria-labelledby="experience-heading" className="bg-slate-50 py-8 lg:py-12">
-      <h2 id="experience-heading" className="mb-5 text-center text-2xl font-bold text-slate-900">
+      <h2 id="experience-heading" className="section-title mb-4 text-center">
         Trusted by customers near you
       </h2>
       <div className="page grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -43,7 +43,7 @@ export default function CustomerExperience({
       </div>
 
       {reviews.length > 0 ? (
-        <div className="mt-6">
+        <div className="mt-8 lg:mt-12">
           <ReviewsSection reviews={reviews} summary={summary} heading="What our customers say" />
         </div>
       ) : (

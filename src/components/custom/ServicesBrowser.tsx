@@ -17,11 +17,11 @@ export default function ServicesBrowser({ services, ratings }: { services: Servi
   }, [services, category]);
 
   return (
-    <div>
+    <>
       <CategoryGrid services={services} value={category} onChange={setCategory} />
 
-      <section id="services" aria-labelledby="services-heading" className="page py-3">
-        <h2 id="services-heading" className="mb-3 text-lg font-bold text-primary sm:text-xl lg:text-2xl">
+      <section id="services" aria-labelledby="services-heading" className="page scroll-mt-4">
+        <h2 id="services-heading" className="section-title mb-4">
           {category !== "all" ? `${filtered.length} matching ${filtered.length === 1 ? "service" : "services"}` : "Services"}
         </h2>
         {filtered.length === 0 ? (
@@ -36,6 +36,6 @@ export default function ServicesBrowser({ services, ratings }: { services: Servi
           <ServiceCard services={filtered} ratings={ratings} />
         )}
       </section>
-    </div>
+    </>
   );
 }

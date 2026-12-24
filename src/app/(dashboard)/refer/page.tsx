@@ -24,7 +24,7 @@ const STEPS = [
 export default function ReferPage() {
   return (
     <>
-      <main className="page-read py-10 sm:py-14 lg:min-h-[65vh]">
+      <main className="page-read py-6 lg:py-10 lg:min-h-[65vh]">
         <h1 className="mb-2 text-center text-3xl font-bold text-slate-900">Refer and earn</h1>
         <p className="mb-8 text-center text-muted-foreground">
           Refer a friend or family member and you will both save on your next service. We are still working out the details.

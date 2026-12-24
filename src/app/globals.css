@@ -171,6 +171,13 @@
   .page-read {
     @apply mx-auto w-full max-w-3xl px-3 sm:px-6;
   }
+  /* The customer site: this alone sets the space above, below and between sections, so it is the same on every page. */
+  .sections {
+    @apply flex flex-col gap-8 py-6 lg:gap-12 lg:py-10;
+  }
+  .section-title {
+    @apply text-xl font-bold text-slate-900 lg:text-2xl;
+  }
   .admin-width {
     @apply mx-auto w-full max-w-7xl 2xl:max-w-[96rem];
   }

@@ -15,9 +15,9 @@ import type { ServiceItem } from "@/types/service";
 // area, so a longer name like "Washing Machine" never makes its tile taller than the others.
 export default function CategoryGrid({ services, value, onChange }: { services: ServiceItem[]; value: CategoryFilter; onChange: (v: CategoryFilter) => void }) {
   return (
-    <section aria-labelledby="category-heading" className="page py-5 lg:py-8">
+    <section aria-labelledby="category-heading" className="page">
       <div className="mx-auto flex max-w-xl lg:max-w-none items-center justify-between">
-        <h2 id="category-heading" className="text-lg font-bold text-blue-950 sm:text-xl lg:text-2xl">
+        <h2 id="category-heading" className="section-title">
           What do you need help with?
         </h2>
         <button
@@ -32,7 +32,7 @@ export default function CategoryGrid({ services, value, onChange }: { services: 
         </button>
       </div>
 
-      <div className="mx-auto mt-3 grid max-w-xl grid-cols-3 gap-2 sm:gap-3 lg:max-w-none lg:grid-cols-6">
+      <div className="mx-auto mt-4 grid max-w-xl grid-cols-3 gap-2 sm:gap-3 lg:max-w-none lg:grid-cols-6">
         {APPLIANCE_CATEGORIES.map((c) => {
           const active = value === c;
           return (

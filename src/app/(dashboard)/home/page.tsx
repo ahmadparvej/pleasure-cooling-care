@@ -35,7 +35,7 @@ const Home = async () => {
 
   return (
     <div>
-      <main>
+      <main className="sections pt-0 lg:pt-0">
         <JsonLd data={localBusinessJsonLd(areas, reviews)} />
         <HeroSection areas={areas} />
         <ServicesBrowser services={services} ratings={reviews.byService} />

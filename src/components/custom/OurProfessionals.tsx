@@ -20,11 +20,11 @@ export default function OurProfessionals({ technicians }: { technicians: PublicT
   if (technicians.length === 0) return null;
 
   return (
-    <section aria-labelledby="professionals-heading" className="page py-8">
-      <h2 id="professionals-heading" className="mb-1 text-center text-2xl font-bold text-slate-900">
+    <section aria-labelledby="professionals-heading" className="page">
+      <h2 id="professionals-heading" className="section-title mb-1 text-center">
         Meet our professionals
       </h2>
-      <p className="mb-5 text-center text-sm text-muted-foreground">Background-verified technicians. {TEAM.short}.</p>
+      <p className="mb-4 text-center text-sm text-muted-foreground">Background-verified technicians. {TEAM.short}.</p>
       <div className="mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
         {technicians.map((t) => (
           <div key={t.id} className="flex flex-col items-center rounded-2xl border border-slate-100 bg-white p-3 text-center shadow-sm">

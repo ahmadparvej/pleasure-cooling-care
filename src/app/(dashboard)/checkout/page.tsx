@@ -11,12 +11,12 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const [services, areas] = await Promise.all([getStorefrontServices(), getStorefrontAreas()]);
   return (
-    <main className="mx-auto max-w-2xl lg:min-h-[70vh] lg:max-w-6xl lg:px-2 lg:py-6">
-      <h1 className="px-3 pb-2 pt-4 text-xl font-bold text-slate-900 sm:px-6 lg:pb-4 lg:text-2xl">Checkout</h1>
+    <main className="mx-auto max-w-2xl py-6 lg:min-h-[70vh] lg:max-w-6xl lg:px-2 lg:py-10">
+      <h1 className="px-3 pb-4 text-xl font-bold text-slate-900 sm:px-6 lg:text-2xl">Checkout</h1>
       <CheckoutForm services={services} areas={areas} />
       {/* Always rendered (not gated on the cart being loaded) so this notice is present regardless of
           client-side cart state. */}
-      <p className="px-3 pb-6 text-center text-xs text-muted-foreground sm:px-6 lg:text-left">
+      <p className="px-3 text-center text-xs text-muted-foreground sm:px-6 lg:text-left">
         By booking you agree to our{" "}
         <Link href="/terms" className="text-blue-700 underline">
           Terms

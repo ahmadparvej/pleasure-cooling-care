@@ -59,23 +59,23 @@ export default async function DistrictPage({ params }: Props) {
         ])}
       />
 
-      <main>
-        <section className="page py-8 lg:pt-12">
+      <main className="sections">
+        <section className="page">
           <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground mb-3">
             <Link href="/home" className="hover:underline">
               Home
             </Link>{" "}
             / <span>{area.district}</span>
           </nav>
-          <h1 className="text-3xl lg:text-4xl font-bold text-gray-800 mb-3">Home appliance repair &amp; installation in {area.district}</h1>
+          <h1 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-3">Home appliance repair &amp; installation in {area.district}</h1>
           <p className="max-w-3xl text-muted-foreground leading-relaxed lg:text-lg">
             Pleasure Cooling Care sends a technician to your home anywhere in {area.district} district, {area.state}. Choose your appliance below, pick a date
             and time, and book online. You can check your booking any time with just your mobile number.
           </p>
         </section>
 
-        <section aria-labelledby="appliances-heading" className="page pb-6">
-          <h2 id="appliances-heading" className="text-2xl font-bold text-gray-800 mb-4">
+        <section aria-labelledby="appliances-heading" className="page">
+          <h2 id="appliances-heading" className="section-title mb-4">
             Services in {area.district}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -94,10 +94,9 @@ export default async function DistrictPage({ params }: Props) {
 
         <FaqList faqs={faqs} />
         <CoverageLinks areas={areas} services={services} excludeAreaId={area.id} heading="Also serving" />
+        <BookingForm services={services} areas={areas} defaultAreaId={area.id} />
+        <Contact />
       </main>
-
-      <BookingForm services={services} areas={areas} defaultAreaId={area.id} />
-      <Contact />
       <Footer />
     </div>
   );

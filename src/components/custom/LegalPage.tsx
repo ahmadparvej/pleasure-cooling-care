@@ -13,19 +13,19 @@ export default function LegalPage({ doc }: { doc: LegalDocument }) {
           { name: doc.title, path: `/${doc.slug}` },
         ])}
       />
-      <main className="page-read py-8">
-        <h1 className="mb-1 text-3xl font-bold text-gray-800">{doc.title}</h1>
+      <main className="page-read py-6 lg:py-10">
+        <h1 className="mb-1 text-3xl font-bold text-slate-900">{doc.title}</h1>
         <p className="mb-4 text-xs text-muted-foreground">Last updated {LEGAL_UPDATED}</p>
         <p className="mb-6 leading-relaxed text-muted-foreground">{doc.intro}</p>
 
         <div className="grid gap-6">
           {doc.sections.map((s) => (
             <section key={s.heading} aria-labelledby={`h-${s.heading.replace(/\W+/g, "-")}`}>
-              <h2 id={`h-${s.heading.replace(/\W+/g, "-")}`} className="mb-2 text-xl font-semibold text-gray-800">
+              <h2 id={`h-${s.heading.replace(/\W+/g, "-")}`} className="mb-2 text-xl font-semibold text-slate-900">
                 {s.heading}
               </h2>
               {s.paragraphs?.map((p) => (
-                <p key={p} className="mb-2 leading-relaxed text-gray-700">
+                <p key={p} className="mb-2 leading-relaxed text-gray-700 last:mb-0">
                   {p}
                 </p>
               ))}

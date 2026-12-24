@@ -26,19 +26,19 @@ export default function ReviewsSection({
 }) {
   if (reviews.length === 0) return null;
   return (
-    <section aria-labelledby="reviews-heading" className="page py-8">
-      <h2 id="reviews-heading" className="text-2xl font-bold text-gray-800 text-center mb-2">
+    <section aria-labelledby="reviews-heading" className="page">
+      <h2 id="reviews-heading" className={`section-title text-center ${summary && summary.count > 0 ? "mb-1" : "mb-4"}`}>
         {heading}
       </h2>
       {summary && summary.count > 0 && (
-        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground mb-5">
+        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground mb-4">
           <Stars value={summary.average} />
           <span>
             {summary.average.toFixed(1)} from {summary.count} {summary.count === 1 ? "review" : "reviews"}
           </span>
         </p>
       )}
-      <ul className={`mx-auto grid gap-3 ${reviews.length > 1 ? "md:grid-cols-2" : "max-w-3xl"}`}>
+      <ul className={`mx-auto grid gap-3 ${reviews.length > 1 ? "md:grid-cols-2" : "max-w-[45rem]"}`}>
         {reviews.map((r) => (
           <li key={r.id} className="rounded-md border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">

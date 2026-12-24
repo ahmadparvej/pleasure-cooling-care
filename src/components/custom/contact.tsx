@@ -12,9 +12,9 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="page-read py-8">
+    <section id="contact" aria-labelledby="contact-heading" className="page-read">
       <div>
-        <h2 id="contact-heading" className="text-3xl font-bold text-gray-800 text-center mb-8">
+        <h2 id="contact-heading" className="section-title mb-4 text-center">
           Contact us
         </h2>
         <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6">

@@ -46,9 +46,9 @@ export default async function AboutPage() {
         ])}
       />
 
-      <main>
-        <section className="page py-8 lg:pb-6 lg:pt-12">
-          <h1 className="text-3xl lg:text-4xl font-bold text-gray-800 mb-3">About {BUSINESS.name}</h1>
+      <main className="sections">
+        <section className="page">
+          <h1 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-3">About {BUSINESS.name}</h1>
           <p className="max-w-3xl text-muted-foreground leading-relaxed lg:text-lg">
             We repair and install air conditioners, refrigerators, washing machines and geysers at your home
             {areas.length > 0 && <> in {areas.map((a) => a.district).join(" and ")}</>}. Our technicians come to you, so you do not have to carry a heavy
@@ -57,8 +57,8 @@ export default async function AboutPage() {
         </section>
 
         {categories.length > 0 && (
-          <section aria-labelledby="what-heading" className="page pb-6">
-            <h2 id="what-heading" className="text-2xl font-bold text-gray-800 mb-3">
+          <section aria-labelledby="what-heading" className="page">
+            <h2 id="what-heading" className="section-title mb-4">
               What we do
             </h2>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 lg:gap-3">
@@ -83,8 +83,8 @@ export default async function AboutPage() {
           </section>
         )}
 
-        <section aria-labelledby="how-heading" className="page py-6">
-          <h2 id="how-heading" className="text-2xl font-bold text-gray-800 mb-4">
+        <section aria-labelledby="how-heading" className="page">
+          <h2 id="how-heading" className="section-title mb-4">
             How it works
           </h2>
           <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -98,8 +98,8 @@ export default async function AboutPage() {
           </ol>
         </section>
 
-        <section aria-labelledby="background-heading" className="page py-6">
-          <h2 id="background-heading" className="text-2xl font-bold text-gray-800 mb-3">
+        <section aria-labelledby="background-heading" className="page">
+          <h2 id="background-heading" className="section-title mb-4">
             Our experience
           </h2>
           <p className="mb-4 max-w-3xl text-muted-foreground leading-relaxed">{TEAM.full}</p>
@@ -119,14 +119,14 @@ export default async function AboutPage() {
 
         <ReviewsSection reviews={reviews.reviews} summary={reviews.summary} />
 
-        <section className="px-3 pb-6 text-center">
+        <section className="page text-center">
           <Link href="/home#services" className="inline-block rounded-md bg-primary px-6 py-3 text-primary-foreground font-medium">
             Book a service
           </Link>
         </section>
-      </main>
 
-      <Contact />
+        <Contact />
+      </main>
       <Footer />
     </div>
   );

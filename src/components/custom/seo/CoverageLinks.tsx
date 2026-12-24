@@ -21,11 +21,11 @@ export default function CoverageLinks({
   if (shown.length === 0 || categories.length === 0) return null;
 
   return (
-    <section aria-labelledby="coverage-heading" className="page py-6">
-      <h2 id="coverage-heading" className="text-2xl font-bold text-gray-800 text-center mb-6">
+    <section aria-labelledby="coverage-heading" className="page">
+      <h2 id="coverage-heading" className="section-title mb-4 text-center">
         {heading}
       </h2>
-      <div className={`mx-auto grid gap-4 ${shown.length > 1 ? "sm:grid-cols-2" : "max-w-3xl"}`}>
+      <div className={`mx-auto grid gap-4 ${shown.length > 1 ? "sm:grid-cols-2" : "max-w-[45rem]"}`}>
         {shown.map((area) => (
           <div key={area.id} className="rounded-md border p-4">
             <h3 className="font-semibold mb-2">
