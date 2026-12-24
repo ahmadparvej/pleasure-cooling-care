@@ -438,7 +438,7 @@ test("customers: block a number and let it book again", async () => {
 
 test("guarantee claims: decline one, approve one", async () => {
     const jobs = await db.booking.findMany({
-        where: { status: "COMPLETED", technician: { isActive: true }, claimsAgainst: { none: {} } },
+        where: { status: "COMPLETED", technician: { isActive: true }, claimsAgainst: { none: {} }, warrantyExpiresAt: { gt: new Date() } },
         orderBy: { createdAt: "asc" },
         take: 2,
     });

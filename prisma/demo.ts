@@ -7,6 +7,7 @@ import { generateBookingRef } from "../src/lib/bookingRef";
 import { splitCommission } from "../src/lib/money";
 import { rankFor } from "../src/lib/rank";
 import { addDaysToDateString, istDateString, istDateToUtc } from "../src/lib/time";
+import { addSampleReviews } from "./sampleReviews";
 import appliancesdata from "../src/db/appliancesdata.json";
 
 const db = new PrismaClient();
@@ -512,6 +513,9 @@ async function main() {
         const b = await db.booking.findUniqueOrThrow({ where: { id: created[key].id } });
         await db.review.create({ data: { bookingId: b.id, technicianId: b.technicianId!, customerName: b.customerName, rating, comment } });
     }
+
+    // Every service gets a few ratings, so none looks empty on the website.
+    await addSampleReviews(db);
 
     // Money: an office payment, an adjustment, expenses and ad spend.
     await db.ledgerEntry.create({
