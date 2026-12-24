@@ -14,6 +14,8 @@ export const JobCompleteSchema = z.object({
     laborAmount: amount("the service charge"),
     partsAmount: amount("the parts amount"),
     amountCollected: amount("the amount collected"),
+    // The customer heard the cost and did not want the repair.
+    declined: z.boolean().optional(),
 });
 
 // One shape per status a technician can move a job to.

@@ -2,7 +2,7 @@ import { BUSINESS } from "@/constants/business";
 
 // Plain-language drafts. They describe what the app really does today. Have a lawyer read them before launch,
 // and update them whenever the app starts collecting or sharing something new.
-export const LEGAL_UPDATED = "26 September 2026";
+export const LEGAL_UPDATED = "24 December 2026";
 
 interface LegalSection {
     heading: string;
@@ -110,15 +110,16 @@ export const TERMS: LegalDocument = {
         {
             heading: "Prices and payment",
             bullets: [
-                "The price shown when you book is for the service named. Spare parts, if needed, are extra and the technician will tell you before fitting them.",
+                "For a repair, the price shown when you book is the visit fee. The technician checks the appliance and tells you the full cost, including spare parts, before starting. If you agree, the visit fee is taken off your final bill. If you do not, you pay only the visit fee.",
+                "For any other service, the price shown is for the service named. Spare parts, if needed, are extra and the technician will tell you before fitting them.",
                 "If the work turns out to be different from what was booked, we may change the price. We will message you before the technician starts, and you can decline.",
                 "You pay the technician in cash when the work is done. Ask for the amount to be confirmed before you pay.",
             ],
         },
         {
-            heading: "Cancelling",
+            heading: "Changing or cancelling",
             paragraphs: [
-                "You can cancel online on the Track booking page, with your booking reference, until the technician is on the way. After that, please call us. We may cancel a booking if we cannot reach you, or if we cannot send a technician, and we will tell you.",
+                "You can change the date or time, or cancel, online on the Track booking page, with your booking reference, until the technician is on the way. After that, please call us. We may cancel a booking if we cannot reach you, or if we cannot send a technician, and we will tell you.",
             ],
         },
         {
@@ -170,7 +171,7 @@ export const GUARANTEE: LegalDocument = {
         {
             heading: "What the guarantee covers",
             paragraphs: [
-                "If the same fault comes back within the guarantee period after a completed service, we will send a technician for a free re-service. The period starts on the day the job is completed.",
+                "If the same fault comes back within the guarantee period after a completed service, we will send a technician for a free re-service. The period starts on the day the job is completed. Spare parts we supplied for that repair are covered for the same period.",
             ],
         },
         {
@@ -187,6 +188,7 @@ export const GUARANTEE: LegalDocument = {
                 "There is no service charge for the re-service.",
                 "You can claim one free re-service for each job. A declined claim can be raised again while the guarantee is still running.",
                 "A free re-service does not start a new guarantee period.",
+                "There is no guarantee when you pay only the visit fee and no repair is done.",
             ],
         },
         {
@@ -196,7 +198,7 @@ export const GUARANTEE: LegalDocument = {
                 "Damage from misuse, dropping, water, pests, power surges or fire.",
                 "Repairs or changes made by someone else after our visit.",
                 "Claims made after the guarantee period has ended.",
-                "Spare parts are covered by the maker's own warranty, where there is one. Parts needed for a different fault are charged.",
+                "Spare parts you bought yourself or got from someone else. Parts needed for a different fault are charged.",
             ],
         },
         {

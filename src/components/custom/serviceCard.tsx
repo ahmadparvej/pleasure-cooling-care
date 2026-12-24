@@ -20,17 +20,17 @@ const FALLBACK_IMAGE = "/service_half1.jpeg";
 // serviceType with no entry just skips the feature list rather than falling back to the long text and
 // re-introducing the wrapping problem.
 const SHORT_FEATURES: Record<string, string[]> = {
-  "AC Repair": ["Same-day diagnosis", "Parts cost upfront"],
+  "AC Repair": ["Price is the visit fee", "Parts cost upfront"],
   "AC Install": ["Free wall drilling", "Leak-proof piping"],
   "AC Uninstall": ["Safe unit removal", "Area left spotless"],
   "Anti-rust deep clean AC service": ["Anti-rust spray", "Improves cooling"],
   "Gas leak fix & refill": ["Leak testing & fix", "Gas refill included"],
   "Fridge gas leak fix & refill": ["Leak testing & fix", "Gas refill included"],
-  "Refrigerator Repair": ["Cooling diagnosis", "Parts cost upfront"],
-  "Washing Machine Repair": ["Motor & drum check", "Parts cost upfront"],
+  "Refrigerator Repair": ["Price is the visit fee", "Parts cost upfront"],
+  "Washing Machine Repair": ["Price is the visit fee", "Parts cost upfront"],
   "Washing Machine Deep Clean": ["Drum deep cleaning", "Exterior wipe-down"],
   "Washing Machine Install": ["Pipes connected", "Levelled and tested"],
-  "Geyser Repair": ["Element diagnosis", "Parts cost upfront"],
+  "Geyser Repair": ["Price is the visit fee", "Parts cost upfront"],
   "Geyser Descaling": ["Scale removed", "Heats faster"],
   "Geyser Install": ["Drilling included", "Leak check done"],
   "Geyser Uninstall": ["Safe removal", "Water points closed"],

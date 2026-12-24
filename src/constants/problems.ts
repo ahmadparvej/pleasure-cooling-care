@@ -17,9 +17,12 @@ const PROBLEMS: Record<ApplianceCategoryValue, string[]> = {
 };
 const NOT_SURE = "Not sure";
 
+// A repair is booked for its visit fee, which is part of the final bill. Every other service has a fixed price.
+export const isRepair = (serviceType: string): boolean => /\brepair\b/i.test(serviceType);
+
 // Only repairs have a problem to describe. Cleaning, gas refill and installation do not.
 export const problemsFor = (category: ApplianceCategoryValue, serviceType: string): string[] =>
-    /\brepair\b/i.test(serviceType) ? [...PROBLEMS[category], NOT_SURE] : [];
+    isRepair(serviceType) ? [...PROBLEMS[category], NOT_SURE] : [];
 
 export const MAX_PROBLEM = 200;
 export const MAX_PROBLEM_DETAIL = 120;

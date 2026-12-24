@@ -183,6 +183,11 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
           <span>Total</span>
           <span>{rupees(orderTotal)}</span>
         </div>
+        {repairs.length > 0 && (
+          <p className="mt-2 text-xs text-slate-600">
+            For repairs, this is the visit fee. The technician tells you the full cost first, and the fee is taken off your final bill.
+          </p>
+        )}
       </div>
 
       <form

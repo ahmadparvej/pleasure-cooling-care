@@ -76,6 +76,7 @@ test("a job from booking to guarantee claim", async ({ openPage }) => {
 
     await track(customer, mobile);
     await expect(customer.getByText("Completed")).toBeVisible();
+    await expect(customer.locator("dl", { hasText: "You paid" })).toContainText("₹500");
     await expect(customer.getByText(booking.bookingRef)).toHaveCount(0);
     await button(customer, "Rate your technician").click();
     await customer.getByRole("radio", { name: "5 stars" }).click();
@@ -90,6 +91,45 @@ test("a job from booking to guarantee claim", async ({ openPage }) => {
 
     await owner.goto("/admin/warranty");
     await expect(owner.getByText(booking.bookingRef).first()).toBeVisible();
+});
+
+test("the customer changes the visit on the tracking page", async ({ openPage }) => {
+    const booking = await book();
+    const page = await openPage(PHONE);
+    await track(page, booking.mobile);
+    await button(page, "Change date or time").click();
+    const next = new Date(Date.now() + 5 * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    await page.locator("#move-date").fill(next);
+    await page.locator("#move-time").selectOption("06:00 PM");
+    await expect(button(page, "Change visit")).toBeDisabled();
+    await page.getByLabel("Booking reference").fill(booking.bookingRef);
+    await button(page, "Change visit").click();
+    await expect(page.locator("dd", { hasText: "6:00 pm" })).toBeVisible();
+    expect((await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).time).toBe("06:00 PM");
+});
+
+test("the technician closes a repair the customer did not want", async ({ openPage }) => {
+    const booking = await book();
+    const ravi = await db.technician.findUniqueOrThrow({ where: { workEmail: RAVI.email } });
+    const service = await db.service.findFirstOrThrow({ where: { isActive: true, serviceType: "Geyser Repair" } });
+    await db.booking.update({
+        where: { id: booking.id },
+        data: { status: "WORKING", technicianId: ravi.id, serviceId: service.id, serviceType: service.serviceType, applianceCategory: "GEYSER", price: 299 },
+    });
+    const page = await openPage(PHONE);
+    await page.goto("/technician/login");
+    await page.locator("#tl-email").fill(RAVI.email);
+    await page.locator("#tl-pin").fill(RAVI.pin);
+    await button(page, "Log in").click();
+    await page.getByRole("tab", { name: /New/ }).waitFor();
+    await page.goto(`/technician/jobs/${booking.id}`);
+    await button(page, "Complete job").click();
+    await button(page, "Customer said no").click();
+    await expect(page.locator("#c-parts")).toHaveCount(0);
+    await expect(page.locator("#c-collected")).toHaveValue("299");
+    await button(page, "Complete").click();
+    await expect(page.getByText("Customer did not go ahead")).toBeVisible();
+    expect(await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).toMatchObject({ repairDeclined: true, warrantyExpiresAt: null });
 });
 
 test("cancelling needs the right booking reference", async ({ openPage }) => {

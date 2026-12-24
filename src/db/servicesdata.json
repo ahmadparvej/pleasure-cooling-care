@@ -4,7 +4,7 @@
     "acType": "Split / Window",
     "serviceType": "AC Repair",
     "price": "299",
-    "desc": ["We find the exact fault and tell you the parts cost the same day", "The visit charge is taken off your final bill"],
+    "desc": ["We find the exact fault", "You know the full cost before we start", "We check the cooling again before we leave"],
     "minutes": 60
   },
   {

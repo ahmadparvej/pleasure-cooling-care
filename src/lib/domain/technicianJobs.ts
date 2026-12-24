@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { istDateString, slotToMinutes } from "@/lib/time";
 import { TECHNICIAN_TRANSITIONS, type BookingStatusValue } from "@/constants/booking";
+import { isRepair } from "@/constants/problems";
 import type { ApplianceCategoryValue } from "@/constants/appliances";
 import { logAudit } from "@/lib/audit";
 import { JobStatusUpdateSchema, ReassignRequestSchema } from "@/schema/technicianJob";
@@ -39,6 +40,7 @@ export interface JobDetail extends JobListItem {
     lng: number | null;
     technicianNotes: string | null;
     problem: string | null;
+    repairDeclined: boolean;
     laborAmount: number;
     partsAmount: number;
     amountCollected: number | null;
@@ -94,6 +96,7 @@ function toDetail(b: NonNullable<BookingRow>): JobDetail {
         lng: open ? b.lng : null,
         technicianNotes: b.technicianNotes,
         problem: b.problem,
+        repairDeclined: b.repairDeclined,
         laborAmount: b.laborAmount,
         partsAmount: b.partsAmount,
         amountCollected: b.amountCollected,
@@ -151,22 +154,30 @@ export async function updateJobStatus(technicianId: string, id: string, raw: unk
         data = { technicianNotes: update.reason };
         note = update.reason;
     } else if (update.status === "COMPLETED") {
+        if (update.declined && (!isRepair(current.serviceType) || current.warrantyClaimOfId)) {
+            return fail("invalid", "Only a paid repair can be closed with the visit fee");
+        }
+        // Nothing was repaired, so the bill is the visit fee whatever was sent.
+        const labor = update.declined ? current.price : update.laborAmount;
+        const parts = update.declined ? 0 : update.partsAmount;
+        if (update.declined) note = "The customer did not go ahead with the repair. Visit fee only.";
         const service = current.serviceId ? await db.service.findUnique({ where: { id: current.serviceId }, select: { warrantyDurationDays: true } }) : null;
         const days = service?.warrantyDurationDays ?? 0;
         // The store's terms at this moment. A free guarantee re-service earns nothing.
         const terms = await getStoreTerms(current.storeId, !!current.warrantyClaimOfId);
-        const split = splitCommission(update.laborAmount, terms);
+        const split = splitCommission(labor, terms);
         commission = split.technicianOwes;
         ownerShare = split.ownerShare;
         inMainStore = terms.isMain;
-        commissionText = commissionNote(update.laborAmount, terms);
+        commissionText = commissionNote(labor, terms);
         data = {
             completedAt: now,
-            laborAmount: update.laborAmount,
-            partsAmount: update.partsAmount,
+            laborAmount: labor,
+            partsAmount: parts,
+            repairDeclined: !!update.declined,
             amountCollected: update.amountCollected,
-            // A free re-service does not start a new guarantee.
-            warrantyExpiresAt: days > 0 && !current.warrantyClaimOfId ? new Date(now.getTime() + days * 86400000) : null,
+            // A free re-service does not start a new guarantee, and neither does a visit without a repair.
+            warrantyExpiresAt: days > 0 && !current.warrantyClaimOfId && !update.declined ? new Date(now.getTime() + days * 86400000) : null,
             commissionRateApplied: terms.ratePercent.toFixed(2),
             commissionFlatApplied: terms.flatAmount.toFixed(2),
             ownerRateApplied: terms.ownerRatePercent.toFixed(2),

@@ -17,6 +17,7 @@ import { mapsLinkFor } from "@/lib/maps";
 import { JobCompleteSchema, JobDelaySchema, ReassignRequestSchema } from "@/schema/technicianJob";
 import type { JobDetail } from "@/lib/domain/technicianJobs";
 import { rupees } from "@/lib/money";
+import { isRepair } from "@/constants/problems";
 import { placeLabel, slotLabel } from "@/lib/words";
 
 type Mode = "eta" | "delay" | "complete" | null;
@@ -59,9 +60,15 @@ function DelayForm({ saving, onBack, onSend }: StepProps) {
   );
 }
 
-function CompleteForm({ price, saving, onBack, onSend }: StepProps & { price: number }) {
+function CompleteForm({ price, repair, saving, onBack, onSend }: StepProps & { price: number; repair: boolean }) {
   const form = useZodForm(JobCompleteSchema, { status: "COMPLETED", laborAmount: price, partsAmount: 0, amountCollected: price });
   const [typedCash, setTypedCash] = useState(false);
+  const declined = !!form.watch("declined");
+  // No repair means the visit fee only, so both amounts are set for the technician.
+  const setDeclined = (no: boolean) => {
+    setTypedCash(false);
+    form.reset({ status: "COMPLETED", laborAmount: price, partsAmount: 0, amountCollected: price, declined: no });
+  };
   // The cash follows the two amounts until the technician types another figure.
   const followTotal = () => {
     if (typedCash) return;
@@ -71,24 +78,51 @@ function CompleteForm({ price, saving, onBack, onSend }: StepProps & { price: nu
   return (
     <form onSubmit={form.handleSubmit(onSend)} className="grid gap-3" noValidate>
       <h2 className="font-semibold">Complete this job</h2>
+      {repair && (
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Was the repair done?">
+          {[
+            { no: false, label: "Repair done" },
+            { no: true, label: "Customer said no" },
+          ].map((o) => (
+            <button
+              key={o.label}
+              type="button"
+              aria-pressed={declined === o.no}
+              onClick={() => setDeclined(o.no)}
+              className={`min-h-12 rounded-md border px-2 text-sm font-medium ${declined === o.no ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {repair && (
+        <p className="text-sm text-muted-foreground">
+          {declined
+            ? `Take only the ${rupees(price)} visit fee. No guarantee starts.`
+            : `The service charge is your full labour. It already includes the ${rupees(price)} visit fee, so do not add it again.`}
+        </p>
+      )}
       {(
         [
           ["c-labor", "laborAmount", "Service charge (₹)", followTotal],
           ["c-parts", "partsAmount", "Parts amount (₹)", followTotal],
           ["c-collected", "amountCollected", "Cash collected from customer (₹)", () => setTypedCash(true)],
         ] as const
-      ).map(([id, name, label, onChange]) => (
-        <Field key={id} id={id} label={label} labelClass="text-sm font-medium" className="gap-1.5" error={form.error(name)}>
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            className="h-12 text-base"
-            onFocus={(e) => e.target.select()}
-            {...form.bind(id, name, { ...asNumber, onChange })}
-          />
-        </Field>
-      ))}
+      )
+        .filter(([, name]) => !declined || name === "amountCollected")
+        .map(([id, name, label, onChange]) => (
+          <Field key={id} id={id} label={label} labelClass="text-sm font-medium" className="gap-1.5" error={form.error(name)}>
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              className="h-12 text-base"
+              onFocus={(e) => e.target.select()}
+              {...form.bind(id, name, { ...asNumber, onChange })}
+            />
+          </Field>
+        ))}
       <div className="grid grid-cols-2 gap-3">
         <Button type="button" variant="outline" className="h-12" onClick={onBack} disabled={saving}>
           Back
@@ -206,7 +240,7 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
               <dd className="min-w-0 break-words font-medium">{job.problem}</dd>
             </>
           )}
-          <dt className="text-muted-foreground">Quoted price</dt>
+          <dt className="text-muted-foreground">{isRepair(job.serviceType) ? "Visit fee" : "Price"}</dt>
           <dd>{rupees(job.price)}</dd>
           {job.confirmedArrivalAt && (
             <>
@@ -230,6 +264,12 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
           )}
           {job.status === "COMPLETED" && (
             <>
+              {job.repairDeclined && (
+                <>
+                  <dt className="text-muted-foreground">Result</dt>
+                  <dd>Customer did not go ahead</dd>
+                </>
+              )}
               <dt className="text-muted-foreground">Service charge</dt>
               <dd>{rupees(job.laborAmount)}</dd>
               <dt className="text-muted-foreground">Parts</dt>
@@ -326,7 +366,15 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
           )}
 
           {mode === "delay" && <DelayForm saving={busy} onBack={() => setMode(null)} onSend={send} />}
-          {mode === "complete" && <CompleteForm price={job.price} saving={busy} onBack={() => setMode(null)} onSend={send} />}
+          {mode === "complete" && (
+            <CompleteForm
+              price={job.price}
+              repair={isRepair(job.serviceType) && !job.isWarrantyRedo}
+              saving={busy}
+              onBack={() => setMode(null)}
+              onSend={send}
+            />
+          )}
 
           {error && (
             <p role="alert" className="mt-3 text-sm text-red-600">

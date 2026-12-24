@@ -177,6 +177,7 @@ export interface AdminBookingDetail extends AdminBookingListItem {
     cancelReason: string | null;
     technicianNotes: string | null;
     problem: string | null;
+    repairDeclined: boolean;
     utmSource: string | null;
     utmCampaign: string | null;
     history: HistoryEntry[];
@@ -243,6 +244,7 @@ export async function getBookingDetail(scope: AdminScope, id: string): Promise<A
         cancelReason: b.cancelReason,
         technicianNotes: b.technicianNotes,
         problem: b.problem,
+        repairDeclined: b.repairDeclined,
         utmSource: b.utmSource,
         utmCampaign: b.utmCampaign,
         history: b.statusHistory.map((h) => ({

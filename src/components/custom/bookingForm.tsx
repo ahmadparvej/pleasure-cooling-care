@@ -28,7 +28,7 @@ import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } fr
 import { captureAttribution, readAttribution } from "@/lib/attribution";
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/custom/TurnstileWidget";
 import ProblemField from "@/components/custom/ProblemField";
-import { problemsFor } from "@/constants/problems";
+import { isRepair, problemsFor } from "@/constants/problems";
 import type { ServiceItem } from "@/types/service";
 import type { ServiceAreaItem } from "@/lib/domain/serviceAreas";
 import { rupees } from "@/lib/money";
@@ -290,7 +290,7 @@ export default function BookingForm({
 
             {selected && (
               <p className="text-sm rounded-md bg-blue-900/60 px-3 py-2" aria-live="polite">
-                Price: <strong>{rupees(selected.price)}</strong>
+                {isRepair(selected.serviceType) ? "Visit fee, taken off your final bill" : "Price"}: <strong>{rupees(selected.price)}</strong>
                 {selected.warrantyDurationDays > 0 && <> &middot; {selected.warrantyDurationDays}-day guarantee</>}
                 {selected.durationMinutes > 0 && <> &middot; About {durationLabel(selected.durationMinutes)}</>}
               </p>

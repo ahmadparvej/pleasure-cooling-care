@@ -30,6 +30,7 @@ const PUBLIC = new Set([
     "POST /api/bookings",
     "POST /api/bookings/batch",
     "POST /api/bookings/cancel",
+    "POST /api/bookings/reschedule",
     "POST /api/bookings/review",
     "POST /api/bookings/track",
     "POST /api/bookings/warranty-claim",

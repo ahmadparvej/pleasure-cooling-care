@@ -110,6 +110,19 @@ export async function notifyBookingReceived(bookingId: string): Promise<void> {
     });
 }
 
+// The new time goes out like a new booking: the customer gets it in writing and the office is asked to assign someone.
+export async function notifyRescheduled(bookingId: string, previousTechnicianId: string | null): Promise<void> {
+    await notifyBookingReceived(bookingId);
+    await safely("rescheduled", async () => {
+        if (!previousTechnicianId) return;
+        const [b, previous] = await Promise.all([
+            loadBooking(bookingId),
+            db.technician.findUnique({ where: { id: previousTechnicianId }, select: { phone: true } }),
+        ]);
+        if (b && previous) await dispatch({ template: "TECHNICIAN_REMOVED", to: previous.phone, bookingId, vars: [b.bookingRef, absoluteUrl("/technician")] });
+    });
+}
+
 // The customer hears the confirmation and the technician hears about the job. A technician who lost the job is told too.
 export async function notifyAssigned(bookingId: string, previousTechnicianId: string | null): Promise<void> {
     await safely("assigned", async () => {

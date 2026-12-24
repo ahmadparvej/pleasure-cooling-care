@@ -125,11 +125,11 @@ export function buildFaqs(district: string, servedDistricts: string[], category?
         },
         {
             question: "How much does the service cost?",
-            answer: "The price of each service is shown on this page. If your appliance needs spare parts, you will be told the cost.",
+            answer: "The price of each service is shown on this page. For a repair, that price is the visit fee. The technician tells you the full cost, including parts, before starting. The visit fee is taken off the final bill.",
         },
         {
             question: "Can I cancel or check my booking?",
-            answer: "Yes. Use the Track Booking page with your mobile number to see the status of your booking and to cancel it before the technician is on the way.",
+            answer: "Yes. Use the Track Booking page with your mobile number to see its status, change the date or time, or cancel it before the technician is on the way.",
         },
     );
     return faqs;

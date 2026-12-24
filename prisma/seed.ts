@@ -6,7 +6,9 @@ const db = new PrismaClient();
 
 // Guarantee windows agreed with the owner; every other service starts at 0 (none) and is set in admin.
 const WARRANTY_DAYS: Record<string, number> = {
-    "AC Repair": 10,
+    "AC Repair": 30,
+    "AC Install": 30,
+    "Anti-rust deep clean AC service": 30,
     "Gas leak fix & refill": 90,
 };
 

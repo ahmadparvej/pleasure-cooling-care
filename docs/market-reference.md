@@ -19,7 +19,7 @@ Only facts are noted here. Their text, photos and reviews are their property and
 | Fridge gas filling, single / double / side by side   | ₹1,600 / ₹1,900 / ₹2,400 plus labour |        | ₹1,999 / ₹2,299 / ₹2,799    |
 | Washing machine visit and check                      | ₹199, taken off the final bill       | 60 min | ₹299 to ₹349                |
 | Washing machine deep clean, top / front load         | ₹1,199 / ₹1,749                      | 90 min | ₹699 / ₹899                 |
-| Washing machine installation, any type               | ₹399                                 |        | ₹399                        |
+| Washing machine installation, any type               | ₹429                                 |        | ₹399                        |
 | Geyser repair visit                                  | ₹249                                 |        | ₹299                        |
 | Geyser service, up to 10 L / 11 to 25 L / above 25 L | ₹599 / ₹649 / ₹699                   |        | ₹599                        |
 | Geyser installation                                  | ₹499                                 | 60 min | ₹499                        |
@@ -31,8 +31,13 @@ Labour on top of parts is capped per appliance: fridge ₹419, washing machine �
 
 - The visit fee is part of the final bill. The customer approves a quote before the repair starts.
 - Fixed price list for parts, open to everyone.
-- Guarantee after a repair: fridge and washing machine 180 days, geyser 30 days. Older text on the washing machine page still says 90 days.
-  Parts brought by the customer are not covered.
+- Guarantee after a repair: fridge and washing machine 180 days, geyser 30 days, AC services 30 days. Read again on 24 December 2026.
+  Older text lower on the washing machine and geyser pages still says 90 days. Parts they supply are covered for the same days, parts brought by the
+  customer are not.
+- The booking price of a repair is a visit fee, taken off the final quote. If the customer says no to the repair, only the visit fee is paid.
+- Customers can change the time or cancel in their app or website.
+- AC, starting prices: repair ₹315 (noise ₹525, water leak ₹630), gas refill ₹3,000 and 2 h 30 min, foam and jet cleaning ₹599, installation ₹835 window
+  and ₹2,305 split, removal ₹680.
 - Damage cover up to ₹10,000.
 - If a repair cannot be done at home, the appliance goes to a workshop.
 - They do not repair gas geysers. Their washing machine deep clean leaves out Bosch and Siemens.

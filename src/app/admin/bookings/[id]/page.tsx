@@ -120,7 +120,8 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
                 {booking.warrantyRedoOfRef && <Row label="Free re-service of">{booking.warrantyRedoOfRef}</Row>}
                 {booking.status === "COMPLETED" && (
                   <>
-                    <Row label="Service charge">{rupees(booking.laborAmount)}</Row>
+                    {booking.repairDeclined && <Row label="Result">Customer did not go ahead. Visit fee only.</Row>}
+                    <Row label={booking.repairDeclined ? "Visit fee" : "Service charge"}>{rupees(booking.laborAmount)}</Row>
                     <Row label="Parts">{rupees(booking.partsAmount)}</Row>
                     <Row label="Cash collected">{rupees(booking.amountCollected ?? 0)}</Row>
                     <Row label="Your commission">{booking.commission !== null ? `${rupees(booking.commission)}` : "None"}</Row>

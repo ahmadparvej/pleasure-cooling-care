@@ -16,7 +16,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { CATEGORY_LABELS } from "@/constants/appliances";
-import { STATUS_LABELS, type BookingStatusValue } from "@/constants/booking";
+import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, STATUS_LABELS, TIME_SLOTS, type BookingStatusValue } from "@/constants/booking";
+import { isRepair } from "@/constants/problems";
+import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } from "@/lib/time";
 import Footer from "@/components/custom/footer";
 import { BUSINESS } from "@/constants/business";
 import { normalizeIndianMobile, isValidIndianMobile } from "@/lib/phone";
@@ -97,6 +99,14 @@ export default function TrackPage() {
   const [reviewing, setReviewing] = useState(false);
   const [reviewError, setReviewError] = useState("");
 
+  const [toMove, setToMove] = useState<TrackedBooking | null>(null);
+  const [newDate, setNewDate] = useState("");
+  const [newTime, setNewTime] = useState("");
+  const [moving, setMoving] = useState(false);
+  const [moveError, setMoveError] = useState("");
+  const today = istDateString();
+  const slots = newDate === today ? TIME_SLOTS.filter((t) => slotToMinutes(t) >= istMinutesOfDay() + MIN_LEAD_MINUTES) : [...TIME_SLOTS];
+
   const lookup = async (number: string) => {
     setLoading(true);
     setError("");
@@ -155,6 +165,31 @@ export default function TrackPage() {
       setCancelError("Could not cancel. Please try again.");
     } finally {
       setCancelling(false);
+    }
+  };
+
+  const move = async () => {
+    if (!toMove) return;
+    setMoving(true);
+    setMoveError("");
+    try {
+      const res = await fetch("/api/bookings/reschedule", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookingRef: reference, bookingId: toMove.id, mobile: searchedMobile, date: newDate, time: newTime }),
+      });
+      const json = await res.json();
+      if (json.status === "success") {
+        toast.success("Visit time changed. We will confirm it soon.");
+        setToMove(null);
+        await lookup(searchedMobile);
+      } else {
+        setMoveError(json.message || "Could not change the time");
+      }
+    } catch {
+      setMoveError("Could not change the time. Please try again.");
+    } finally {
+      setMoving(false);
     }
   };
 
@@ -288,8 +323,25 @@ export default function TrackPage() {
                     )}
                     <dt className="text-muted-foreground">Area</dt>
                     <dd>{b.district}</dd>
-                    <dt className="text-muted-foreground">Price</dt>
-                    <dd>{rupees(b.price)}</dd>
+                    {b.bill ? (
+                      <>
+                        <dt className="text-muted-foreground">{b.bill.declined ? "Visit fee" : "Service charge"}</dt>
+                        <dd>{rupees(b.bill.service)}</dd>
+                        {!b.bill.declined && (
+                          <>
+                            <dt className="text-muted-foreground">Parts</dt>
+                            <dd>{rupees(b.bill.parts)}</dd>
+                          </>
+                        )}
+                        <dt className="font-semibold">You paid</dt>
+                        <dd className="font-semibold">{rupees(b.bill.paid)}</dd>
+                      </>
+                    ) : (
+                      <>
+                        <dt className="text-muted-foreground">{isRepair(b.serviceType) && !b.isWarrantyRedo ? "Visit fee" : "Price"}</dt>
+                        <dd>{rupees(b.price)}</dd>
+                      </>
+                    )}
                   </dl>
                   {b.review && (
                     <p className="text-sm text-muted-foreground">
@@ -349,20 +401,37 @@ export default function TrackPage() {
                       )}
                     </div>
                   )}
-                  {b.canCancel && (
-                    <div className="pt-1">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="text-red-600"
-                        onClick={() => {
-                          setCancelError("");
-                          setReference("");
-                          setToCancel(b);
-                        }}
-                      >
-                        Cancel booking
-                      </Button>
+                  {(b.canReschedule || b.canCancel) && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {b.canReschedule && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setMoveError("");
+                            setReference("");
+                            setNewDate(b.date > today ? b.date : addDaysToDateString(today, 1));
+                            setNewTime(b.time);
+                            setToMove(b);
+                          }}
+                        >
+                          Change date or time
+                        </Button>
+                      )}
+                      {b.canCancel && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-red-600"
+                          onClick={() => {
+                            setCancelError("");
+                            setReference("");
+                            setToCancel(b);
+                          }}
+                        >
+                          Cancel booking
+                        </Button>
+                      )}
                     </div>
                   )}
                 </CardContent>
@@ -470,6 +539,71 @@ export default function TrackPage() {
                 disabled={claiming || issue.trim().length < 10 || !hasReference(reference)}
               >
                 {claiming ? "Sending..." : "Send claim"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <AlertDialog open={toMove !== null}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Change your visit</AlertDialogTitle>
+              <AlertDialogDescription>
+                {toMove?.serviceType}, now on {toMove && formatDate(toMove.date)}, {toMove && slotLabel(toMove.time)}. We will confirm a technician for the new
+                time.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid content-start gap-1.5">
+                <label htmlFor="move-date" className="text-sm font-medium">
+                  New date
+                </label>
+                <Input
+                  id="move-date"
+                  type="date"
+                  min={today}
+                  max={addDaysToDateString(today, MAX_BOOKING_DAYS_AHEAD)}
+                  value={newDate}
+                  onChange={(e) => setNewDate(e.target.value)}
+                />
+              </div>
+              <div className="grid content-start gap-1.5">
+                <label htmlFor="move-time" className="text-sm font-medium">
+                  New time
+                </label>
+                <select
+                  id="move-time"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  value={slots.some((t) => t === newTime) ? newTime : ""}
+                  onChange={(e) => setNewTime(e.target.value)}
+                >
+                  <option value="">{slots.length ? "Choose a time" : "No slots left today"}</option>
+                  {slots.map((t) => (
+                    <option key={t} value={t}>
+                      {slotLabel(t)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <ReferenceField id="move-reference" value={reference} onChange={setReference} />
+            {moveError && (
+              <p role="alert" className="text-sm text-red-600">
+                {moveError}
+              </p>
+            )}
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => setToMove(null)} disabled={moving}>
+                Keep this time
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={(e) => {
+                  e.preventDefault();
+                  move();
+                }}
+                disabled={moving || !newDate || !slots.some((t) => t === newTime) || !hasReference(reference)}
+              >
+                {moving ? "Saving..." : "Change visit"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

@@ -103,6 +103,66 @@ describe("a booking from start to finish", () => {
         expect((await db.booking.findUniqueOrThrow({ where: { id: redo.id } })).warrantyExpiresAt).toBeNull();
     });
 
+    test("a customer who says no to the repair pays the visit fee only and gets no guarantee", async () => {
+        const service = await db.service.findFirstOrThrow({ where: { isActive: true, serviceType: "Refrigerator Repair", warrantyDurationDays: { gt: 0 } } });
+        const install = await db.service.findFirstOrThrow({ where: { isActive: true, serviceType: "AC Install" } });
+        const body = await order({ items: [service, install].map((s) => ({ serviceId: s.id, qty: 1 })) });
+        expect((await call("POST", "/api/bookings/batch", body)).code).toBe(200);
+        const [repair, other] = await Promise.all(
+            [service, install].map((s) => db.booking.findFirstOrThrow({ where: { mobile: body.mobile, serviceId: s.id } })),
+        );
+        const ravi = await technicianByEmail("ravi@example.com");
+        const asRavi = await technicianSignIn("ravi@example.com");
+        const before = await owes(ravi.id);
+        const no = { status: "COMPLETED", laborAmount: 5000, partsAmount: 900, amountCollected: service.price, declined: true };
+        for (const b of [repair, other]) {
+            expect((await owner("POST", `/api/admin/bookings/${b.id}/assign`, { technicianId: ravi.id, arrivalAt: arrivalAt() })).code).toBe(200);
+            await asRavi("PUT", `/api/technician/jobs/${b.id}/status`, { status: "ARRIVING", etaMinutes: 20 });
+            await asRavi("PUT", `/api/technician/jobs/${b.id}/status`, { status: "WORKING" });
+        }
+        // An installation has a fixed price, so there is no visit fee to fall back to.
+        expect((await asRavi("PUT", `/api/technician/jobs/${other.id}/status`, no)).code).toBe(400);
+        expect((await asRavi("PUT", `/api/technician/jobs/${repair.id}/status`, no)).code).toBe(200);
+
+        const done = await db.booking.findUniqueOrThrow({ where: { id: repair.id } });
+        expect(done).toMatchObject({ repairDeclined: true, laborAmount: service.price, partsAmount: 0, warrantyExpiresAt: null });
+        expect(await owes(ravi.id)).toBeCloseTo(before + service.price * 0.2, 2);
+        const track = await call("POST", "/api/bookings/track", { mobile: body.mobile });
+        const seen = track.json.data.find((b: { id: string }) => b.id === repair.id);
+        expect(seen.bill).toEqual({ service: service.price, parts: 0, paid: service.price, declined: true });
+        expect(seen.warranty).toBeNull();
+        expect(track.json.data.find((b: { id: string }) => b.id === other.id).bill).toBeNull();
+    });
+
+    test("a customer moves the visit, and the office assigns again", async () => {
+        const booking = await book();
+        const ravi = await technicianByEmail("ravi@example.com");
+        const asRavi = await technicianSignIn("ravi@example.com");
+        await owner("POST", `/api/admin/bookings/${booking.id}/assign`, { technicianId: ravi.id, arrivalAt: arrivalAt() });
+        const move = (body: object) => call("POST", "/api/bookings/reschedule", { bookingRef: booking.bookingRef, mobile: booking.mobile, ...body });
+
+        expect((await move({ mobile: newMobile(), date: day(4), time: "04:00 PM" })).json.code).toBe("not_found");
+        expect((await move({ date: day(-1), time: "04:00 PM" })).json.code).toBe("invalid_date");
+        expect((await move({ date: day(90), time: "04:00 PM" })).json.code).toBe("invalid_date");
+        expect((await move({ date: day(4), time: "03:33 PM" })).json.status).toBe("error");
+        expect((await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).technicianId).toBe(ravi.id);
+
+        expect((await move({ date: day(4), time: "04:00 PM" })).json.status).toBe("success");
+        expect(await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).toMatchObject({
+            status: "NEW",
+            time: "04:00 PM",
+            technicianId: null,
+            confirmedArrivalAt: null,
+        });
+        expect((await asRavi("GET", `/api/technician/jobs/${booking.id}`)).code).toBe(404);
+        expect((await move({ date: day(4), time: "04:00 PM" })).json.code).toBe("same_time");
+
+        // Once the technician has set off, it is too late.
+        await owner("POST", `/api/admin/bookings/${booking.id}/assign`, { technicianId: ravi.id, arrivalAt: arrivalAt(4) });
+        await asRavi("PUT", `/api/technician/jobs/${booking.id}/status`, { status: "ARRIVING", etaMinutes: 20 });
+        expect((await move({ date: day(5), time: "04:00 PM" })).json.code).toBe("not_reschedulable");
+    });
+
     test("office edits, notes, changes the price, moves the job and corrects the money", async () => {
         const booking = await book();
         const url = `/api/admin/bookings/${booking.id}`;

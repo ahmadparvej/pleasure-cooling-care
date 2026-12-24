@@ -3,13 +3,14 @@ import { db } from "@/lib/db";
 import { WRONG_REFERENCE, generateBookingRef, normalizeBookingRef } from "@/lib/bookingRef";
 import { normalizeIndianMobile } from "@/lib/phone";
 import { addDaysToDateString, istDateString, istDateToUtc, istMinutesOfDay, slotToMinutes } from "@/lib/time";
-import { BookingBatchInputSchema, BookingInputSchema, CancelInputSchema, TrackInputSchema } from "@/schema/booking";
+import { BookingBatchInputSchema, BookingInputSchema, CancelInputSchema, RescheduleInputSchema, TrackInputSchema } from "@/schema/booking";
 import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, isCancellableByCustomer, type BookingStatusValue } from "@/constants/booking";
 import type { ApplianceCategoryValue } from "@/constants/appliances";
+import { slotLabel } from "@/lib/words";
 import { canReviewBooking, type ReviewState } from "./reviews";
 import { warrantyStatusOf, type WarrantyStatus } from "./warranty";
 import { checkCoverage } from "./serviceAreas";
-import { notifyBookingReceived, notifyCancelled } from "./notifications";
+import { notifyBookingReceived, notifyCancelled, notifyRescheduled } from "./notifications";
 import { fail, ok, type Result } from "./result";
 
 type BookingSource = "WEB" | "CHATBOT" | "VOICE" | "ADMIN";
@@ -29,6 +30,9 @@ export interface TrackedBooking {
     confirmedArrivalAt: string | null;
     technicianFirstName: string | null;
     canCancel: boolean;
+    canReschedule: boolean;
+    // What was charged, once the job is done. Null before that.
+    bill: { service: number; parts: number; paid: number; declined: boolean } | null;
     isWarrantyRedo: boolean;
     canReview: boolean;
     review: ReviewState | null;
@@ -49,6 +53,22 @@ async function getCancelCutoff(): Promise<BookingStatusValue> {
     return settings?.cancelBlockedFrom ?? "ARRIVING";
 }
 
+// The visit must be from about an hour from now up to the last day that can be booked.
+function checkVisitTime(date: string, time: string): Result<never> | null {
+    const today = istDateString();
+    if (date < today || date > addDaysToDateString(today, MAX_BOOKING_DAYS_AHEAD)) {
+        return fail("invalid_date", `Choose a date within the next ${MAX_BOOKING_DAYS_AHEAD} days`);
+    }
+    if (date === today && slotToMinutes(time) < istMinutesOfDay() + MIN_LEAD_MINUTES) {
+        return fail("invalid_time", "That time has passed. Choose a later slot or another day.");
+    }
+    return null;
+}
+
+// A visit can move while it could still be cancelled online, and never once the technician has set off.
+const canReschedule = (status: BookingStatusValue, cutoff: BookingStatusValue): boolean =>
+    (status === "NEW" || status === "CONFIRMED") && isCancellableByCustomer(status, cutoff);
+
 export async function createBooking(
     raw: unknown,
     options: { source?: BookingSource; actor?: { type: "admin"; id: string } } = {},
@@ -57,13 +77,8 @@ export async function createBooking(
     if (!parsed.success) return fail("invalid", parsed.error.issues[0].message);
     const input = parsed.data;
 
-    const today = istDateString();
-    if (input.date < today || input.date > addDaysToDateString(today, MAX_BOOKING_DAYS_AHEAD)) {
-        return fail("invalid_date", `Choose a date within the next ${MAX_BOOKING_DAYS_AHEAD} days`);
-    }
-    if (input.date === today && slotToMinutes(input.time) < istMinutesOfDay() + MIN_LEAD_MINUTES) {
-        return fail("invalid_time", "That time has passed. Choose a later slot or another day.");
-    }
+    const badTime = checkVisitTime(input.date, input.time);
+    if (badTime) return badTime;
 
     if (await db.blockedPhone.findUnique({ where: { mobile: input.mobile } })) {
         return fail("blocked", "Unable to book with this number. Please contact us.");
@@ -147,13 +162,8 @@ export async function createBookingBatch(raw: unknown, options: { source?: Booki
     if (!parsed.success) return fail("invalid", parsed.error.issues[0].message);
     const input = parsed.data;
 
-    const today = istDateString();
-    if (input.date < today || input.date > addDaysToDateString(today, MAX_BOOKING_DAYS_AHEAD)) {
-        return fail("invalid_date", `Choose a date within the next ${MAX_BOOKING_DAYS_AHEAD} days`);
-    }
-    if (input.date === today && slotToMinutes(input.time) < istMinutesOfDay() + MIN_LEAD_MINUTES) {
-        return fail("invalid_time", "That time has passed. Choose a later slot or another day.");
-    }
+    const badTime = checkVisitTime(input.date, input.time);
+    if (badTime) return badTime;
 
     if (await db.blockedPhone.findUnique({ where: { mobile: input.mobile } })) {
         return fail("blocked", "Unable to book with this number. Please contact us.");
@@ -282,6 +292,11 @@ export async function trackBookingsByPhone(raw: unknown): Promise<Result<Tracked
             confirmedArrivalAt: b.confirmedArrivalAt ? b.confirmedArrivalAt.toISOString() : null,
             technicianFirstName: b.technician ? b.technician.name.trim().split(/\s+/)[0] : null,
             canCancel: isCancellableByCustomer(b.status, cutoff),
+            canReschedule: canReschedule(b.status, cutoff),
+            bill:
+                b.status === "COMPLETED"
+                    ? { service: b.laborAmount, parts: b.partsAmount, paid: b.amountCollected ?? b.laborAmount + b.partsAmount, declined: b.repairDeclined }
+                    : null,
             isWarrantyRedo: !!b.warrantyClaimOfId,
             canReview: canReviewBooking(b),
             review: b.review,
@@ -318,5 +333,55 @@ export async function cancelBooking(raw: unknown): Promise<Result<{ bookingRef: 
     if (!changed) return fail("conflict", "This booking was just updated. Please check it again.");
 
     await notifyCancelled(booking.id);
+    return ok({ bookingRef: booking.bookingRef });
+}
+
+// The customer moves the visit. A confirmed booking goes back to New, because the technician may not be free at the new time.
+export async function rescheduleBooking(raw: unknown): Promise<Result<{ bookingRef: string }>> {
+    const parsed = RescheduleInputSchema.safeParse(withNormalizedMobile(raw));
+    if (!parsed.success) return fail("invalid", parsed.error.issues[0].message);
+    const { bookingRef, bookingId, mobile, date, time } = parsed.data;
+
+    const booking = await db.booking.findFirst({ where: { bookingRef: normalizeBookingRef(bookingRef), mobile, ...(bookingId ? { id: bookingId } : {}) } });
+    // Same answer for "no such booking" and "not your booking" so references cannot be probed.
+    if (!booking) return fail("not_found", WRONG_REFERENCE);
+    if (!canReschedule(booking.status, await getCancelCutoff())) {
+        return fail("not_reschedulable", "This visit can no longer be changed online. Please call us.");
+    }
+    const badTime = checkVisitTime(date, time);
+    if (badTime) return badTime;
+    const oldDate = istDateString(booking.date);
+    if (oldDate === date && booking.time === time) return fail("same_time", "Your visit is already at this time. Choose another.");
+
+    const changed = await db.$transaction(async (tx) => {
+        // The status is part of the filter, so a technician who just set off is never pulled back.
+        const result = await tx.booking.updateMany({
+            where: { id: booking.id, status: booking.status },
+            data: {
+                date: istDateToUtc(date),
+                time,
+                status: "NEW",
+                technicianId: null,
+                confirmedArrivalAt: null,
+                etaAt: null,
+                reassignRequestedAt: null,
+                reassignReason: null,
+            },
+        });
+        if (result.count === 0) return false;
+        await tx.bookingStatusHistory.create({
+            data: {
+                bookingId: booking.id,
+                fromStatus: booking.status,
+                toStatus: "NEW",
+                changedByType: "customer",
+                note: `Customer moved the visit from ${oldDate}, ${slotLabel(booking.time)} to ${date}, ${slotLabel(time)}`,
+            },
+        });
+        return true;
+    });
+    if (!changed) return fail("conflict", "This booking was just updated. Please check it again.");
+
+    await notifyRescheduled(booking.id, booking.technicianId);
     return ok({ bookingRef: booking.bookingRef });
 }

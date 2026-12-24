@@ -18,6 +18,7 @@ import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { getStorefrontAreas, getStorefrontReviews, getStorefrontServices, getStorefrontTechnicians } from "@/lib/storefront";
 import { groupPriceLabel, groupServices, ratingKey, type ServiceGroup } from "@/lib/serviceGroups";
 import { rupees } from "@/lib/money";
+import { isRepair } from "@/constants/problems";
 import { durationRange } from "@/lib/words";
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
@@ -143,6 +144,12 @@ export default async function ServiceDetailsPage({ params }: Props) {
                 </ul>
               )}
 
+              {isRepair(group.serviceType) && (
+                <p className="mt-3 text-sm text-slate-700">
+                  This price is the visit fee. If we do the repair, it is taken off your final bill. If you say no to the repair, you pay only this.
+                </p>
+              )}
+
               <div className="mt-4">
                 <ServiceDetailAddToCart group={group} />
               </div>
@@ -223,7 +230,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
                 Please note
               </h2>
               <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
-                {group.warrantyDays > 0 && <li>• The guarantee covers the work done, not spare parts fitted by anyone else.</li>}
+                {group.warrantyDays > 0 && <li>• The guarantee covers our work and the parts we supply, not parts you buy yourself.</li>}
                 {info?.notes.map((line) => (
                   <li key={line}>• {line}</li>
                 ))}
