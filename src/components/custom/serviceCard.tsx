@@ -53,7 +53,7 @@ function addedToast() {
 // Split vs Window are priced differently), "Add" instead opens the Details page, which has the full
 // variant picker — a compact card has no honest way to offer "Split" or "Window" as if they were two
 // separate one-tap products.
-export function AddToCartButton({ group }: { group: ServiceGroup }) {
+function AddToCartButton({ group }: { group: ServiceGroup }) {
   const { addToCart } = useCart();
 
   if (group.subTypes.length > 1) {

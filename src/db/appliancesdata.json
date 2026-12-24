@@ -7,11 +7,7 @@
     "warrantyDays": 15,
     "image": "/images/appliances/refrigerator-repair.png",
     "shown": true,
-    "desc": [
-      "Cooling, gas, compressor, fan, thermostat and door seal checked",
-      "Repair and parts cost told to you before any work starts",
-      "Cooling checked again after the repair"
-    ]
+    "desc": ["We find the exact fault, from cooling to the door seal", "You know the full cost before we start", "We check the cooling again before we leave"]
   },
   {
     "category": "REFRIGERATOR",
@@ -21,11 +17,7 @@
     "warrantyDays": 15,
     "image": "/images/appliances/refrigerator-repair.png",
     "shown": true,
-    "desc": [
-      "Cooling, gas, compressor, fan, thermostat and door seal checked",
-      "Repair and parts cost told to you before any work starts",
-      "Cooling checked again after the repair"
-    ]
+    "desc": ["We find the exact fault, from cooling to the door seal", "You know the full cost before we start", "We check the cooling again before we leave"]
   },
   {
     "category": "REFRIGERATOR",
@@ -35,11 +27,7 @@
     "warrantyDays": 15,
     "image": "/images/appliances/refrigerator-repair.png",
     "shown": false,
-    "desc": [
-      "Cooling, gas, compressor, fan, thermostat and door seal checked",
-      "Repair and parts cost told to you before any work starts",
-      "Cooling checked again after the repair"
-    ]
+    "desc": ["We find the exact fault, from cooling to the door seal", "You know the full cost before we start", "We check the cooling again before we leave"]
   },
   {
     "category": "REFRIGERATOR",
@@ -49,7 +37,7 @@
     "warrantyDays": 90,
     "image": "/images/appliances/refrigerator-repair.png",
     "shown": false,
-    "desc": ["Leak found and closed before filling", "Correct gas for your fridge filled", "Cooling checked after filling"]
+    "desc": ["We find and close the leak first", "We fill the right gas for your fridge", "We check the cooling before we leave"]
   },
   {
     "category": "REFRIGERATOR",
@@ -59,7 +47,7 @@
     "warrantyDays": 90,
     "image": "/images/appliances/refrigerator-repair.png",
     "shown": false,
-    "desc": ["Leak found and closed before filling", "Correct gas for your fridge filled", "Cooling checked after filling"]
+    "desc": ["We find and close the leak first", "We fill the right gas for your fridge", "We check the cooling before we leave"]
   },
   {
     "category": "REFRIGERATOR",
@@ -69,7 +57,7 @@
     "warrantyDays": 90,
     "image": "/images/appliances/refrigerator-repair.png",
     "shown": false,
-    "desc": ["Leak found and closed before filling", "Correct gas for your fridge filled", "Cooling checked after filling"]
+    "desc": ["We find and close the leak first", "We fill the right gas for your fridge", "We check the cooling before we leave"]
   },
   {
     "category": "WASHING_MACHINE",
@@ -79,11 +67,7 @@
     "warrantyDays": 15,
     "image": "/images/appliances/washing-machine-repair.png",
     "shown": true,
-    "desc": [
-      "Motor, belt, drain, water inlet, wiring and control board checked",
-      "Repair and parts cost told to you before any work starts",
-      "Test run after the repair"
-    ]
+    "desc": ["We find the exact fault, from the motor to the drain", "You know the full cost before we start", "We run the machine again before we leave"]
   },
   {
     "category": "WASHING_MACHINE",
@@ -93,11 +77,7 @@
     "warrantyDays": 15,
     "image": "/images/appliances/washing-machine-repair.png",
     "shown": false,
-    "desc": [
-      "Motor, belt, drain, water inlet, wiring and control board checked",
-      "Repair and parts cost told to you before any work starts",
-      "Test run after the repair"
-    ]
+    "desc": ["We find the exact fault, from the motor to the drain", "You know the full cost before we start", "We run the machine again before we leave"]
   },
   {
     "category": "WASHING_MACHINE",
@@ -107,11 +87,7 @@
     "warrantyDays": 15,
     "image": "/images/appliances/washing-machine-repair.png",
     "shown": false,
-    "desc": [
-      "Motor, belt, drain, water inlet, wiring and control board checked",
-      "Repair and parts cost told to you before any work starts",
-      "Test run after the repair"
-    ]
+    "desc": ["We find the exact fault, from the motor to the drain", "You know the full cost before we start", "We run the machine again before we leave"]
   },
   {
     "category": "WASHING_MACHINE",
@@ -121,7 +97,7 @@
     "warrantyDays": 0,
     "image": "/images/appliances/washing-machine-clean.png",
     "shown": true,
-    "desc": ["Drum, tub, detergent box and filter cleaned", "Hard water scale, old detergent and smell removed", "Outside wiped, then a test run"]
+    "desc": ["We clean the drum, filter and detergent box", "We remove scale and bad smell", "We wipe the outside and do a test run"]
   },
   {
     "category": "WASHING_MACHINE",
@@ -131,7 +107,7 @@
     "warrantyDays": 0,
     "image": "/images/appliances/washing-machine-clean.png",
     "shown": false,
-    "desc": ["Drum, tub, detergent box and filter cleaned", "Hard water scale, old detergent and smell removed", "Outside wiped, then a test run"]
+    "desc": ["We clean the drum, filter and detergent box", "We remove scale and bad smell", "We wipe the outside and do a test run"]
   },
   {
     "category": "WASHING_MACHINE",
@@ -141,7 +117,7 @@
     "warrantyDays": 0,
     "image": "/images/appliances/washing-machine-repair.png",
     "shown": false,
-    "desc": ["Water inlet and drain pipe connected", "Machine levelled so that it does not shake", "Test run, and how to use it explained"]
+    "desc": ["We connect the water and drain pipes", "We level the machine so it does not shake", "We do a test run and show you how to use it"]
   },
   {
     "category": "WASHING_MACHINE",
@@ -151,7 +127,7 @@
     "warrantyDays": 0,
     "image": "/images/appliances/washing-machine-repair.png",
     "shown": false,
-    "desc": ["Water inlet and drain pipe connected", "Machine levelled so that it does not shake", "Test run, and how to use it explained"]
+    "desc": ["We connect the water and drain pipes", "We level the machine so it does not shake", "We do a test run and show you how to use it"]
   },
   {
     "category": "WASHING_MACHINE",
@@ -161,7 +137,7 @@
     "warrantyDays": 0,
     "image": "/images/appliances/washing-machine-repair.png",
     "shown": false,
-    "desc": ["Water inlet and drain pipe connected", "Machine levelled so that it does not shake", "Test run, and how to use it explained"]
+    "desc": ["We connect the water and drain pipes", "We level the machine so it does not shake", "We do a test run and show you how to use it"]
   },
   {
     "category": "GEYSER",
@@ -171,11 +147,7 @@
     "warrantyDays": 15,
     "image": "/images/appliances/geyser-repair.jpg",
     "shown": true,
-    "desc": [
-      "Heating rod, thermostat, wiring, valves and pipes checked",
-      "Repair and parts cost told to you before any work starts",
-      "Heating and leak check after the repair"
-    ]
+    "desc": ["We find the exact fault, from heating to leaks", "You know the full cost before we start", "We check heating and leaks before we leave"]
   },
   {
     "category": "GEYSER",
@@ -185,7 +157,7 @@
     "warrantyDays": 0,
     "image": "/images/appliances/geyser-repair.jpg",
     "shown": false,
-    "desc": ["Tank drained and hard water scale removed", "Heating rod and thermostat cleaned and checked", "Leak and heating check at the end"]
+    "desc": ["We drain the tank and remove the scale", "We clean and check the heating rod", "We check heating and leaks before we leave"]
   },
   {
     "category": "GEYSER",
@@ -195,7 +167,7 @@
     "warrantyDays": 0,
     "image": "/images/appliances/geyser-repair.jpg",
     "shown": false,
-    "desc": ["Drilling and fixing on a strong wall", "Inlet and outlet pipes connected", "Safety valve, leak and heating check"]
+    "desc": ["We drill and fix the geyser firmly on the wall", "We connect the water pipes and safety valve", "We check heating and leaks before we leave"]
   },
   {
     "category": "GEYSER",
@@ -205,6 +177,6 @@
     "warrantyDays": 0,
     "image": "/images/appliances/geyser-repair.jpg",
     "shown": false,
-    "desc": ["Power and water closed first", "Tank drained and geyser taken off the wall", "Water points closed so that they do not leak"]
+    "desc": ["We switch off the power and water first", "We drain the geyser and take it down", "We close the water points so they do not leak"]
   }
 ]

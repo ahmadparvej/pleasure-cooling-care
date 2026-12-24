@@ -4,14 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Droplets, Plug, ShieldCheck, Star, Wrench } from "lucide-react";
 import ServiceDetailAddToCart from "@/components/custom/ServiceDetailAddToCart";
-import { AddToCartButton } from "@/components/custom/serviceCard";
 import Footer from "@/components/custom/footer";
 import BrandsStrip from "@/components/custom/BrandsStrip";
 import OurProfessionals from "@/components/custom/OurProfessionals";
 import ReviewsSection from "@/components/custom/seo/ReviewsSection";
 import FaqList from "@/components/custom/seo/FaqList";
 import JsonLd from "@/components/custom/seo/JsonLd";
-import { TEAM } from "@/constants/about";
 import { CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
 import { knowledgeFor } from "@/content/applianceKnowledge";
 import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
@@ -103,7 +101,8 @@ export default async function ServiceDetailsPage({ params }: Props) {
             <div className="mt-4 lg:mt-0">
               <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{CATEGORY_LABELS[group.category]}</span>
               <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl lg:text-3xl">
-                {group.serviceType} <span className="font-normal text-muted-foreground">({group.subTypes.join(" / ")})</span>
+                {group.serviceType}
+                {group.subTypes.length === 1 && <span className="font-normal text-muted-foreground"> ({group.subTypes[0]})</span>}
               </h1>
 
               {categorySummary.count > 0 && (
@@ -116,31 +115,14 @@ export default async function ServiceDetailsPage({ params }: Props) {
                 </div>
               )}
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-slate-900">{groupPriceLabel(group.prices)}</span>
+              {/* When the types cost different amounts, each price is on its own box below instead. */}
+              {!pricesVary && (
+                <div className="mt-2 flex items-baseline gap-2">
+                  <span className="text-2xl font-bold text-slate-900">{rupees(group.prices[0])}</span>
                   <span className="text-base font-normal text-muted-foreground line-through">{rupees(strikeoutPrice(group.prices))}</span>
                   <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">{discountPercent(group.prices)}% off</span>
                 </div>
-                {group.subTypes.length === 1 && (
-                  <div className="w-20">
-                    <AddToCartButton group={group} />
-                  </div>
-                )}
-              </div>
-              {pricesVary && (
-                <ul className="mt-1 text-sm text-muted-foreground">
-                  {group.subTypes.map((t, i) => (
-                    <li key={t}>
-                      {t}: {rupees(group.prices[i])}
-                    </li>
-                  ))}
-                </ul>
               )}
-
-              <p className="mt-3 text-sm leading-relaxed text-slate-700">
-                Trusted by customers across {where} for reliable {content.noun} service, done at your home by a background-verified technician. {TEAM.short}.
-              </p>
 
               {group.desc.length > 0 && (
                 <ul className="mt-3 grid gap-1.5 rounded-xl border border-slate-100 bg-slate-50 p-3">
@@ -247,7 +229,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
             {info?.notIncluded.map((line) => (
               <li key={line}>• {line}</li>
             ))}
-            <li>• The exact repair cost depends on what the technician finds. You&apos;ll be told before any paid work starts.</li>
+            {!info && <li>• The exact repair cost depends on what the technician finds. You&apos;ll be told before any paid work starts.</li>}
           </ul>
         </section>
 
