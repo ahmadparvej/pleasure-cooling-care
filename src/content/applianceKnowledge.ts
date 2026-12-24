@@ -18,8 +18,7 @@ interface Problem {
 interface ServiceInfo {
   summary: string;
   included: string[];
-  steps: string[];
-  notIncluded: string[];
+  notes: string[];
 }
 
 export interface ApplianceKnowledge {
@@ -30,13 +29,6 @@ export interface ApplianceKnowledge {
   care: string[];
   faqs: { question: string; answer: string }[];
 }
-
-const REPAIR_STEPS = [
-  "The technician asks what you noticed and tests the appliance.",
-  "You are told what is wrong and what the repair and any parts will cost.",
-  "Work starts only after you agree.",
-  "The appliance is run again in front of you, and the area is cleaned.",
-];
 
 const REPAIR_NOT_INCLUDED = ["Spare parts are charged separately, and only after you agree to the cost."];
 
@@ -110,19 +102,12 @@ export const APPLIANCE_KNOWLEDGE: Record<Exclude<ApplianceCategoryValue, "AC">, 
           "Repair and parts cost told to you before any work starts",
           "Cooling checked again after the repair",
         ],
-        steps: REPAIR_STEPS,
-        notIncluded: [...REPAIR_NOT_INCLUDED, "Gas refill is a separate service."],
+        notes: [...REPAIR_NOT_INCLUDED, "Gas refill is a separate service."],
       },
       "Fridge gas leak fix & refill": {
         summary: "Finding the leak, closing it and filling the correct gas for the fridge.",
         included: ["Leak found and closed before filling", "New gas of the type written on your fridge", "Cooling checked after filling"],
-        steps: [
-          "The technician checks the pressure and looks for the leak.",
-          "The leak is closed and the filter is replaced if needed.",
-          "Air is removed from the pipes and the correct gas is filled.",
-          "The fridge is run to check the cooling.",
-        ],
-        notIncluded: ["A new compressor, cooling coil or condenser, if the leak has damaged it."],
+        notes: ["Not included: a new compressor, cooling coil or condenser, if the leak has damaged it."],
       },
     },
     parts: [
@@ -232,30 +217,17 @@ export const APPLIANCE_KNOWLEDGE: Record<Exclude<ApplianceCategoryValue, "AC">, 
           "Repair and parts cost told to you before any work starts",
           "A test run after the repair",
         ],
-        steps: REPAIR_STEPS,
-        notIncluded: [...REPAIR_NOT_INCLUDED, "Deep cleaning is a separate service."],
+        notes: [...REPAIR_NOT_INCLUDED, "Deep cleaning is a separate service."],
       },
       "Washing Machine Deep Clean": {
         summary: "Cleaning of the drum and the parts a normal wash does not reach.",
         included: ["Drum, tub, detergent box and filter cleaned", "Hard water scale and old detergent removed", "Outside wiped, then a test run"],
-        steps: [
-          "The machine is run and checked before cleaning.",
-          "The detergent box, filter and washing parts that can be removed are taken out and cleaned.",
-          "The drum and tub are cleaned to remove scale and smell.",
-          "The machine is put back together, wiped and tested.",
-        ],
-        notIncluded: ["Repairs or new parts. If something is worn, you are told the cost first."],
+        notes: ["Not included: repairs or new parts. If something is worn, you are told the cost first."],
       },
       "Washing Machine Install": {
         summary: "Setting up a new or moved washing machine.",
         included: ["Water inlet and drain pipe connected", "Machine levelled so that it does not shake", "A test run, and how to use it explained"],
-        steps: [
-          "The technician checks the space, tap, drain and socket.",
-          "The transport bolts are removed from a front load machine.",
-          "The pipes are connected and the machine is levelled.",
-          "A test run checks for leaks and shaking.",
-        ],
-        notIncluded: ["A tap adapter, longer pipe or stand, if you need one.", "New plumbing or electrical points."],
+        notes: ["Not included: a tap adapter, longer pipe or stand, if you need one.", "Not included: new plumbing or electrical points."],
       },
     },
     parts: [
@@ -360,36 +332,22 @@ export const APPLIANCE_KNOWLEDGE: Record<Exclude<ApplianceCategoryValue, "AC">, 
           "Repair and parts cost told to you before any work starts",
           "Heating and leak check after the repair",
         ],
-        steps: REPAIR_STEPS,
-        notIncluded: [...REPAIR_NOT_INCLUDED, "New electrical points, MCB or plumbing lines."],
+        notes: [...REPAIR_NOT_INCLUDED, "Not included: new electrical points, MCB or plumbing lines."],
       },
       "Geyser Descaling": {
         summary: "Cleaning the tank and heating rod, so that water heats faster.",
         included: ["Tank drained and scale removed", "Heating rod and thermostat cleaned and checked", "Outside wiped, then a leak and heating check"],
-        steps: [
-          "The geyser is switched off, checked for leaks and drained.",
-          "It is opened, and the rod and tank are cleaned of scale.",
-          "The gasket, rod and thermostat are checked.",
-          "It is closed, filled and tested.",
-        ],
-        notIncluded: ["A new rod, gasket or other parts, if they are worn."],
+        notes: ["Not included: a new rod, gasket or other parts, if they are worn."],
       },
       "Geyser Install": {
         summary: "Fitting a new or moved geyser on the wall.",
         included: ["Drilling and fixing on a strong wall", "Inlet and outlet pipes connected", "Safety valve, leak and heating check"],
-        steps: [
-          "The technician checks the wall, water points and socket.",
-          "The geyser is fixed to the wall and levelled.",
-          "The pipes and safety valve are connected.",
-          "The tank is filled first, then switched on and tested.",
-        ],
-        notIncluded: ["Connection pipes, bolts or valves that did not come with the geyser.", "New electrical or plumbing points."],
+        notes: ["Not included: connection pipes, bolts or valves that did not come with the geyser.", "Not included: new electrical or plumbing points."],
       },
       "Geyser Uninstall": {
         summary: "Taking a geyser down safely.",
         included: ["Power and water closed first", "Tank drained and geyser taken off the wall", "Water points closed so that they do not leak"],
-        steps: ["Power and water are closed.", "The tank is drained and the pipes are removed.", "The geyser is taken down and the points are closed."],
-        notIncluded: ["Packing material, transport and wall repair."],
+        notes: ["Not included: packing material, transport and wall repair."],
       },
     },
     parts: [

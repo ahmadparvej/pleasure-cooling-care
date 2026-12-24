@@ -12,20 +12,14 @@ import FaqList from "@/components/custom/seo/FaqList";
 import JsonLd from "@/components/custom/seo/JsonLd";
 import { CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
 import { knowledgeFor } from "@/content/applianceKnowledge";
+import { stepsFor } from "@/content/serviceSteps";
 import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { getStorefrontAreas, getStorefrontReviews, getStorefrontServices, getStorefrontTechnicians } from "@/lib/storefront";
-import { discountPercent, groupPriceLabel, groupServices, strikeoutPrice, type ServiceGroup } from "@/lib/serviceGroups";
+import { groupPriceLabel, groupServices, type ServiceGroup } from "@/lib/serviceGroups";
 import { rupees } from "@/lib/money";
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
-
-const PROCESS_STEPS = [
-  { title: "Add to cart", text: "Choose this service (and quantity, if you need more than one) and add it to your cart." },
-  { title: "Checkout once", text: "Share your address, date and time once for everything in your cart." },
-  { title: "We confirm", text: "We confirm your booking and assign a background-verified technician." },
-  { title: "Technician visits", text: "Our technician arrives, checks the appliance, and completes the work." },
-];
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -67,6 +61,16 @@ export default async function ServiceDetailsPage({ params }: Props) {
     group.category,
   );
   const info = knowledgeFor(group.category)?.services[group.serviceType];
+  const baseSteps = stepsFor(group.serviceType);
+  // The guarantee is part of the last step, with the days set on the service itself.
+  const steps =
+    group.warrantyDays > 0
+      ? baseSteps.map((s, i) =>
+          i === baseSteps.length - 1
+            ? { ...s, title: "Test and guarantee", text: `${s.text} Your ${group.warrantyDays}-day guarantee starts once the work is done.` }
+            : s,
+        )
+      : baseSteps;
   const isWallMounted = (["AC", "GEYSER"] as ApplianceCategoryValue[]).includes(group.category);
 
   return (
@@ -116,13 +120,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
               )}
 
               {/* When the types cost different amounts, each price is on its own box below instead. */}
-              {!pricesVary && (
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-slate-900">{rupees(group.prices[0])}</span>
-                  <span className="text-base font-normal text-muted-foreground line-through">{rupees(strikeoutPrice(group.prices))}</span>
-                  <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">{discountPercent(group.prices)}% off</span>
-                </div>
-              )}
+              {!pricesVary && <p className="mt-2 text-2xl font-bold text-slate-900">{rupees(group.prices[0])}</p>}
 
               {group.desc.length > 0 && (
                 <ul className="mt-3 grid gap-1.5 rounded-xl border border-slate-100 bg-slate-50 p-3">
@@ -142,96 +140,88 @@ export default async function ServiceDetailsPage({ params }: Props) {
           </div>
         </div>
 
-        <section aria-labelledby="process-heading" className="page py-8">
-          <h2 id="process-heading" className="mb-1 flex items-center justify-center gap-2 text-center text-2xl font-bold text-slate-900">
-            <Wrench className="h-5 w-5 text-blue-700" aria-hidden="true" />
-            Our process
-          </h2>
-          <ol className="mx-auto mt-5 grid max-w-3xl gap-3 sm:grid-cols-2 lg:max-w-none lg:grid-cols-4">
-            {PROCESS_STEPS.map((step, i) => (
-              <li key={step.title} className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
-                <p className="text-xs font-semibold text-blue-700">Step {i + 1}</p>
-                <p className="mt-0.5 font-semibold text-slate-900">{step.title}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {group.warrantyDays > 0 && (
-          <section className="page py-2">
-            <div className="mx-auto flex max-w-xl items-start lg:max-w-none gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
-              <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
-              <div>
-                <p className="font-semibold text-emerald-900">{group.warrantyDays}-day guarantee</p>
-                <p className="mt-0.5 text-sm text-emerald-800">
-                  If the same issue comes back within {group.warrantyDays} days, we&apos;ll fix it again at no extra charge.{" "}
-                  <Link href="/guarantee-terms" className="font-medium underline">
-                    See full guarantee terms
-                  </Link>
-                  .
-                </p>
-              </div>
-            </div>
-          </section>
-        )}
-
-        <div className="lg:page lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
-          <section aria-labelledby="included-heading" className="mx-auto w-full max-w-xl px-3 py-6 sm:px-4 lg:max-w-none lg:px-0">
-            <h2 id="included-heading" className="text-lg font-bold text-slate-900">
-              What&apos;s included
+        <div className="mx-auto grid max-w-xl gap-8 px-3 py-6 sm:px-4 lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-10 lg:px-8">
+          <section aria-labelledby="process-heading">
+            <h2 id="process-heading" className="text-2xl font-bold text-slate-900">
+              Our process
             </h2>
-            <ul className="mt-2 grid gap-1.5">
-              {(
-                info?.steps ?? [
-                  "Diagnosis by a trained technician before any repair starts",
-                  "Spare parts cost (if needed) confirmed with you before work begins",
-                  "Clean-up of the work area once the job is done",
-                ]
-              ).map((line) => (
-                <li key={line} className="flex items-start gap-2 text-sm text-slate-700">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-                  <span>{line}</span>
+            <ol className="mt-5">
+              {steps.map((step, i) => (
+                <li key={step.title} className="relative flex gap-4 pb-6 last:pb-0">
+                  {i < steps.length - 1 && <span className="absolute bottom-1 left-[13px] top-8 w-0.5 bg-slate-200" aria-hidden="true" />}
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-900"
+                    aria-hidden="true"
+                  >
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1 pt-0.5">
+                    <h3 className="font-semibold text-slate-900">{step.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-600">{step.text}</p>
+                    {step.photo && (
+                      <div className="relative mt-3 aspect-[16/9] w-full overflow-hidden rounded-xl bg-slate-100">
+                        <Image src={step.photo} alt="" fill sizes="(max-width: 1024px) 100vw, 520px" className="object-cover" />
+                      </div>
+                    )}
+                  </div>
                 </li>
               ))}
-            </ul>
+            </ol>
           </section>
 
-          <section aria-labelledby="need-heading" className="mx-auto w-full max-w-xl px-3 py-2 sm:px-4 lg:max-w-none lg:px-0 lg:py-6">
-            <h2 id="need-heading" className="text-lg font-bold text-slate-900">
-              What we&apos;ll need from you
-            </h2>
-            <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl border border-slate-100 bg-white p-3">
-                <Plug className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
-                <p className="mt-1 text-xs text-slate-700">Power point access</p>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-white p-3">
-                <Droplets className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
-                <p className="mt-1 text-xs text-slate-700">Clear access to the appliance</p>
-              </div>
-              {isWallMounted && (
-                <div className="rounded-xl border border-slate-100 bg-white p-3">
-                  <Wrench className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
-                  <p className="mt-1 text-xs text-slate-700">A ladder, for wall-mounted units</p>
+          <div className="grid gap-8">
+            {group.warrantyDays > 0 && (
+              <section>
+                <div className="flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+                  <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-emerald-900">{group.warrantyDays}-day guarantee</p>
+                    <p className="mt-0.5 text-sm text-emerald-800">
+                      If the same issue comes back within {group.warrantyDays} days, we&apos;ll fix it again at no extra charge.{" "}
+                      <Link href="/guarantee-terms" className="font-medium underline">
+                        See full guarantee terms
+                      </Link>
+                      .
+                    </p>
+                  </div>
                 </div>
-              )}
-            </div>
-          </section>
+              </section>
+            )}
+            <section aria-labelledby="need-heading">
+              <h2 id="need-heading" className="text-lg font-bold text-slate-900">
+                What we&apos;ll need from you
+              </h2>
+              <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl border border-slate-100 bg-white p-3">
+                  <Plug className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
+                  <p className="mt-1 text-xs text-slate-700">Power point access</p>
+                </div>
+                <div className="rounded-xl border border-slate-100 bg-white p-3">
+                  <Droplets className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
+                  <p className="mt-1 text-xs text-slate-700">Clear access to the appliance</p>
+                </div>
+                {isWallMounted && (
+                  <div className="rounded-xl border border-slate-100 bg-white p-3">
+                    <Wrench className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
+                    <p className="mt-1 text-xs text-slate-700">A ladder, for wall-mounted units</p>
+                  </div>
+                )}
+              </div>
+            </section>
+            <section aria-labelledby="note-heading">
+              <h2 id="note-heading" className="text-sm font-semibold text-slate-500">
+                Please note
+              </h2>
+              <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
+                {group.warrantyDays > 0 && <li>• The guarantee covers the work done, not spare parts fitted by anyone else.</li>}
+                {info?.notes.map((line) => (
+                  <li key={line}>• {line}</li>
+                ))}
+                {!info && <li>• The exact repair cost depends on what the technician finds. You&apos;ll be told before any paid work starts.</li>}
+              </ul>
+            </section>
+          </div>
         </div>
-
-        <section aria-labelledby="note-heading" className="mx-auto max-w-xl px-3 py-6 sm:px-4 lg:max-w-6xl lg:px-8">
-          <h2 id="note-heading" className="text-sm font-semibold text-slate-500">
-            Please note
-          </h2>
-          <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
-            <li>• The guarantee covers the work done, not spare parts fitted by anyone else.</li>
-            {info?.notIncluded.map((line) => (
-              <li key={line}>• {line}</li>
-            ))}
-            {!info && <li>• The exact repair cost depends on what the technician finds. You&apos;ll be told before any paid work starts.</li>}
-          </ul>
-        </section>
 
         <BrandsStrip />
         <OurProfessionals technicians={categoryTechnicians} />

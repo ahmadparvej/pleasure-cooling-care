@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Check, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/custom/CartProvider";
-import { groupServices, strikeoutPrice, type ServiceGroup } from "@/lib/serviceGroups";
+import { groupServices, type ServiceGroup } from "@/lib/serviceGroups";
 import type { ServiceItem } from "@/types/service";
 import { rupees } from "@/lib/money";
 
@@ -113,7 +113,6 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
             {/* "From" whenever the card covers more than one type, as the price can differ by type. */}
             {element.subTypes.length > 1 && <span className="text-xs text-slate-500">From</span>}
             <span className="text-[17px] font-bold leading-6 text-slate-900 sm:text-xl">{rupees(Math.min(...element.prices))}</span>
-            <s className="text-xs text-slate-500">{rupees(strikeoutPrice(element.prices))}</s>
           </div>
 
           <ul className="grid content-start gap-[3px] px-2.5 pt-2 text-xs text-slate-600 sm:px-3.5 sm:text-[13px] sm:leading-[18px]">

@@ -51,15 +51,3 @@ export function groupPriceLabel(prices: number[]): string {
     const min = Math.min(...prices);
     return prices.every((p) => p === min) ? `${rupees(min)}` : `From ${rupees(min)}`;
 }
-
-// A struck-through "before" price next to the real one — a flat 20% markup on the lowest price in the
-// group, computed rather than stored, so it never needs its own data entry.
-export function strikeoutPrice(prices: number[]): number {
-    return Math.round(Math.min(...prices) * 1.2);
-}
-
-// The "X% off" a strikeoutPrice implies, e.g. a flat 20% markup reads back as ~17% off.
-export function discountPercent(prices: number[]): number {
-    const real = Math.min(...prices);
-    return Math.round((1 - real / strikeoutPrice(prices)) * 100);
-}

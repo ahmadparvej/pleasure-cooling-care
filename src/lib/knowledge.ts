@@ -1,5 +1,6 @@
 import { CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
 import { APPLIANCE_KNOWLEDGE } from "@/content/applianceKnowledge";
+import { stepsFor } from "@/content/serviceSteps";
 
 export interface KnowledgePiece {
     // Stays the same while the topic exists, so a changed piece can replace its old copy.
@@ -42,7 +43,15 @@ export function knowledgePieces(): KnowledgePiece[] {
                 ]),
             ),
             ...Object.entries(k.services).map(([title, s]) =>
-                piece("service", title, [s.summary, line("Included", s.included), line("Steps", s.steps), line("Not included", s.notIncluded)]),
+                piece("service", title, [
+                    s.summary,
+                    line("Included", s.included),
+                    line(
+                        "Steps",
+                        stepsFor(title).map((x) => `${x.title}, ${x.text}`),
+                    ),
+                    line("Notes", s.notes),
+                ]),
             ),
             piece(
                 "part",

@@ -4,7 +4,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/custom/CartProvider";
-import { strikeoutPrice, type ServiceGroup } from "@/lib/serviceGroups";
+import type { ServiceGroup } from "@/lib/serviceGroups";
 import { rupees } from "@/lib/money";
 
 // The details page's real variant picker: one selectable card per subtype, with its price when the prices differ, and a
@@ -46,12 +46,7 @@ export default function ServiceDetailAddToCart({ group }: { group: ServiceGroup 
               }`}
             >
               <p className="text-sm font-semibold text-slate-900">{t}</p>
-              {pricesVary && (
-                <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-lg font-bold text-slate-900">{rupees(group.prices[i])}</span>
-                  <span className="text-sm text-muted-foreground line-through">{rupees(strikeoutPrice([group.prices[i]]))}</span>
-                </p>
-              )}
+              {pricesVary && <p className="mt-0.5 text-lg font-bold text-slate-900">{rupees(group.prices[i])}</p>}
             </button>
           ))}
         </div>
