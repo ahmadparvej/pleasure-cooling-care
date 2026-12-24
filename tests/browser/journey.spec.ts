@@ -146,7 +146,7 @@ test("cancelling needs the right booking reference", async ({ openPage }) => {
     await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
 });
 
-test("the home page shows a few reviews and opens more", async ({ openPage }) => {
+test("the home page shows a few reviews and opens all of them in a window", async ({ openPage }) => {
     for (const [device, few] of [
         [PHONE, 3],
         [LAPTOP, 4],
@@ -157,6 +157,17 @@ test("the home page shows a few reviews and opens more", async ({ openPage }) =>
         const reviews = section.getByRole("listitem");
         await expect(reviews).toHaveCount(few);
         await button(page, "Show more reviews").click();
-        await expect(reviews).toHaveCount(12);
+        const all = page.getByRole("dialog", { name: "What our customers say" });
+        // The page's own total: other tests add reviews to the database at the same time.
+        const total = Number((await all.getByText(/from \d+ reviews/).textContent())!.match(/from (\d+)/)![1]);
+        expect(total).toBeGreaterThan(few);
+        await expect(all.getByRole("listitem")).toHaveCount(Math.min(total, 60));
+        const last = all.getByRole("listitem").last();
+        await expect(last).not.toBeInViewport();
+        await last.scrollIntoViewIfNeeded();
+        await expect(last).toBeInViewport();
+        await button(page, "Close reviews").click();
+        await expect(all).toBeHidden();
+        await expect(reviews).toHaveCount(few);
     }
 });

@@ -1,7 +1,8 @@
 "use client";
 import React, { useState } from "react";
 import Image from "next/image";
-import { Star } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Star, X } from "lucide-react";
 import { BsStar, BsStarFill } from "react-icons/bs";
 import type { PublicReview, ReviewSummary } from "@/lib/domain/reviews";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,6 @@ const day = (iso: string) =>
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
 const FIRST = 4;
-const MORE = 8;
 
 const FIVE = [1, 2, 3, 4, 5];
 
@@ -59,6 +59,61 @@ function ReviewCard({ review, className }: { review: PublicReview; className: st
   );
 }
 
+// Every review in a window over the page, so the page itself stays short. It fills most of a phone screen from the bottom.
+function AllReviews({
+  reviews,
+  summary,
+  heading,
+  open,
+  onOpenChange,
+}: {
+  reviews: PublicReview[];
+  summary?: ReviewSummary;
+  heading: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const newestOnly = summary && summary.count > reviews.length;
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] flex-col overflow-hidden rounded-t-2xl bg-slate-50 focus:outline-none sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:h-auto sm:max-h-[85dvh] sm:w-[calc(100%-3rem)] sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
+        >
+          <div className="flex items-start justify-between gap-3 border-b border-blue-100 bg-blue-50 px-4 py-3 sm:px-5 sm:py-4">
+            <div>
+              <Dialog.Title className="section-title">{heading}</Dialog.Title>
+              {summary && (
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                  <RatingStars value={summary.average} className="h-4 w-4" />
+                  {summary.average.toFixed(1)} from {summary.count} reviews
+                  {newestOnly && `, newest ${reviews.length} shown`}
+                </p>
+              )}
+            </div>
+            <Dialog.Close
+              aria-label="Close reviews"
+              className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </Dialog.Close>
+          </div>
+          {/* Can be focused so the arrow keys scroll it. */}
+          <div tabIndex={0} role="group" aria-label="All reviews" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 focus:outline-none sm:p-5">
+            <ul className="grid gap-3">
+              {reviews.map((r) => (
+                <ReviewCard key={r.id} review={r} className="flex" />
+              ))}
+            </ul>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 // Real, public customer reviews only, newest first. Renders nothing until there is at least one.
 // With facts (the home page) the rating and facts sit in a light blue panel beside the reviews.
 export default function ReviewsSection({
@@ -72,30 +127,31 @@ export default function ReviewsSection({
   heading?: string;
   facts?: { label: string; value: string }[];
 }) {
-  const [shown, setShown] = useState(FIRST);
+  const [open, setOpen] = useState(false);
   if (reviews.length === 0) return null;
 
-  // A phone starts with one review fewer than a tablet or laptop.
-  const closed = shown === FIRST;
-  const more = reviews.length > shown;
-  const onlyPhoneHasMore = closed && reviews.length === FIRST;
-  const showMore = () => setShown((n) => n + MORE);
+  // A phone shows one review fewer than a tablet or laptop.
+  const more = reviews.length > FIRST;
+  const onlyPhoneHasMore = reviews.length === FIRST;
+  const showAll = () => setOpen(true);
   const count = summary && `${summary.count} ${summary.count === 1 ? "review" : "reviews"}`;
 
   const cards = (
     <ul
       className={`grid gap-3 lg:gap-4 ${reviews.length > 1 ? "sm:grid-cols-2" : facts ? "" : "mx-auto max-w-[45rem]"} ${reviews.length > 2 ? "" : "content-start"}`}
     >
-      {reviews.slice(0, shown).map((r, i) => (
-        <ReviewCard key={r.id} review={r} className={closed && i === FIRST - 1 ? "hidden sm:flex" : "flex"} />
+      {reviews.slice(0, FIRST).map((r, i) => (
+        <ReviewCard key={r.id} review={r} className={i === FIRST - 1 ? "hidden sm:flex" : "flex"} />
       ))}
     </ul>
   );
 
+  const all = <AllReviews reviews={reviews} summary={summary} heading={heading} open={open} onOpenChange={setOpen} />;
+
   if (facts && summary) {
     return (
       <section aria-labelledby="reviews-heading" className="page grid gap-3 lg:grid-cols-[340px_1fr] lg:gap-4">
-        <div className={`flex flex-col rounded-2xl border border-blue-100 bg-blue-50 p-5 lg:p-6 ${closed ? "" : "lg:sticky lg:top-24 lg:self-start"}`}>
+        <div className="flex flex-col rounded-2xl border border-blue-100 bg-blue-50 p-5 lg:p-6">
           <h2 id="reviews-heading" className="section-title">
             {heading}
           </h2>
@@ -116,7 +172,7 @@ export default function ReviewsSection({
           </dl>
           {more && (
             <div className="mt-auto hidden pt-6 lg:block">
-              <Button size="lg" className="w-full" onClick={showMore}>
+              <Button size="lg" className="w-full" onClick={showAll}>
                 Show more reviews
               </Button>
             </div>
@@ -124,10 +180,11 @@ export default function ReviewsSection({
         </div>
         {cards}
         {(more || onlyPhoneHasMore) && (
-          <Button variant="outline" size="lg" className={`text-primary ${more ? "lg:hidden" : "sm:hidden"}`} onClick={showMore}>
+          <Button variant="outline" size="lg" className={`text-primary ${more ? "lg:hidden" : "sm:hidden"}`} onClick={showAll}>
             Show more reviews
           </Button>
         )}
+        {all}
       </section>
     );
   }
@@ -148,11 +205,12 @@ export default function ReviewsSection({
       {cards}
       {(more || onlyPhoneHasMore) && (
         <div className={`mt-4 flex justify-center ${more ? "" : "sm:hidden"}`}>
-          <Button variant="outline" size="lg" className="w-full text-primary sm:w-auto" onClick={showMore}>
+          <Button variant="outline" size="lg" className="w-full text-primary sm:w-auto" onClick={showAll}>
             Show more reviews
           </Button>
         </div>
       )}
+      {all}
     </section>
   );
 }
