@@ -9,7 +9,7 @@ const WARRANTY_DAYS: Record<string, number> = {
     "AC Repair": 30,
     "AC Install": 30,
     "Anti-rust deep clean AC service": 30,
-    "Gas leak fix & refill": 90,
+    "Gas leak fix & refill": 30,
 };
 
 async function main() {
