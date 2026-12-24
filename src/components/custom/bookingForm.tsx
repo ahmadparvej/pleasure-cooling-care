@@ -27,10 +27,12 @@ import { normalizeIndianMobile } from "@/lib/phone";
 import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } from "@/lib/time";
 import { captureAttribution, readAttribution } from "@/lib/attribution";
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/custom/TurnstileWidget";
+import ProblemField from "@/components/custom/ProblemField";
+import { problemsFor } from "@/constants/problems";
 import type { ServiceItem } from "@/types/service";
 import type { ServiceAreaItem } from "@/lib/domain/serviceAreas";
 import { rupees } from "@/lib/money";
-import { placeLabel, slotLabel } from "@/lib/words";
+import { durationLabel, placeLabel, slotLabel } from "@/lib/words";
 import { friendlyDay } from "@/components/custom/technician/techFormat";
 
 const FormSchema = BookingInputSchema.pick({
@@ -43,6 +45,7 @@ const FormSchema = BookingInputSchema.pick({
   streetAddress: true,
   date: true,
   time: true,
+  problem: true,
 }).extend({
   applianceCategory: z.enum(APPLIANCE_CATEGORIES),
   applianceSubType: z.string().min(1, "Choose a type"),
@@ -151,6 +154,10 @@ export default function BookingForm({
   const options = useMemo(() => optionsFor(services, category, subType), [services, category, subType]);
   const selected = services.find((s) => s.id === serviceId);
 
+  const problemOptions = selected ? problemsFor(selected.applianceCategory, selected.serviceType) : [];
+  // A problem picked for one service must not stay when another is chosen.
+  useEffect(() => setValue("problem", ""), [serviceId, setValue]);
+
   const [pending, setPending] = useState<FormValues | null>(null);
   // What the confirm window shows. Kept after the booking goes through, so the window does not go blank while it closes.
   const [shown, setShown] = useState<FormValues | null>(null);
@@ -212,7 +219,7 @@ export default function BookingForm({
       if (json.status === "success") {
         setBookingRef(json.data.bookingRef);
         idempotencyKey.current = newKey();
-        reset({ ...pending, customerName: "", mobile: "", streetAddress: "", town: "", pincode: "" });
+        reset({ ...pending, customerName: "", mobile: "", streetAddress: "", town: "", pincode: "", problem: "" });
         setCoords(null);
         setLocStatus("idle");
         setTurnstileToken(null);
@@ -285,7 +292,19 @@ export default function BookingForm({
               <p className="text-sm rounded-md bg-blue-900/60 px-3 py-2" aria-live="polite">
                 Price: <strong>{rupees(selected.price)}</strong>
                 {selected.warrantyDurationDays > 0 && <> &middot; {selected.warrantyDurationDays}-day guarantee</>}
+                {selected.durationMinutes > 0 && <> &middot; About {durationLabel(selected.durationMinutes)}</>}
               </p>
+            )}
+
+            {problemOptions.length > 0 && (
+              <ProblemField
+                key={`${serviceId}-${bookingRef ?? ""}`}
+                id="bf-problem"
+                options={problemOptions}
+                selectClass={selectClass}
+                inputClass="text-primary"
+                onChange={(text) => setValue("problem", text)}
+              />
             )}
 
             <div className="grid gap-3 sm:grid-cols-2">

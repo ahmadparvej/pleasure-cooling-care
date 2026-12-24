@@ -22,3 +22,18 @@ export function serviceLabel(serviceType: string, category: ApplianceCategoryVal
     const extra = [NAMES_IN_USE[category].test(serviceType) ? "" : CATEGORY_LABELS[category], subType ?? ""].filter(Boolean).join(", ");
     return extra ? `${serviceType} (${extra})` : serviceType;
 }
+
+// 45 -> "45 min", 60 -> "1 hr", 90 -> "1 hr 30 min"
+export function durationLabel(minutes: number): string {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return [hours ? `${hours} hr` : "", rest ? `${rest} min` : ""].filter(Boolean).join(" ");
+}
+
+// The time of a service sold for several types: one time when they agree, else shortest to longest. Empty when none is set.
+export function durationRange(list: number[]): string {
+    const set = list.filter((m) => m > 0);
+    if (set.length === 0) return "";
+    const [min, max] = [Math.min(...set), Math.max(...set)];
+    return min === max ? durationLabel(min) : `${durationLabel(min)} to ${durationLabel(max)}`;
+}

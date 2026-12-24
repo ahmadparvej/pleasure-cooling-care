@@ -30,7 +30,7 @@ export const PRIVACY: LegalDocument = {
             heading: "What we collect",
             bullets: [
                 "Your name, mobile number and address (street, town or village, pincode and city) so a technician can reach you.",
-                "The service you choose, the date and time, and any notes on the job, such as the price, the work done and the amount you paid.",
+                "The service you choose, what you tell us about the problem, the date and time, and any notes on the job, such as the price, the work done and the amount you paid.",
                 "Your phone's location, only if you tap the location button. It is optional.",
                 "Which advertisement or link brought you to us, kept in your browser, so we can tell which advertising works.",
                 "A review, if you leave one: your rating, your comment and your name.",

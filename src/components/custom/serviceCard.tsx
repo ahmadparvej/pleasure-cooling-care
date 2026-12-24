@@ -3,10 +3,12 @@ import Image from "next/image";
 import React from "react";
 import toast from "react-hot-toast";
 import Link from "next/link";
-import { Check, ShieldCheck, Star } from "lucide-react";
+import { Check, Clock, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/custom/CartProvider";
-import { groupServices, type ServiceGroup } from "@/lib/serviceGroups";
+import { groupServices, ratingKey, type ServiceGroup } from "@/lib/serviceGroups";
+import type { ReviewSummary, ServiceRatings } from "@/lib/domain/reviews";
+import { durationRange } from "@/lib/words";
 import type { ServiceItem } from "@/types/service";
 import { rupees } from "@/lib/money";
 
@@ -78,10 +80,21 @@ function AddToCartButton({ group }: { group: ServiceGroup }) {
   );
 }
 
+// Nothing until this service has a review of its own.
+function Rating({ of }: { of?: ReviewSummary }) {
+  if (!of) return null;
+  return (
+    <span className="flex shrink-0 items-center gap-1" role="img" aria-label={`Rated ${of.average.toFixed(1)} out of 5 by our customers`}>
+      <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+      <span className="font-semibold text-slate-700">{of.average.toFixed(1)}</span>
+    </span>
+  );
+}
+
 // Service cards, 2 across on a phone and up to 4 on a laptop. Top to bottom: photo, name and types, price, what is included,
 // then Details on the left and Add on the right. Each part shares its row with the cards beside it (subgrid), so prices and
 // buttons line up even when one name needs two lines.
-const ServiceCard = ({ services, reviewCount, averageRating }: { services: ServiceItem[]; reviewCount: number; averageRating: number }) => {
+const ServiceCard = ({ services, ratings }: { services: ServiceItem[]; ratings: ServiceRatings }) => {
   const groups = groupServices(services);
 
   if (groups.length === 0) {
@@ -100,12 +113,7 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
             <h3 className="text-sm font-bold leading-[18px] text-slate-900 sm:text-base sm:leading-[22px]">{element.serviceType}</h3>
             <div className="mt-0.5 flex items-start justify-between gap-2 text-xs text-slate-500 sm:text-[13px] sm:leading-[18px]">
               <span className="min-w-0">{element.subTypes.join(" / ")}</span>
-              {reviewCount > 0 && (
-                <span className="flex shrink-0 items-center gap-1" role="img" aria-label={`Rated ${averageRating.toFixed(1)} out of 5 by our customers`}>
-                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span className="font-semibold text-slate-700">{averageRating.toFixed(1)}</span>
-                </span>
-              )}
+              <Rating of={ratings[ratingKey(element.category, element.serviceType)]} />
             </div>
           </div>
 
@@ -113,6 +121,12 @@ const ServiceCard = ({ services, reviewCount, averageRating }: { services: Servi
             {/* "From" whenever the card covers more than one type, as the price can differ by type. */}
             {element.subTypes.length > 1 && <span className="text-xs text-slate-500">From</span>}
             <span className="text-[17px] font-bold leading-6 text-slate-900 sm:text-xl">{rupees(Math.min(...element.prices))}</span>
+            {durationRange(element.durations) && (
+              <span className="flex items-center gap-1 text-xs text-slate-500 sm:ml-auto">
+                <Clock className="h-3 w-3" aria-hidden="true" />
+                {durationRange(element.durations)}
+              </span>
+            )}
           </div>
 
           <ul className="grid content-start gap-[3px] px-2.5 pt-2 text-xs text-slate-600 sm:px-3.5 sm:text-[13px] sm:leading-[18px]">

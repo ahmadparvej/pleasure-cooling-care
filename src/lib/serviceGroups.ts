@@ -10,6 +10,7 @@ export interface ServiceGroup {
     // Same order as subTypes/prices, so picking a subtype resolves to the exact Service row to add to the cart.
     serviceIds: string[];
     prices: number[];
+    durations: number[];
     image: string | null;
     desc: string[];
     warrantyDays: number;
@@ -29,6 +30,7 @@ export function groupServices(services: ServiceItem[]): ServiceGroup[] {
             existing.subTypes.push(s.applianceSubType);
             existing.serviceIds.push(s.id);
             existing.prices.push(s.price);
+            existing.durations.push(s.durationMinutes);
         } else {
             groups.set(key, {
                 key,
@@ -37,6 +39,7 @@ export function groupServices(services: ServiceItem[]): ServiceGroup[] {
                 subTypes: [s.applianceSubType],
                 serviceIds: [s.id],
                 prices: [s.price],
+                durations: [s.durationMinutes],
                 image: s.image,
                 desc: s.desc,
                 warrantyDays: s.warrantyDurationDays,
@@ -51,3 +54,5 @@ export function groupPriceLabel(prices: number[]): string {
     const min = Math.min(...prices);
     return prices.every((p) => p === min) ? `${rupees(min)}` : `From ${rupees(min)}`;
 }
+
+export const ratingKey = (category: ApplianceCategoryValue, serviceType: string): string => `${category}::${serviceType}`;

@@ -201,6 +201,7 @@ export async function approveWarrantyClaim(scope: AdminScope, claimId: string, r
                 applianceCategory: original.applianceCategory,
                 applianceSubType: original.applianceSubType,
                 serviceType: original.serviceType,
+                problem: claim.issueDescription,
                 price: 0,
                 technicianId: technician.id,
                 warrantyClaimOfId: original.id,

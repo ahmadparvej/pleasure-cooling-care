@@ -38,6 +38,7 @@ export interface JobDetail extends JobListItem {
     lat: number | null;
     lng: number | null;
     technicianNotes: string | null;
+    problem: string | null;
     laborAmount: number;
     partsAmount: number;
     amountCollected: number | null;
@@ -92,6 +93,7 @@ function toDetail(b: NonNullable<BookingRow>): JobDetail {
         lat: open ? b.lat : null,
         lng: open ? b.lng : null,
         technicianNotes: b.technicianNotes,
+        problem: b.problem,
         laborAmount: b.laborAmount,
         partsAmount: b.partsAmount,
         amountCollected: b.amountCollected,

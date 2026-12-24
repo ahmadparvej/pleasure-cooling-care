@@ -200,6 +200,12 @@ export default function JobPage(props: { params: Promise<{ id: string }> }) {
         </div>
         {job.isWarrantyRedo && <p className="mt-2 text-sm font-medium text-green-700">Free re-service under guarantee</p>}
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          {job.problem && (
+            <>
+              <dt className="text-muted-foreground">Problem</dt>
+              <dd className="min-w-0 break-words font-medium">{job.problem}</dd>
+            </>
+          )}
           <dt className="text-muted-foreground">Quoted price</dt>
           <dd>{rupees(job.price)}</dd>
           {job.confirmedArrivalAt && (

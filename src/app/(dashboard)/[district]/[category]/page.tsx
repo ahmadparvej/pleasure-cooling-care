@@ -104,7 +104,7 @@ export default async function CategoryPage({ params }: Props) {
           <h2 id="services-heading" className="text-2xl font-bold text-primary text-center mb-6">
             {CATEGORY_LABELS[category]} services and prices
           </h2>
-          <ServiceCard services={categoryServices} reviewCount={reviewsData.summary.count} averageRating={reviewsData.summary.average} />
+          <ServiceCard services={categoryServices} ratings={reviewsData.byService} />
         </section>
 
         <section aria-labelledby="problems-heading" className="page py-8">

@@ -1,5 +1,9 @@
 import { z } from "./z";
 import { MAX_QTY_PER_LINE, MAX_TOTAL_UNITS, TIME_SLOTS } from "@/constants/booking";
+import { MAX_PROBLEM } from "@/constants/problems";
+
+// What is wrong with the appliance, in the customer's words.
+const problem = z.string().trim().max(MAX_PROBLEM, "Please describe the problem in fewer words").optional();
 
 export const BookingInputSchema = z.object({
     customerName: z.string().trim().min(2, "Enter your name").max(80),
@@ -18,12 +22,13 @@ export const BookingInputSchema = z.object({
     utmCampaign: z.string().max(100).optional(),
     clickId: z.string().max(200).optional(),
     idempotencyKey: z.string().min(8).max(100).optional(),
+    problem,
 });
 
-export const BookingBatchInputSchema = BookingInputSchema.omit({ serviceId: true })
+export const BookingBatchInputSchema = BookingInputSchema.omit({ serviceId: true, problem: true })
     .extend({
         items: z
-            .array(z.object({ serviceId: z.string().min(1), qty: z.number().int().min(1).max(MAX_QTY_PER_LINE) }))
+            .array(z.object({ serviceId: z.string().min(1), qty: z.number().int().min(1).max(MAX_QTY_PER_LINE), problem }))
             .min(1, "Your cart is empty")
             .max(10, "Too many different items in one order"),
     })

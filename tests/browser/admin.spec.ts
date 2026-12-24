@@ -148,6 +148,7 @@ test("services: add, edit, quick price and price for many", async () => {
     if ((await types.nth(1).getAttribute("aria-pressed")) === "false") await types.nth(1).click();
     await page.locator("#name").fill(name);
     await page.locator("#price").fill("500");
+    await page.locator("#minutes").fill("90");
     await button(page, "15 days").click();
     await page.locator("#bullet-0").fill("First point");
     await button(page, "Add a point").click();
@@ -162,6 +163,7 @@ test("services: add, edit, quick price and price for many", async () => {
         applianceCategory: "REFRIGERATOR",
         price: 500,
         warrantyDurationDays: 15,
+        durationMinutes: 90,
         desc: ["First point", "Third box"],
         isActive: false,
     });

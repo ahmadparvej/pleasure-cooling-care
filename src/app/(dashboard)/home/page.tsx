@@ -38,7 +38,7 @@ const Home = async () => {
       <main>
         <JsonLd data={localBusinessJsonLd(areas, reviews)} />
         <HeroSection areas={areas} />
-        <ServicesBrowser services={services} reviewCount={reviews.summary.count} averageRating={reviews.summary.average} />
+        <ServicesBrowser services={services} ratings={reviews.byService} />
         <CustomerExperience reviews={reviews.reviews} summary={reviews.summary} completedJobs={stats.completedJobs} areaCount={areas.length} />
         <BrandsStrip />
         <OurProfessionals technicians={technicians} />

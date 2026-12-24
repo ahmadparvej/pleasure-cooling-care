@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, Droplets, Plug, ShieldCheck, Star, Wrench } from "lucide-react";
+import { Check, Clock, Droplets, Plug, ShieldCheck, Star, Wrench } from "lucide-react";
 import ServiceDetailAddToCart from "@/components/custom/ServiceDetailAddToCart";
 import Footer from "@/components/custom/footer";
 import BrandsStrip from "@/components/custom/BrandsStrip";
@@ -16,8 +16,9 @@ import { stepsFor } from "@/content/serviceSteps";
 import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { getStorefrontAreas, getStorefrontReviews, getStorefrontServices, getStorefrontTechnicians } from "@/lib/storefront";
-import { groupPriceLabel, groupServices, type ServiceGroup } from "@/lib/serviceGroups";
+import { groupPriceLabel, groupServices, ratingKey, type ServiceGroup } from "@/lib/serviceGroups";
 import { rupees } from "@/lib/money";
+import { durationRange } from "@/lib/words";
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
 
@@ -52,6 +53,8 @@ export default async function ServiceDetailsPage({ params }: Props) {
   const pricesVary = !group.prices.every((p) => p === group.prices[0]);
   const categoryReviews = reviewsData.reviews.filter((r) => r.applianceCategory === group.category);
   const categorySummary = reviewsData.byCategory[group.category] ?? { count: 0, average: 0 };
+  const rating = reviewsData.byService[ratingKey(group.category, group.serviceType)];
+  const time = durationRange(group.durations);
   const categoryTechnicians = technicians.filter((t) => t.specializations.includes(group.category));
   const content = CATEGORY_CONTENT[group.category];
   const where = areas.map((a) => a.district).join(" & ") || "your area";
@@ -109,14 +112,21 @@ export default async function ServiceDetailsPage({ params }: Props) {
                 {group.subTypes.length === 1 && <span className="font-normal text-muted-foreground"> ({group.subTypes[0]})</span>}
               </h1>
 
-              {categorySummary.count > 0 && (
+              {rating && (
                 <div className="mt-1 flex items-center gap-1">
                   <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span className="text-sm font-semibold text-slate-700">{categorySummary.average.toFixed(1)}</span>
+                  <span className="text-sm font-semibold text-slate-700">{rating.average.toFixed(1)}</span>
                   <span className="text-sm text-muted-foreground">
-                    ({categorySummary.count} {categorySummary.count === 1 ? "review" : "reviews"})
+                    ({rating.count} {rating.count === 1 ? "review" : "reviews"})
                   </span>
                 </div>
+              )}
+
+              {time && (
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  About {time}
+                </p>
               )}
 
               {/* When the types cost different amounts, each price is on its own box below instead. */}

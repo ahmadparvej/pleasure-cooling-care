@@ -3,11 +3,12 @@ import React, { useMemo, useState } from "react";
 import CategoryGrid from "@/components/custom/CategoryGrid";
 import ServiceCard from "@/components/custom/serviceCard";
 import type { CategoryFilter } from "@/constants/appliances";
+import type { ServiceRatings } from "@/lib/domain/reviews";
 import type { ServiceItem } from "@/types/service";
 
 // Category grid + the services list, sharing one filter so tapping a category narrows the grid below.
 // Search is hidden for now (easy to bring back — this only removed the input, the data flow is unchanged).
-export default function ServicesBrowser({ services, reviewCount, averageRating }: { services: ServiceItem[]; reviewCount: number; averageRating: number }) {
+export default function ServicesBrowser({ services, ratings }: { services: ServiceItem[]; ratings: ServiceRatings }) {
   const [category, setCategory] = useState<CategoryFilter>("all");
 
   const filtered = useMemo(() => {
@@ -32,7 +33,7 @@ export default function ServicesBrowser({ services, reviewCount, averageRating }
             .
           </p>
         ) : (
-          <ServiceCard services={filtered} reviewCount={reviewCount} averageRating={averageRating} />
+          <ServiceCard services={filtered} ratings={ratings} />
         )}
       </section>
     </div>

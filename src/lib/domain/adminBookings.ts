@@ -176,6 +176,7 @@ export interface AdminBookingDetail extends AdminBookingListItem {
     reassignReason: string | null;
     cancelReason: string | null;
     technicianNotes: string | null;
+    problem: string | null;
     utmSource: string | null;
     utmCampaign: string | null;
     history: HistoryEntry[];
@@ -241,6 +242,7 @@ export async function getBookingDetail(scope: AdminScope, id: string): Promise<A
         reassignReason: b.reassignRequestedAt ? b.reassignReason : null,
         cancelReason: b.cancelReason,
         technicianNotes: b.technicianNotes,
+        problem: b.problem,
         utmSource: b.utmSource,
         utmCampaign: b.utmCampaign,
         history: b.statusHistory.map((h) => ({

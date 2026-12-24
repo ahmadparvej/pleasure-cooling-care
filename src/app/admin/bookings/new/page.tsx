@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import Field from "@/components/custom/admin/Field";
 import { ActionBar, ListSkeleton, PageTitle, Panel } from "@/components/custom/admin/ui";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
 import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, TIME_SLOTS } from "@/constants/booking";
+import ProblemField from "@/components/custom/ProblemField";
+import { problemsFor } from "@/constants/problems";
 import { BookingInputSchema } from "@/schema/booking";
 import { normalizeIndianMobile } from "@/lib/phone";
 import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } from "@/lib/time";
@@ -66,6 +68,9 @@ function NewBookingForm({ services, areas }: { services: ServiceItem[]; areas: A
   const serviceId = form.watch("serviceId");
   const slots = slotsFor(form.watch("date"));
   const chosen = services.find((s) => s.id === serviceId);
+
+  const problemOptions = chosen ? problemsFor(chosen.applianceCategory, chosen.serviceType) : [];
+  useEffect(() => form.setValue("problem", ""), [serviceId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pickType = (c: ApplianceCategoryValue, type: string) => {
     setCategory(c);
@@ -165,6 +170,18 @@ function NewBookingForm({ services, areas }: { services: ServiceItem[]; areas: A
                 </select>
               </Field>
             </div>
+            {problemOptions.length > 0 && (
+              <div className="sm:col-span-2">
+                <ProblemField
+                  key={serviceId}
+                  id="nb-problem"
+                  options={problemOptions}
+                  selectClass={selectClass}
+                  inputClass="h-11"
+                  onChange={(text) => form.setValue("problem", text)}
+                />
+              </div>
+            )}
           </div>
         </Panel>
 

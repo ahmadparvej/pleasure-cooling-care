@@ -7,6 +7,9 @@ const points = z
     .transform((list) => list.filter(Boolean))
     .refine((list) => list.length <= 10, "At most 10 points");
 
+// Left out by an older caller: the saved time stays as it is.
+const minutes = z.number().int("Whole minutes only").min(0, "Cannot be negative").max(1440, "At most 24 hours").optional();
+
 export const ServiceInputSchema = z
     .object({
         applianceCategory: z.enum(APPLIANCE_CATEGORIES),
@@ -14,6 +17,7 @@ export const ServiceInputSchema = z
         serviceType: z.string().trim().min(2, "Enter a service name").max(80),
         price: z.number({ error: "Enter a price" }).int("Whole rupees only").min(0).max(1000000),
         warrantyDurationDays: z.number({ error: "Enter days (0 for none)" }).int("Whole days only").min(0).max(3650),
+        durationMinutes: minutes,
         image: z
             .string()
             .trim()
@@ -35,6 +39,7 @@ export const ServiceCreateSchema = z
         serviceType: z.string().trim().min(2, "Enter a service name").max(80),
         price: z.number({ error: "Enter a price" }).int("Whole rupees only").min(0).max(1000000),
         warrantyDurationDays: z.number({ error: "Enter days (0 for none)" }).int("Whole days only").min(0).max(3650),
+        durationMinutes: minutes,
         image: z
             .string()
             .trim()

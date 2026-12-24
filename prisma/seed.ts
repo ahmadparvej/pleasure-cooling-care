@@ -56,6 +56,7 @@ async function main() {
                     image: item.image,
                     desc: item.desc,
                     warrantyDurationDays: WARRANTY_DAYS[item.serviceType] ?? 0,
+                    durationMinutes: item.minutes,
                 },
             });
         }
@@ -68,7 +69,7 @@ async function main() {
         await db.service.upsert({
             where: { applianceCategory_applianceSubType_serviceType: key },
             update: {},
-            create: { ...key, price: s.price, image: s.image, desc: s.desc, warrantyDurationDays: s.warrantyDays, isActive: false },
+            create: { ...key, price: s.price, image: s.image, desc: s.desc, warrantyDurationDays: s.warrantyDays, durationMinutes: s.minutes, isActive: false },
         });
     }
 

@@ -7,6 +7,7 @@ import { istDateString } from "@/lib/time";
 import { rankFor, DEFAULT_THRESHOLDS, type RankThresholds } from "@/lib/rank";
 import { ReviewInputSchema, ReviewVisibilitySchema } from "@/schema/review";
 import type { ApplianceCategoryValue } from "@/constants/appliances";
+import { ratingKey } from "@/lib/serviceGroups";
 import { storeOnlyWhere, technicianWhere, type AdminScope } from "@/lib/scope";
 import { fail, ok, type Result } from "./result";
 
@@ -104,12 +105,15 @@ export interface ReviewSummary {
     average: number;
 }
 
+// The rating of each service, from the reviews of that service only.
+export type ServiceRatings = Record<string, ReviewSummary>;
+
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
 export async function getPublicReviews(
     limit = 12,
-): Promise<{ reviews: PublicReview[]; summary: ReviewSummary; byCategory: Partial<Record<ApplianceCategoryValue, ReviewSummary>> }> {
-    const [rows, agg, perCategory] = await Promise.all([
+): Promise<{ reviews: PublicReview[]; summary: ReviewSummary; byCategory: Partial<Record<ApplianceCategoryValue, ReviewSummary>>; byService: ServiceRatings }> {
+    const [rows, agg, perCategory, perService] = await Promise.all([
         db.review.findMany({
             where: { isPublic: true },
             orderBy: { createdAt: "desc" },
@@ -121,10 +125,15 @@ export async function getPublicReviews(
             SELECT b."applianceCategory"::text AS category, count(*)::int AS count, round(avg(r.rating), 1)::float AS average
             FROM reviews r JOIN bookings b ON b.id = r."bookingId"
             WHERE r."isPublic" GROUP BY b."applianceCategory"`,
+        db.$queryRaw<{ category: ApplianceCategoryValue; service: string; count: number; average: number }[]>`
+            SELECT b."applianceCategory"::text AS category, b."serviceType" AS service, count(*)::int AS count, round(avg(r.rating), 1)::float AS average
+            FROM reviews r JOIN bookings b ON b.id = r."bookingId"
+            WHERE r."isPublic" GROUP BY b."applianceCategory", b."serviceType"`,
     ]);
 
     return {
         byCategory: Object.fromEntries(perCategory.map((c) => [c.category, { count: c.count, average: c.average }])),
+        byService: Object.fromEntries(perService.map((s) => [ratingKey(s.category, s.service), { count: s.count, average: s.average }])),
         reviews: rows.map((r) => ({
             id: r.id,
             customerName: r.customerName,

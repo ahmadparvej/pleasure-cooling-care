@@ -21,7 +21,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useCart } from "@/components/custom/CartProvider";
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/custom/TurnstileWidget";
+import ProblemField from "@/components/custom/ProblemField";
 import { CATEGORY_LABELS } from "@/constants/appliances";
+import { problemsFor } from "@/constants/problems";
 import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, TIME_SLOTS } from "@/constants/booking";
 import { normalizeIndianMobile } from "@/lib/phone";
 import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } from "@/lib/time";
@@ -108,6 +110,12 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
     if (slots.length && !slots.some((t) => t === chosenTime)) setValue("time", slots[0]);
   }, [slots, chosenTime, setValue]);
 
+  // What is wrong with each repair in the cart, by service.
+  const [problems, setProblems] = useState<Record<string, string>>({});
+  const repairs = resolvedLines.flatMap(({ service }) => {
+    const options = problemsFor(service!.applianceCategory, service!.serviceType);
+    return options.length ? [{ service: service!, options }] : [];
+  });
   const [pending, setPending] = useState<FormValues | null>(null);
   // What the confirm window shows. Kept after the order goes through, so the window does not turn to "0 items" while it closes.
   const [summary, setSummary] = useState<{ values: FormValues; items: number; total: number } | null>(null);
@@ -131,7 +139,7 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
         body: JSON.stringify({
           ...rest,
           website,
-          items: lines.map((l) => ({ serviceId: l.serviceId, qty: l.qty })),
+          items: lines.map((l) => ({ serviceId: l.serviceId, qty: l.qty, problem: problems[l.serviceId] || undefined })),
           ...readAttribution(),
           idempotencyKey: idempotencyKey.current,
           ...(turnstileToken ? { turnstileToken } : {}),
@@ -161,10 +169,10 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
 
       <div className="mb-4 rounded-xl border bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:order-2 lg:mb-0 lg:p-5">
         <p className="mb-1.5 text-sm font-semibold text-slate-900">Your order</p>
-        <ul className="grid gap-1 text-sm text-slate-700">
+        <ul className="grid gap-1.5 text-sm text-slate-700">
           {resolvedLines.map(({ line, service }) => (
-            <li key={line.serviceId} className="flex items-center justify-between gap-2">
-              <span className="truncate">
+            <li key={line.serviceId} className="flex min-w-0 items-start justify-between gap-3">
+              <span className="min-w-0 break-words">
                 {serviceLabel(service!.serviceType, service!.applianceCategory, service!.applianceSubType)} &times; {line.qty}
               </span>
               <span className="shrink-0 font-medium">{rupees(service!.price * line.qty)}</span>
@@ -185,6 +193,21 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
         noValidate
         className="grid gap-3 lg:gap-4"
       >
+        {repairs.map(({ service, options }) => (
+          <ProblemField
+            key={service.id}
+            id={`co-problem-${service.id}`}
+            label={
+              repairs.length > 1
+                ? `Problem with ${serviceLabel(service.serviceType, service.applianceCategory, service.applianceSubType)}`
+                : "What is the problem?"
+            }
+            options={options}
+            selectClass={selectClass}
+            inputClass="h-11"
+            onChange={(text) => setProblems((all) => ({ ...all, [service.id]: text }))}
+          />
+        ))}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="co-name" label="Full name" error={errors.customerName?.message}>
             <Input id="co-name" autoComplete="name" {...register("customerName")} />

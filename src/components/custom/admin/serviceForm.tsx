@@ -29,6 +29,7 @@ interface Values {
   serviceType: string;
   price: number;
   warrantyDurationDays: number;
+  durationMinutes?: number;
   image: string;
   desc: string[];
   isActive: boolean;
@@ -47,6 +48,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
     serviceType: base?.serviceType ?? "",
     price: base?.price,
     warrantyDurationDays: base?.warrantyDurationDays ?? 0,
+    durationMinutes: base?.durationMinutes ?? 0,
     image: base?.image ?? "",
     desc: base?.desc?.length ? base.desc : [""],
     isActive: base?.isActive ?? true,
@@ -167,7 +169,7 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
           </div>
         </Panel>
 
-        <Panel title="Price and guarantee">
+        <Panel title="Price, guarantee and time">
           <div className="grid items-start gap-3 sm:grid-cols-2">
             <Field id="price" label="Price (₹)" error={form.error("price")}>
               <Input type="number" inputMode="numeric" min={0} className="h-11" onFocus={(e) => e.target.select()} {...form.bind("price", "price", asNumber)} />
@@ -198,6 +200,16 @@ export default function ServiceForm({ service, copyOf }: { service?: ServiceItem
                   </button>
                 ))}
               </div>
+            </Field>
+            <Field id="minutes" label="Time it takes (minutes)" error={form.error("durationMinutes")} hint="Shown to customers as “About 1 hr”. 0 hides it.">
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                className="h-11"
+                onFocus={(e) => e.target.select()}
+                {...form.bind("minutes", "durationMinutes", { setValueAs: (v) => (v === "" ? 0 : Number(v)) })}
+              />
             </Field>
           </div>
         </Panel>

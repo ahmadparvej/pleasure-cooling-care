@@ -16,6 +16,7 @@ const select = {
     image: true,
     desc: true,
     warrantyDurationDays: true,
+    durationMinutes: true,
     isActive: true,
 } as const;
 
@@ -73,6 +74,7 @@ export async function createServices(adminId: string, raw: unknown): Promise<Res
                         serviceType: v.serviceType,
                         price: v.price,
                         warrantyDurationDays: v.warrantyDurationDays,
+                        durationMinutes: v.durationMinutes,
                         image: image(v.image),
                         desc: v.desc,
                         isActive: v.isActive,
@@ -108,6 +110,7 @@ export async function updateService(id: string, adminId: string, raw: unknown): 
                 serviceType: v.serviceType,
                 price: v.price,
                 warrantyDurationDays: v.warrantyDurationDays,
+                durationMinutes: v.durationMinutes,
                 image: image(v.image),
                 desc: v.desc,
                 isActive: v.isActive,

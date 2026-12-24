@@ -110,6 +110,7 @@ export default function BookingPage(props: { params: Promise<{ id: string }> }) 
               {editingPrice && <PriceForm booking={booking} onSaved={put} onClose={() => setEditingPrice(false)} />}
 
               <dl className="divide-y border-t">
+                {booking.problem && <Row label="Problem">{booking.problem}</Row>}
                 <Row label="Visit">
                   {friendlyDay(booking.date)}, {slotLabel(booking.time)}
                 </Row>

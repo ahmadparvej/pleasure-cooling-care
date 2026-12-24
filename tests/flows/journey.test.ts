@@ -26,7 +26,7 @@ describe("a booking from start to finish", () => {
         const services = await db.service.findMany({ where: { isActive: true }, take: 2, orderBy: { price: "asc" } });
         const body = await order({
             items: [
-                { serviceId: services[0].id, qty: 2, price: 1 },
+                { serviceId: services[0].id, qty: 2, price: 1, problem: "  Noise: only at night  " },
                 { serviceId: services[1].id, qty: 1 },
             ],
             price: 1,
@@ -41,6 +41,12 @@ describe("a booking from start to finish", () => {
         // The phone number alone must never reveal where the customer lives.
         expect(JSON.stringify(track.json)).not.toContain(body.streetAddress);
         expect(JSON.stringify(track.json)).not.toContain(body.mobile);
+        expect(JSON.stringify(track.json)).not.toContain("only at night");
+        const saved = await db.booking.findMany({ where: { mobile: body.mobile }, select: { serviceId: true, problem: true } });
+        expect(saved.filter((b) => b.serviceId === services[0].id).map((b) => b.problem)).toEqual(["Noise: only at night", "Noise: only at night"]);
+        expect(saved.find((b) => b.serviceId === services[1].id)?.problem).toBeNull();
+        const long = await call("POST", "/api/bookings/batch", await order({ items: [{ serviceId: services[0].id, qty: 1, problem: "x".repeat(201) }] }));
+        expect(long.code).toBe(400);
         for (const b of r.json.data.bookings) expect(JSON.stringify(track.json)).not.toContain(b.bookingRef);
     });
 

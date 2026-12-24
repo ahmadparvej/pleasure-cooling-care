@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { placeLabel, serviceLabel, slotLabel } from "./words";
+import { durationLabel, durationRange, placeLabel, serviceLabel, slotLabel } from "./words";
 
 describe("wording", () => {
     it("writes times one way", () => {
         expect(slotLabel("04:00 PM")).toBe("4:00 pm");
         expect(slotLabel("10:00 AM")).toBe("10:00 am");
+    });
+    it("writes how long a service takes", () => {
+        expect(durationLabel(45)).toBe("45 min");
+        expect(durationLabel(60)).toBe("1 hr");
+        expect(durationLabel(90)).toBe("1 hr 30 min");
+        expect(durationRange([60, 60])).toBe("1 hr");
+        expect(durationRange([60, 0, 30])).toBe("30 min to 1 hr");
+        expect(durationRange([0, 0])).toBe("");
     });
     it("does not say the city twice", () => {
         expect(placeLabel("Bareilly", "Bareilly")).toBe("Bareilly");

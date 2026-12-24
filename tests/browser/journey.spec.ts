@@ -28,6 +28,8 @@ test("a job from booking to guarantee claim", async ({ openPage }) => {
     await customer.goto("/checkout");
     await button(customer, "Review order").click();
     await expect(customer.getByText("Enter your name")).toBeVisible();
+    await customer.locator(`#co-problem-${service.id}`).selectOption("Water not heating");
+    await customer.getByLabel("More about the problem").fill("since Monday");
     await customer.locator("#co-name").fill(name);
     await customer.locator("#co-mobile").fill(`+91 ${mobile}`);
     await customer.locator("#co-district").selectOption({ label: "Bareilly" });
@@ -49,6 +51,7 @@ test("a job from booking to guarantee claim", async ({ openPage }) => {
     await button(owner, "Login").click();
     await owner.waitForURL("**/admin/dashboard");
     await owner.goto(`/admin/bookings/${booking.id}`);
+    await expect(owner.getByText("Water not heating: since Monday")).toBeVisible();
     await button(owner, "Confirm and assign technician").click();
     await owner.locator("label", { hasText: "Ravi Kumar" }).click();
     await button(owner, "Confirm and assign").click();
@@ -60,6 +63,7 @@ test("a job from booking to guarantee claim", async ({ openPage }) => {
     await button(technician, "Log in").click();
     await technician.getByRole("tab", { name: /New/ }).click();
     await technician.getByText(name).click();
+    await expect(technician.getByText("Water not heating: since Monday")).toBeVisible();
     await button(technician, "I'm on my way").click();
     await button(technician, "Confirm").click();
     await button(technician, "Start work").click();

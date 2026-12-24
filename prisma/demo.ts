@@ -166,6 +166,7 @@ async function main() {
             cancel?: string;
             customerIdx?: number;
             note?: string;
+            problem?: string;
             redoOf?: string;
         },
     ) => {
@@ -199,6 +200,7 @@ async function main() {
                 applianceCategory: s.applianceCategory,
                 applianceSubType: s.applianceSubType,
                 serviceType: s.serviceType,
+                problem: o.problem,
                 price: key === "redo" ? 0 : s.price,
                 laborAmount: labor,
                 partsAmount: o.parts ?? 0,
@@ -281,7 +283,15 @@ async function main() {
 
     // New (waiting for a technician). The first has waited long enough to be flagged.
     await mk("new1", { status: "NEW", category: "AC", service: "AC Repair", dateOffset: 0, time: "04:00 PM", createdAgo: 90 * MIN });
-    await mk("new2", { status: "NEW", category: "REFRIGERATOR", service: "Refrigerator Repair", dateOffset: 1, time: "10:00 AM", createdAgo: 8 * MIN });
+    await mk("new2", {
+        status: "NEW",
+        category: "REFRIGERATOR",
+        service: "Refrigerator Repair",
+        problem: "Not cooling: freezer is fine",
+        dateOffset: 1,
+        time: "10:00 AM",
+        createdAgo: 8 * MIN,
+    });
     await mk("new3", {
         status: "NEW",
         category: "GEYSER",
