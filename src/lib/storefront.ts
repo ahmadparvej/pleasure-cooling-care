@@ -18,7 +18,8 @@ export const getStorefrontAreas = unstable_cache(() => listServiceAreas({ active
     tags: [STOREFRONT_TAG],
 });
 
-export const getStorefrontReviews = unstable_cache(() => getPublicReviews(12), ["storefront-reviews-v2"], { tags: [STOREFRONT_TAG] });
+// Enough for the pages of one appliance to have their own; each page shows a few and opens more on a tap.
+export const getStorefrontReviews = unstable_cache(() => getPublicReviews(60), ["storefront-reviews-v3"], { tags: [STOREFRONT_TAG] });
 
 export const getStorefrontTechnicians = unstable_cache(() => listPublicTechnicians(12), ["storefront-technicians"], { tags: [STOREFRONT_TAG] });
 

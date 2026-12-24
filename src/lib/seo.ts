@@ -36,7 +36,7 @@ export function localBusinessJsonLd(areas: ServiceAreaItem[], reviews?: { review
                       bestRating: 5,
                       worstRating: 1,
                   },
-                  review: rated.reviews.map((r) => ({
+                  review: rated.reviews.slice(0, 12).map((r) => ({
                       "@type": "Review",
                       author: { "@type": "Person", name: r.customerName },
                       datePublished: r.date,

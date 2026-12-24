@@ -145,3 +145,18 @@ test("cancelling needs the right booking reference", async ({ openPage }) => {
     await button(page, "Yes, cancel").click();
     await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
 });
+
+test("the home page shows a few reviews and opens more", async ({ openPage }) => {
+    for (const [device, few] of [
+        [PHONE, 3],
+        [LAPTOP, 4],
+    ] as const) {
+        const page = await openPage(device);
+        await page.goto("/home");
+        const section = page.getByRole("region", { name: "What our customers say" });
+        const reviews = section.getByRole("listitem");
+        await expect(reviews).toHaveCount(few);
+        await button(page, "Show more reviews").click();
+        await expect(reviews).toHaveCount(12);
+    }
+});

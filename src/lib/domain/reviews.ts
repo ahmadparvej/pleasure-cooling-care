@@ -97,6 +97,7 @@ export interface PublicReview {
     technicianFirstName: string;
     applianceCategory: ApplianceCategoryValue;
     serviceType: string;
+    image: string | null;
     date: string;
 }
 
@@ -118,7 +119,10 @@ export async function getPublicReviews(
             where: { isPublic: true },
             orderBy: { createdAt: "desc" },
             take: limit,
-            include: { technician: { select: { name: true } }, booking: { select: { applianceCategory: true, serviceType: true } } },
+            include: {
+                technician: { select: { name: true } },
+                booking: { select: { applianceCategory: true, serviceType: true, service: { select: { image: true } } } },
+            },
         }),
         db.review.aggregate({ where: { isPublic: true }, _avg: { rating: true }, _count: { _all: true } }),
         db.$queryRaw<{ category: ApplianceCategoryValue; count: number; average: number }[]>`
@@ -142,6 +146,7 @@ export async function getPublicReviews(
             technicianFirstName: firstName(r.technician.name),
             applianceCategory: r.booking.applianceCategory,
             serviceType: r.booking.serviceType,
+            image: r.booking.service?.image || null,
             date: istDateString(r.createdAt),
         })),
         summary: { count: agg._count._all, average: Math.round((agg._avg.rating ?? 0) * 10) / 10 },
@@ -150,7 +155,7 @@ export async function getPublicReviews(
 
 // ---------- admin ----------
 
-export interface AdminReview extends PublicReview {
+export interface AdminReview extends Omit<PublicReview, "image"> {
     isPublic: boolean;
     bookingId: string;
     bookingRef: string;
