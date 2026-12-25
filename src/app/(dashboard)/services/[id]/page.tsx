@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, Clock, Droplets, Plug, ShieldCheck, Star, Wrench } from "lucide-react";
+import { Check, Droplets, Plug, Star, Wrench } from "lucide-react";
 import ServiceDetailAddToCart from "@/components/custom/ServiceDetailAddToCart";
 import Footer from "@/components/custom/footer";
 import BrandsStrip from "@/components/custom/BrandsStrip";
@@ -77,6 +77,16 @@ export default async function ServiceDetailsPage({ params }: Props) {
         )
       : baseSteps;
   const isWallMounted = (["AC", "GEYSER"] as ApplianceCategoryValue[]).includes(group.category);
+  const needs = [
+    { Icon: Plug, text: "Power point access" },
+    { Icon: Droplets, text: "Clear access to the appliance" },
+    ...(isWallMounted ? [{ Icon: Wrench, text: "A ladder, for wall-mounted units" }] : []),
+  ];
+  const facts: { label: string; value: string; href?: string }[] = [
+    ...(time ? [{ label: "Visit time", value: `About ${time}` }] : []),
+    ...(group.warrantyDays > 0 ? [{ label: "Guarantee", value: `${group.warrantyDays} days`, href: "/guarantee-terms" }] : []),
+    { label: "Pay in cash", value: "After the work" },
+  ];
 
   return (
     <>
@@ -102,36 +112,26 @@ export default async function ServiceDetailsPage({ params }: Props) {
             / <span>{group.serviceType}</span>
           </nav>
 
-          <div className="md:grid md:grid-cols-2 md:items-start md:gap-6 lg:gap-10">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100">
-              <Image src={group.image || FALLBACK_IMAGE} alt="" fill sizes="(max-width: 640px) 100vw, 600px" className="object-cover" priority />
+          {/* Photo above the details on a phone, to their right on anything wider. */}
+          <div className="overflow-hidden rounded-2xl border border-blue-100 bg-blue-50 md:grid md:grid-cols-2">
+            <div className="relative aspect-[16/10] w-full bg-slate-100 md:order-2 md:aspect-auto md:min-h-[22rem]">
+              <Image src={group.image || FALLBACK_IMAGE} alt="" fill sizes="(max-width: 768px) 100vw, 600px" className="object-cover" priority />
             </div>
 
-            <div className="mt-4 md:mt-0">
-              <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{CATEGORY_LABELS[group.category]}</span>
+            <div className="flex flex-col justify-center p-4 sm:p-5 lg:p-8">
               <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl lg:text-3xl">
                 {group.serviceType}
-                {group.subTypes.length === 1 && <span className="font-normal text-muted-foreground"> ({group.subTypes[0]})</span>}
+                {group.subTypes.length === 1 && <span className="font-normal text-slate-600"> ({group.subTypes[0]})</span>}
               </h1>
 
-              {(time || rating) && (
-                <div className="mt-1.5 flex items-center justify-between gap-4 text-sm text-muted-foreground">
-                  {time && (
-                    <p className="flex items-center gap-1.5">
-                      <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      About {time}
-                    </p>
-                  )}
-                  {rating && (
-                    <p className="ml-auto flex items-center gap-1">
-                      <Star className={`h-4 w-4 shrink-0 fill-current ${ratingColor(rating.average)}`} aria-hidden="true" />
-                      <span className="font-semibold text-slate-700">{rating.average.toFixed(1)}</span>
-                      <span>
-                        ({rating.count} {rating.count === 1 ? "review" : "reviews"})
-                      </span>
-                    </p>
-                  )}
-                </div>
+              {rating && (
+                <p className="mt-1.5 flex items-center gap-1 text-sm text-slate-600">
+                  <Star className={`h-4 w-4 shrink-0 fill-current ${ratingColor(rating.average)}`} aria-hidden="true" />
+                  <span className="font-semibold text-slate-700">{rating.average.toFixed(1)}</span>
+                  <span>
+                    ({rating.count} {rating.count === 1 ? "review" : "reviews"})
+                  </span>
+                </p>
               )}
 
               {group.desc.length > 0 && (
@@ -150,95 +150,95 @@ export default async function ServiceDetailsPage({ params }: Props) {
               </div>
 
               {isRepair(group.serviceType) && (
-                <p className="mt-3 text-sm text-slate-700">
+                <p className="mt-3 text-[13px] leading-normal text-slate-600">
                   This price is the visit fee. If we do the repair, it is taken off your final bill. If you say no to the repair, you pay only this.
                 </p>
               )}
             </div>
           </div>
+
+          <dl className="mt-5 grid auto-cols-fr grid-flow-col divide-x lg:mt-6">
+            {facts.map(({ label, value, href }) => (
+              <div key={label} className="flex flex-col-reverse justify-end px-2.5 first:pl-0 last:pr-0 sm:px-5">
+                <dt className="text-xs text-slate-600 sm:text-sm">
+                  {href ? (
+                    <Link href={href} className="tap text-blue-700 underline">
+                      {label}
+                    </Link>
+                  ) : (
+                    label
+                  )}
+                </dt>
+                <dd className="text-[13px] font-bold text-slate-900 sm:text-base">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        <div className="page grid gap-8 md:grid-cols-2 md:items-start md:gap-6 lg:gap-10">
-          <section aria-labelledby="process-heading">
-            <h2 id="process-heading" className="section-title">
-              Our process
+        <section aria-labelledby="process-heading" className="page">
+          <h2 id="process-heading" className="section-title mb-4">
+            Our process
+          </h2>
+          <ol className={`grid gap-5 lg:gap-6 ${steps.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
+            {steps.map((step, i) => (
+              <li key={step.title} className="flex gap-3.5 sm:flex-col sm:gap-2.5">
+                <span
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[13px] font-bold text-blue-700"
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1 pt-0.5 sm:pt-0">
+                  <h3 className="font-semibold text-slate-900">{step.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{step.text}</p>
+                  {step.photo && (
+                    <div className="relative mt-3 aspect-[16/9] w-full overflow-hidden rounded-xl bg-slate-100">
+                      <Image src={step.photo} alt="" fill sizes="(max-width: 640px) 100vw, 300px" className="object-cover" />
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <div className="page grid gap-8 md:grid-cols-2 md:gap-6">
+          <section aria-labelledby="need-heading">
+            <h2 id="need-heading" className="section-title mb-4">
+              What we&apos;ll need from you
             </h2>
-            <ol className="mt-4">
-              {steps.map((step, i) => (
-                <li key={step.title} className="relative flex gap-4 pb-6 last:pb-0">
-                  {i < steps.length - 1 && <span className="absolute bottom-1 left-[13px] top-8 w-0.5 bg-slate-200" aria-hidden="true" />}
-                  <span
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-900"
-                    aria-hidden="true"
-                  >
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0 flex-1 pt-0.5">
-                    <h3 className="font-semibold text-slate-900">{step.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600">{step.text}</p>
-                    {step.photo && (
-                      <div className="relative mt-3 aspect-[16/9] w-full overflow-hidden rounded-xl bg-slate-100">
-                        <Image src={step.photo} alt="" fill sizes="(max-width: 1024px) 100vw, 520px" className="object-cover" />
-                      </div>
-                    )}
-                  </div>
+            <ul className="grid gap-2.5 text-sm text-slate-700">
+              {needs.map(({ Icon, text }) => (
+                <li key={text} className="flex items-center gap-2.5">
+                  <Icon className="h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" />
+                  {text}
                 </li>
               ))}
-            </ol>
+            </ul>
           </section>
-
-          <div className="grid gap-8">
-            {group.warrantyDays > 0 && (
-              <section>
-                <div className="flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
-                  <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
-                  <div>
-                    <p className="font-semibold text-emerald-900">{group.warrantyDays}-day guarantee</p>
-                    <p className="mt-0.5 text-sm text-emerald-800">
-                      If the same issue comes back within {group.warrantyDays} days, we&apos;ll fix it again at no extra charge.{" "}
-                      <Link href="/guarantee-terms" className="font-medium underline">
-                        See full guarantee terms
-                      </Link>
-                      .
-                    </p>
-                  </div>
-                </div>
-              </section>
-            )}
-            <section aria-labelledby="need-heading">
-              <h2 id="need-heading" className="section-title">
-                What we&apos;ll need from you
-              </h2>
-              <div className={`mt-4 grid gap-2 text-center ${isWallMounted ? "grid-cols-3" : "grid-cols-2"}`}>
-                <div className="rounded-xl border bg-white p-3">
-                  <Plug className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
-                  <p className="mt-1 text-xs text-slate-700">Power point access</p>
-                </div>
-                <div className="rounded-xl border bg-white p-3">
-                  <Droplets className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
-                  <p className="mt-1 text-xs text-slate-700">Clear access to the appliance</p>
-                </div>
-                {isWallMounted && (
-                  <div className="rounded-xl border bg-white p-3">
-                    <Wrench className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
-                    <p className="mt-1 text-xs text-slate-700">A ladder, for wall-mounted units</p>
-                  </div>
-                )}
-              </div>
-            </section>
-            <section aria-labelledby="note-heading">
-              <h2 id="note-heading" className="text-sm font-semibold text-slate-500">
-                Please note
-              </h2>
-              <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
-                {group.warrantyDays > 0 && <li>• The guarantee covers our work and the parts we supply, not parts you buy yourself.</li>}
-                {info?.notes.map((line) => (
-                  <li key={line}>• {line}</li>
-                ))}
-                {!info && <li>• The exact repair cost depends on what the technician finds. You&apos;ll be told before any paid work starts.</li>}
-              </ul>
-            </section>
-          </div>
+          <section aria-labelledby="note-heading">
+            <h2 id="note-heading" className="section-title mb-4">
+              Please note
+            </h2>
+            <ul className="grid list-disc gap-1.5 pl-4 text-sm leading-relaxed text-slate-600">
+              {group.warrantyDays > 0 && (
+                <>
+                  <li>If the same issue comes back within {group.warrantyDays} days, we fix it again at no extra charge.</li>
+                  <li>The guarantee covers our work and the parts we supply, not parts you buy yourself.</li>
+                </>
+              )}
+              {info?.notes.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+              {!info && (
+                <li>
+                  {isRepair(group.serviceType)
+                    ? "The exact repair cost depends on what the technician finds. You'll be told before any paid work starts."
+                    : "If anything extra is needed, you'll be told the cost before any paid work starts."}
+                </li>
+              )}
+            </ul>
+          </section>
         </div>
 
         <BrandsStrip />
