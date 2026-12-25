@@ -181,7 +181,16 @@ export default async function ServiceDetailsPage({ params }: Props) {
           </h2>
           <ol className={`grid gap-5 lg:gap-6 ${steps.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
             {steps.map((step, i) => (
-              <li key={step.title} className="flex gap-3.5 sm:flex-col sm:gap-2.5">
+              <li key={step.title} className="relative flex gap-3.5 sm:flex-col sm:gap-2.5">
+                {/* Joins this number to the next one: downwards on a phone, sideways on anything wider. */}
+                {i < steps.length - 1 && (
+                  <span
+                    className={`absolute -bottom-4 left-[13px] top-8 w-0.5 bg-blue-200 sm:-right-4 sm:bottom-auto sm:left-8 sm:top-[13px] sm:h-0.5 sm:w-auto lg:-right-5 ${
+                      steps.length === 4 && i === 1 ? "sm:hidden lg:block" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
                 <span
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[13px] font-bold text-blue-700"
                   aria-hidden="true"
