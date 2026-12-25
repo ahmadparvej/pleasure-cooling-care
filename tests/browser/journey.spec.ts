@@ -103,7 +103,7 @@ test("the customer changes the visit on the tracking page", async ({ openPage })
     await expect(button(page, "Change visit")).toBeDisabled();
     await page.getByLabel("Booking reference").fill(booking.bookingRef);
     await button(page, "Change visit").click();
-    await expect(page.getByRole("region", { name: "Current bookings" }).getByText(/6:00 pm/)).toBeVisible();
+    await expect(page.getByRole("region", { name: "Coming up" }).getByText(/6:00 pm/)).toBeVisible();
     expect((await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).time).toBe("06:00 PM");
 });
 
@@ -142,7 +142,7 @@ test("cancelling needs the right booking reference", async ({ openPage }) => {
     await expect(page.getByText(/does not match this booking/)).toBeVisible();
     await page.getByLabel("Booking reference").fill(booking.bookingRef);
     await button(page, "Yes, cancel").click();
-    await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Cancelled" }).getByRole("listitem")).toHaveCount(1);
 });
 
 test("the home page shows a few reviews and opens all of them in a window", async ({ openPage }) => {
@@ -204,8 +204,25 @@ test("a number typed on the home page shows its bookings on the tracking page", 
     await button(page, "Show").click();
     // The number stays out of the address.
     await expect(page).toHaveURL(/\/track$/);
-    await expect(page.getByLabel("Mobile number")).toHaveValue(booking.mobile);
-    await expect(page.getByRole("region", { name: "Current bookings" }).getByRole("listitem")).toHaveCount(1);
+    const shown = page.getByRole("heading", { name: `Bookings for ${booking.mobile.slice(0, 5)} ${booking.mobile.slice(5)}` });
+    await expect(shown).toBeFocused();
+    const visit = page.getByRole("region", { name: "Coming up" }).getByRole("listitem");
+    await expect(visit).toHaveCount(1);
+
+    // The step line follows the booking, and a delay is said in words.
+    for (const [status, says] of [
+        ["NEW", "Booked, step 1 of 4"],
+        ["ARRIVING", "On the way, step 3 of 4"],
+        ["DELAYED", null],
+    ] as const) {
+        await db.booking.update({ where: { id: booking.id }, data: { status } });
+        await button(page, "Change number").click();
+        await expect(page.getByLabel("Mobile number")).toBeFocused();
+        await expect(page.getByLabel("Mobile number")).toHaveValue(booking.mobile);
+        await button(page, "Show").click();
+        if (says) await expect(visit.getByRole("img", { name: says })).toBeVisible();
+        else await expect(visit.getByText("Delayed", { exact: true })).toBeVisible();
+    }
 });
 
 test("checkout stops a wrong number or date early, and leaves out a service we stopped selling", async ({ openPage }) => {
@@ -243,7 +260,7 @@ test("checkout stops a wrong number or date early, and leaves out a service we s
 
     // The number just used is carried over, so the booking shows at once.
     await page.getByRole("link", { name: "Track order" }).click();
-    await expect(page.getByRole("region", { name: "Current bookings" }).getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByRole("region", { name: "Coming up" }).getByRole("listitem")).toHaveCount(1);
 });
 
 test("a service with several prices opens on the lowest one", async ({ openPage }) => {

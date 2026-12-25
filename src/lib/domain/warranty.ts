@@ -15,6 +15,8 @@ export type ClaimStatusValue = "PENDING" | "APPROVED" | "REJECTED";
 export interface WarrantyStatus {
     expiresAt: string;
     daysLeft: number;
+    // The full length, to show how much of it is left. Null when the day the work ended is not known.
+    totalDays: number | null;
     canClaim: boolean;
     claim: { status: ClaimStatusValue; rejectReason: string | null; createdAt: string } | null;
 }
@@ -22,6 +24,7 @@ export interface WarrantyStatus {
 interface WarrantyBookingFields {
     status: string;
     warrantyExpiresAt: Date | null;
+    completedAt: Date | null;
     warrantyClaimOfId: string | null;
     claimsAgainst: { status: ClaimStatusValue; rejectReason: string | null; createdAt: Date }[];
 }
@@ -40,6 +43,7 @@ export function warrantyStatusOf(b: WarrantyBookingFields, now = new Date()): Wa
     return {
         expiresAt: b.warrantyExpiresAt.toISOString(),
         daysLeft: active ? Math.ceil((b.warrantyExpiresAt.getTime() - now.getTime()) / DAY) : 0,
+        totalDays: b.completedAt ? Math.round((b.warrantyExpiresAt.getTime() - b.completedAt.getTime()) / DAY) : null,
         canClaim: active && !blocked,
         claim: latest ? { status: latest.status, rejectReason: latest.rejectReason, createdAt: latest.createdAt.toISOString() } : null,
     };

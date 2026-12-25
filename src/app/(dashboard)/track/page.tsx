@@ -1,6 +1,6 @@
 "use client";
 import { ratingColor } from "@/lib/ratingColor";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,7 +16,7 @@ import {
 import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, TIME_SLOTS } from "@/constants/booking";
 import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } from "@/lib/time";
 import TrackBox, { TRACK_MOBILE_KEY } from "@/components/custom/TrackBox";
-import TrackedBookingCard, { visitDate, type CardActions } from "@/components/custom/TrackedBookingCard";
+import { PastBookingRow, VisitCard, visitDate, type CardActions } from "@/components/custom/TrackedBookingCard";
 import Footer from "@/components/custom/footer";
 import { BUSINESS } from "@/constants/business";
 import type { TrackedBooking } from "@/lib/domain/bookings";
@@ -52,6 +52,24 @@ function ReferenceField({ id, value, onChange }: { id: string; value: string; on
 }
 
 const hasReference = (v: string) => v.replace(/[^a-z0-9]/gi, "").length >= 6;
+
+// Shown until a number is entered.
+const CAN_DO = [
+  ["See your visit", "Status, time and the name of your technician."],
+  ["Change or cancel", "Move the visit to a better time, or cancel it."],
+  ["Claim your guarantee", "Same problem under guarantee? We fix it free."],
+];
+
+function Group({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+  return (
+    <section aria-label={title} className="mt-6 lg:mt-7">
+      <h2 className="mb-3 text-lg font-bold text-slate-900">
+        {title} <span className="font-medium text-slate-500">({count})</span>
+      </h2>
+      {children}
+    </section>
+  );
+}
 
 export default function TrackPage() {
   const [mobile, setMobile] = useState("");
@@ -145,8 +163,18 @@ export default function TrackPage() {
       setToReview(b);
     },
   };
-  const groups = [
-    { title: "Current bookings", list: bookings?.filter((b) => b.status !== "COMPLETED" && b.status !== "CANCELLED") ?? [] },
+  // Showing the bookings hides the number box, and "Change number" brings it back. The cursor follows, so it is never lost.
+  const shown = bookings !== null;
+  const summaryRef = useRef<HTMLHeadingElement>(null);
+  const wasShown = useRef(false);
+  useEffect(() => {
+    if (shown) summaryRef.current?.focus({ preventScroll: true });
+    else if (wasShown.current) document.getElementById("track-mobile")?.focus();
+    wasShown.current = shown;
+  }, [shown]);
+
+  const coming = bookings?.filter((b) => b.status !== "COMPLETED" && b.status !== "CANCELLED") ?? [];
+  const past = [
     { title: "Services done", list: bookings?.filter((b) => b.status === "COMPLETED") ?? [] },
     { title: "Cancelled", list: bookings?.filter((b) => b.status === "CANCELLED") ?? [] },
   ].filter((g) => g.list.length > 0);
@@ -257,10 +285,34 @@ export default function TrackPage() {
   return (
     <>
       <main className="page min-h-[70vh] py-6 lg:py-10">
-        <TrackBox heading="h1" wide mobile={mobile} onMobileChange={setMobile} onSearch={lookup} loading={loading} error={error} />
+        {shown ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 lg:px-5">
+            <h1 ref={summaryRef} tabIndex={-1} className="text-[13px] text-slate-600 outline-none">
+              Bookings for{" "}
+              <span className="block text-lg font-bold leading-snug text-slate-900">
+                {searchedMobile.slice(0, 5)} {searchedMobile.slice(5)}
+              </span>
+            </h1>
+            <button type="button" onClick={() => setBookings(null)} className="tap shrink-0 text-sm font-semibold text-blue-700 hover:underline">
+              Change number
+            </button>
+          </div>
+        ) : (
+          <>
+            <TrackBox heading="h1" wide mobile={mobile} onMobileChange={setMobile} onSearch={lookup} loading={loading} error={error} />
+            <ul className="mt-6 grid gap-4 md:grid-cols-3 md:gap-8">
+              {CAN_DO.map(([title, text]) => (
+                <li key={title}>
+                  <h2 className="text-[15px] font-bold text-slate-900">{title}</h2>
+                  <p className="text-sm text-slate-600">{text}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
         {bookings !== null && bookings.length === 0 && (
-          <p className="mt-6 text-muted-foreground">
+          <p className="mt-6 text-slate-600">
             No bookings found for this number. If you just booked, please check the number or call us on{" "}
             <a className="underline" href={`tel:+91${BUSINESS.phone}`}>
               {BUSINESS.phone}
@@ -269,17 +321,24 @@ export default function TrackPage() {
           </p>
         )}
 
-        {groups.map(({ title, list }) => (
-          <section key={title} aria-label={title} className="mt-7">
-            <h2 className="mb-3 text-lg font-bold text-slate-900">
-              {title} <span className="font-medium text-slate-500">({list.length})</span>
-            </h2>
+        {coming.length > 0 && (
+          <Group title="Coming up" count={coming.length}>
             <ul className="grid items-start gap-3 lg:grid-cols-2">
-              {list.map((b) => (
-                <TrackedBookingCard key={b.id} booking={b} {...actions} />
+              {coming.map((b) => (
+                <VisitCard key={b.id} booking={b} {...actions} />
               ))}
             </ul>
-          </section>
+          </Group>
+        )}
+
+        {past.map(({ title, list }) => (
+          <Group key={title} title={title} count={list.length}>
+            <ul className="divide-y rounded-2xl border bg-white">
+              {list.map((b) => (
+                <PastBookingRow key={b.id} booking={b} {...actions} />
+              ))}
+            </ul>
+          </Group>
         ))}
 
         <AlertDialog open={toReview !== null}>
