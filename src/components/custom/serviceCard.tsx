@@ -1,4 +1,5 @@
 "use client";
+import { ratingColor } from "@/lib/ratingColor";
 import Image from "next/image";
 import React from "react";
 import Link from "next/link";
@@ -74,7 +75,7 @@ function Rating({ of }: { of?: ReviewSummary }) {
       role="img"
       aria-label={`Rated ${of.average.toFixed(1)} out of 5 by our customers`}
     >
-      <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+      <Star className={`h-3 w-3 fill-current ${ratingColor(of.average)}`} aria-hidden="true" />
       {of.average.toFixed(1)}
     </span>
   );

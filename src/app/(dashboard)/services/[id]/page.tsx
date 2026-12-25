@@ -1,3 +1,4 @@
+import { ratingColor } from "@/lib/ratingColor";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -123,7 +124,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
                   )}
                   {rating && (
                     <p className="ml-auto flex items-center gap-1">
-                      <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
+                      <Star className={`h-4 w-4 shrink-0 fill-current ${ratingColor(rating.average)}`} aria-hidden="true" />
                       <span className="font-semibold text-slate-700">{rating.average.toFixed(1)}</span>
                       <span>
                         ({rating.count} {rating.count === 1 ? "review" : "reviews"})

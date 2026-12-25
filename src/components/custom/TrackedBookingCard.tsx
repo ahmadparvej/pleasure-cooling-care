@@ -1,3 +1,4 @@
+import { ratingColor } from "@/lib/ratingColor";
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { CategoryImage } from "@/components/custom/categoryIcons";
@@ -102,7 +103,7 @@ export default function TrackedBookingCard({ booking: b, onMove, onCancel, onCla
           {b.review && (
             <p>
               Your review:{" "}
-              <span role="img" aria-label={`${b.review.rating} out of 5 stars`} className="text-amber-500">
+              <span role="img" aria-label={`${b.review.rating} out of 5 stars`} className={ratingColor(b.review.rating)}>
                 {"★".repeat(b.review.rating)}
                 {"☆".repeat(5 - b.review.rating)}
               </span>

@@ -1,4 +1,5 @@
 "use client";
+import { ratingColor } from "@/lib/ratingColor";
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Input } from "@/components/ui/input";
@@ -300,7 +301,7 @@ export default function TrackPage() {
                     aria-checked={stars === n}
                     aria-label={`${n} ${n === 1 ? "star" : "stars"}`}
                     onClick={() => setStars(n)}
-                    className={`h-11 w-11 rounded-md border text-2xl leading-none ${n <= stars ? "text-amber-500" : "text-gray-300"}`}
+                    className={`h-11 w-11 rounded-md border text-2xl leading-none ${n <= stars ? ratingColor(stars) : "text-gray-300"}`}
                   >
                     ★
                   </button>

@@ -1,4 +1,5 @@
 "use client";
+import { ratingColor } from "@/lib/ratingColor";
 import React, { useState } from "react";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 
 export function Stars({ value }: { value: number }) {
   return (
-    <span className="inline-flex text-amber-500" role="img" aria-label={`${value} out of 5 stars`}>
+    <span className={`inline-flex ${ratingColor(value)}`} role="img" aria-label={`${value} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((n) => (n <= Math.round(value) ? <BsStarFill key={n} aria-hidden="true" /> : <BsStar key={n} aria-hidden="true" />))}
     </span>
   );
@@ -30,7 +31,7 @@ function RatingStars({ value, className }: { value: number; className: string })
     <span className="relative inline-flex w-max" role="img" aria-label={`${value} out of 5 stars`}>
       {row("fill-slate-200 text-slate-200")}
       <span className="absolute inset-y-0 left-0 flex overflow-hidden" style={{ width: `${(value / 5) * 100}%` }}>
-        {row("fill-amber-500 text-amber-500")}
+        {row(`fill-current ${ratingColor(value)}`)}
       </span>
     </span>
   );

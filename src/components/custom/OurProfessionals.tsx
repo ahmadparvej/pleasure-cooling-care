@@ -1,3 +1,4 @@
+import { ratingColor } from "@/lib/ratingColor";
 import React from "react";
 import Image from "next/image";
 import { Star } from "lucide-react";
@@ -39,7 +40,7 @@ export default function OurProfessionals({ technicians }: { technicians: PublicT
             <span className={`mt-1 rounded px-1.5 py-0.5 text-xs font-medium ${RANK_STYLE[t.rank]}`}>{RANK_LABEL[t.rank]}</span>
             {t.ratingCount > 0 && (
               <p className="mt-1 flex items-center gap-1 text-xs text-slate-600">
-                <Star className="h-3 w-3 fill-amber-500 text-amber-500" aria-hidden="true" />
+                <Star className={`h-3 w-3 fill-current ${ratingColor(t.averageRating)}`} aria-hidden="true" />
                 {t.averageRating.toFixed(1)}
               </p>
             )}
