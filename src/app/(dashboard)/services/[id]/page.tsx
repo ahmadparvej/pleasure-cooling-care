@@ -17,7 +17,6 @@ import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { getStorefrontAreas, getStorefrontReviews, getStorefrontServices, getStorefrontTechnicians } from "@/lib/storefront";
 import { groupPriceLabel, groupServices, ratingKey, type ServiceGroup } from "@/lib/serviceGroups";
-import { rupees } from "@/lib/money";
 import { isRepair } from "@/constants/problems";
 import { durationRange } from "@/lib/words";
 
@@ -52,7 +51,6 @@ export default async function ServiceDetailsPage({ params }: Props) {
 
   const [areas, reviewsData, technicians] = await Promise.all([getStorefrontAreas(), getStorefrontReviews(), getStorefrontTechnicians()]);
 
-  const pricesVary = !group.prices.every((p) => p === group.prices[0]);
   const categoryReviews = reviewsData.reviews.filter((r) => r.applianceCategory === group.category);
   const categorySummary = reviewsData.byCategory[group.category] ?? { count: 0, average: 0 };
   const rating = reviewsData.byService[ratingKey(group.category, group.serviceType)];
@@ -114,28 +112,28 @@ export default async function ServiceDetailsPage({ params }: Props) {
                 {group.subTypes.length === 1 && <span className="font-normal text-muted-foreground"> ({group.subTypes[0]})</span>}
               </h1>
 
-              {rating && (
-                <div className="mt-1 flex items-center gap-1">
-                  <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span className="text-sm font-semibold text-slate-700">{rating.average.toFixed(1)}</span>
-                  <span className="text-sm text-muted-foreground">
-                    ({rating.count} {rating.count === 1 ? "review" : "reviews"})
-                  </span>
+              {(time || rating) && (
+                <div className="mt-1.5 flex items-center justify-between gap-4 text-sm text-muted-foreground">
+                  {time && (
+                    <p className="flex items-center gap-1.5">
+                      <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      About {time}
+                    </p>
+                  )}
+                  {rating && (
+                    <p className="ml-auto flex items-center gap-1">
+                      <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" aria-hidden="true" />
+                      <span className="font-semibold text-slate-700">{rating.average.toFixed(1)}</span>
+                      <span>
+                        ({rating.count} {rating.count === 1 ? "review" : "reviews"})
+                      </span>
+                    </p>
+                  )}
                 </div>
               )}
 
-              {time && (
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  About {time}
-                </p>
-              )}
-
-              {/* When the types cost different amounts, each price is on its own box below instead. */}
-              {!pricesVary && <p className="mt-2 text-2xl font-bold text-slate-900">{rupees(group.prices[0])}</p>}
-
               {group.desc.length > 0 && (
-                <ul className="mt-3 grid gap-1.5 rounded-xl border border-slate-100 bg-slate-50 p-3">
+                <ul className="mt-4 grid gap-2">
                   {group.desc.map((line) => (
                     <li key={line} className="flex items-start gap-2 text-sm leading-snug text-slate-700">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
@@ -145,15 +143,15 @@ export default async function ServiceDetailsPage({ params }: Props) {
                 </ul>
               )}
 
+              <div className="mt-5">
+                <ServiceDetailAddToCart group={group} serviceId={id} />
+              </div>
+
               {isRepair(group.serviceType) && (
                 <p className="mt-3 text-sm text-slate-700">
                   This price is the visit fee. If we do the repair, it is taken off your final bill. If you say no to the repair, you pay only this.
                 </p>
               )}
-
-              <div className="mt-4">
-                <ServiceDetailAddToCart group={group} serviceId={id} />
-              </div>
             </div>
           </div>
         </div>
