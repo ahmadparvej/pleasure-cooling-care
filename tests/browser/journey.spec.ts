@@ -180,7 +180,7 @@ test("a tap anywhere on a service card opens it, and going back keeps the chosen
         await expect(heading).toHaveText("Refrigerator services");
 
         // The link covers the card, so the photo is clicked by position, as a finger would.
-        const photo = page.locator("#services .row-span-5 img").first();
+        const photo = page.locator("#services .row-span-4 img").first();
         await photo.scrollIntoViewIfNeeded();
         const box = (await photo.boundingBox())!;
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -249,7 +249,7 @@ test("a service with several prices opens on the lowest one", async ({ openPage 
     const page = await openPage(PHONE);
     await page.goto("/home?appliance=refrigerator");
     await expect(page.locator("#services-heading")).toHaveText("Refrigerator services");
-    const card = page.locator("#services .row-span-5").first();
+    const card = page.locator("#services .row-span-4").first();
     const from = (await card.getByText(/^₹/).textContent())!;
     await card.getByRole("link", { name: /^Details/ }).click();
     await expect(page.locator("button[aria-pressed=true]")).toContainText(from);
