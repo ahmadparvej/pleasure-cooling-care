@@ -11,7 +11,7 @@ export default function Dashboard({
     <CartProvider>
       {/* Along the bottom on phones and tablets, along the top on laptops. */}
       <StorefrontNav />
-      <div className="storefront pb-20 lg:pb-0 lg:pt-16">
+      <div className="storefront pb-[calc(3.5rem+1px+env(safe-area-inset-bottom,0px))] lg:pb-0 lg:pt-16">
         <Screen>{children}</Screen>
       </div>
     </CartProvider>

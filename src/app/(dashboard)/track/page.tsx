@@ -255,8 +255,8 @@ export default function TrackPage() {
 
   return (
     <>
-      <main className="page-read py-6 lg:py-10 min-h-[70vh]">
-        <TrackBox heading="h1" mobile={mobile} onMobileChange={setMobile} onSearch={lookup} loading={loading} error={error} />
+      <main className="page min-h-[70vh] py-6 lg:py-10">
+        <TrackBox heading="h1" wide mobile={mobile} onMobileChange={setMobile} onSearch={lookup} loading={loading} error={error} />
 
         {bookings !== null && bookings.length === 0 && (
           <p className="mt-6 text-muted-foreground">
@@ -273,7 +273,7 @@ export default function TrackPage() {
             <h2 className="mb-3 text-lg font-bold text-slate-900">
               {title} <span className="font-medium text-slate-500">({list.length})</span>
             </h2>
-            <ul className="grid gap-3">
+            <ul className="grid items-start gap-3 lg:grid-cols-2">
               {list.map((b) => (
                 <TrackedBookingCard key={b.id} booking={b} {...actions} />
               ))}

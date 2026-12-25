@@ -21,11 +21,11 @@ export default function OurProfessionals({ technicians }: { technicians: PublicT
 
   return (
     <section aria-labelledby="professionals-heading" className="page">
-      <h2 id="professionals-heading" className="section-title mb-1 text-center">
+      <h2 id="professionals-heading" className="section-title mb-1">
         Meet our professionals
       </h2>
-      <p className="mb-4 text-center text-sm text-muted-foreground">Background-verified technicians. {TEAM.short}.</p>
-      <div className="mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
+      <p className="mb-4 text-sm text-muted-foreground">Background-verified technicians. {TEAM.short}.</p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {technicians.map((t) => (
           <div key={t.id} className="flex flex-col items-center rounded-2xl border border-slate-100 bg-white p-3 text-center shadow-sm">
             <div className="relative mb-2 h-16 w-16 shrink-0 overflow-hidden rounded-full border bg-slate-100">

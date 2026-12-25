@@ -89,7 +89,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
         />
         <JsonLd data={faqJsonLd(faqs)} />
 
-        <div className="mx-auto w-full max-w-xl px-3 sm:px-4 lg:max-w-6xl lg:px-8">
+        <div className="page">
           <nav aria-label="Breadcrumb" className="mb-3 text-xs text-muted-foreground">
             <Link href="/home" className="hover:underline">
               Home
@@ -101,12 +101,12 @@ export default async function ServiceDetailsPage({ params }: Props) {
             / <span>{group.serviceType}</span>
           </nav>
 
-          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
+          <div className="md:grid md:grid-cols-2 md:items-start md:gap-6 lg:gap-10">
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100">
               <Image src={group.image || FALLBACK_IMAGE} alt="" fill sizes="(max-width: 640px) 100vw, 600px" className="object-cover" priority />
             </div>
 
-            <div className="mt-4 lg:mt-0">
+            <div className="mt-4 md:mt-0">
               <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{CATEGORY_LABELS[group.category]}</span>
               <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl lg:text-3xl">
                 {group.serviceType}
@@ -157,7 +157,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
           </div>
         </div>
 
-        <div className="mx-auto grid w-full max-w-xl gap-8 px-3 sm:px-4 lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-10 lg:px-8">
+        <div className="page grid gap-8 md:grid-cols-2 md:items-start md:gap-6 lg:gap-10">
           <section aria-labelledby="process-heading">
             <h2 id="process-heading" className="section-title">
               Our process
@@ -209,16 +209,16 @@ export default async function ServiceDetailsPage({ params }: Props) {
                 What we&apos;ll need from you
               </h2>
               <div className={`mt-4 grid gap-2 text-center ${isWallMounted ? "grid-cols-3" : "grid-cols-2"}`}>
-                <div className="rounded-xl border border-slate-100 bg-white p-3">
+                <div className="rounded-xl border bg-white p-3">
                   <Plug className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
                   <p className="mt-1 text-xs text-slate-700">Power point access</p>
                 </div>
-                <div className="rounded-xl border border-slate-100 bg-white p-3">
+                <div className="rounded-xl border bg-white p-3">
                   <Droplets className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
                   <p className="mt-1 text-xs text-slate-700">Clear access to the appliance</p>
                 </div>
                 {isWallMounted && (
-                  <div className="rounded-xl border border-slate-100 bg-white p-3">
+                  <div className="rounded-xl border bg-white p-3">
                     <Wrench className="mx-auto h-5 w-5 text-blue-700" aria-hidden="true" />
                     <p className="mt-1 text-xs text-slate-700">A ladder, for wall-mounted units</p>
                   </div>

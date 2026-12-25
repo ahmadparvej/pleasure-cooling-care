@@ -52,57 +52,63 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
   const tooMany = units > MAX_TOTAL_UNITS;
 
   return (
-    <div className="px-3 sm:px-6 lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-8">
+    <div className="lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-8">
       <div>
         <ul className="grid gap-2.5">
           {resolved.map(({ line, service }) => (
-            <li key={line.serviceId} className="flex items-start gap-3 rounded-xl border bg-white p-2.5 shadow-sm">
+            <li key={line.serviceId} className="flex items-start gap-3 rounded-xl border bg-white p-3 shadow-sm">
               <CartPhoto service={service} />
               <div className="min-w-0 flex-1">
-                {service ? (
-                  <>
-                    <Link href={`/services/${service.id}`} className="tap block truncate text-sm font-semibold text-slate-900 hover:underline">
-                      {service.serviceType}
-                    </Link>
-                    <p className="text-xs text-muted-foreground">
-                      {CATEGORY_LABELS[service.applianceCategory]}, {service.applianceSubType}
-                    </p>
-                    <div className="mt-1.5 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1 rounded-full border">
-                        <button
-                          type="button"
-                          onClick={() => setQty(line.serviceId, line.qty - 1)}
-                          aria-label={`Decrease quantity of ${service.serviceType}`}
-                          className="tap flex h-7 w-7 items-center justify-center text-slate-600"
-                        >
-                          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                        <span className="w-5 text-center text-sm font-medium">{line.qty}</span>
-                        <button
-                          type="button"
-                          onClick={() => setQty(line.serviceId, line.qty + 1)}
-                          disabled={line.qty >= MAX_QTY_PER_LINE || atCap}
-                          aria-label={`Increase quantity of ${service.serviceType}`}
-                          className="tap flex h-7 w-7 items-center justify-center text-slate-600 disabled:opacity-40"
-                        >
-                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-                      <p className="text-sm font-semibold text-slate-900">{rupees(service.price * line.qty)}</p>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    {service ? (
+                      <>
+                        <Link href={`/services/${service.id}`} className="tap block truncate text-sm font-semibold text-slate-900 hover:underline">
+                          {service.serviceType}
+                        </Link>
+                        <p className="text-xs text-muted-foreground">
+                          {CATEGORY_LABELS[service.applianceCategory]}, {service.applianceSubType}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-sm text-amber-700">This service is no longer available.</p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => remove(line.serviceId)}
+                    aria-label={`Remove ${service?.serviceType ?? "unavailable service"}`}
+                    className="tap -m-1 shrink-0 p-1 text-slate-500 hover:text-red-600"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                {service && (
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1 rounded-full border">
+                      <button
+                        type="button"
+                        onClick={() => setQty(line.serviceId, line.qty - 1)}
+                        aria-label={`Decrease quantity of ${service.serviceType}`}
+                        className="tap flex h-7 w-7 items-center justify-center text-slate-600"
+                      >
+                        <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <span className="w-5 text-center text-sm font-medium">{line.qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQty(line.serviceId, line.qty + 1)}
+                        disabled={line.qty >= MAX_QTY_PER_LINE || atCap}
+                        aria-label={`Increase quantity of ${service.serviceType}`}
+                        className="tap flex h-7 w-7 items-center justify-center text-slate-600 disabled:opacity-40"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
                     </div>
-                  </>
-                ) : (
-                  <p className="text-sm text-amber-700">This service is no longer available.</p>
+                    <p className="text-sm font-semibold text-slate-900">{rupees(service.price * line.qty)}</p>
+                  </div>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => remove(line.serviceId)}
-                aria-label={`Remove ${service?.serviceType ?? "unavailable service"}`}
-                className="tap shrink-0 p-1 text-slate-500 hover:text-red-600"
-              >
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
-              </button>
             </li>
           ))}
         </ul>
@@ -114,7 +120,7 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between rounded-xl border bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:mt-0 lg:flex-col lg:items-stretch lg:gap-4 lg:p-5">
+      <div className="mt-4 flex items-center justify-between rounded-xl border bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:mt-0 lg:flex-col lg:items-stretch lg:gap-4 lg:p-5">
         <div>
           <p className="text-xs text-muted-foreground">Total</p>
           <p className="text-lg font-bold text-slate-900 lg:text-2xl">{rupees(total)}</p>

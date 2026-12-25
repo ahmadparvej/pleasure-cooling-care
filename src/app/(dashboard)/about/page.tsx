@@ -61,9 +61,9 @@ export default async function AboutPage() {
             <h2 id="what-heading" className="section-title mb-4">
               What we do
             </h2>
-            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 lg:gap-3">
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {categories.map((c) => (
-                <li key={c} className="rounded-md border p-3">
+                <li key={c} className="rounded-xl border p-4">
                   <p className="font-semibold">{CATEGORY_LABELS[c]}</p>
                   <p className="text-sm text-muted-foreground">
                     {areas.length > 0
@@ -89,7 +89,7 @@ export default async function AboutPage() {
           </h2>
           <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, i) => (
-              <li key={step.title} className="rounded-md border p-4">
+              <li key={step.title} className="rounded-xl border p-4">
                 <p className="text-xs text-muted-foreground">Step {i + 1}</p>
                 <h3 className="font-semibold">{step.title}</h3>
                 <p className="text-sm text-muted-foreground mt-1">{step.text}</p>
@@ -105,7 +105,7 @@ export default async function AboutPage() {
           <p className="mb-4 max-w-3xl text-muted-foreground leading-relaxed">{TEAM.full}</p>
           <ul className="grid gap-3 md:grid-cols-2">
             {BACKGROUND.map((item) => (
-              <li key={item.company} className="rounded-md border p-4">
+              <li key={item.company} className="rounded-xl border p-4">
                 <div className="flex flex-wrap justify-between gap-2">
                   <p className="font-semibold">{item.company}</p>
                   <p className="text-sm text-muted-foreground">{item.period}</p>
@@ -119,7 +119,7 @@ export default async function AboutPage() {
 
         <ReviewsSection reviews={reviews.reviews} summary={reviews.summary} />
 
-        <section className="page text-center">
+        <section className="page">
           <Link href="/home#services" className="inline-block rounded-md bg-primary px-6 py-3 text-primary-foreground font-medium">
             Book a service
           </Link>

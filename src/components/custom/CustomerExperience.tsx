@@ -28,34 +28,32 @@ export default function CustomerExperience({
 }) {
   if (reviews.length > 0) {
     return (
-      <div className="bg-slate-50 py-8 lg:py-12">
-        <ReviewsSection
-          reviews={reviews}
-          summary={summary}
-          facts={[
-            { label: "Jobs completed", value: compact(completedJobs) },
-            { label: "Technicians", value: "Verified" },
-            { label: areaCount === 1 ? "City covered" : "Cities covered", value: String(areaCount) },
-          ]}
-        />
-      </div>
+      <ReviewsSection
+        reviews={reviews}
+        summary={summary}
+        facts={[
+          { label: "Jobs completed", value: compact(completedJobs) },
+          { label: "Technicians", value: "Verified" },
+          { label: areaCount === 1 ? "City covered" : "Cities covered", value: String(areaCount) },
+        ]}
+      />
     );
   }
 
   // Before the first review there is no rating to show, so only the facts.
   return (
-    <section aria-labelledby="experience-heading" className="bg-slate-50 py-8 lg:py-12">
-      <h2 id="experience-heading" className="section-title mb-4 text-center">
+    <section aria-labelledby="experience-heading" className="page">
+      <h2 id="experience-heading" className="section-title mb-4">
         Trusted by customers near you
       </h2>
-      <div className="page grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat Icon={CheckCircle2} value={compact(completedJobs)} label="Jobs completed" />
         <Stat Icon={Star} value="New" label="No reviews yet" />
         <Stat Icon={ShieldCheck} value="Verified" label="Background-checked technicians" />
         <Stat Icon={MapPinned} value={areaCount} label={areaCount === 1 ? "City covered" : "Cities covered"} />
       </div>
 
-      <p className="page mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+      <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
         <Stars value={0} /> Be the first to leave a review after your service.
       </p>
     </section>

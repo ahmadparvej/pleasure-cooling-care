@@ -12,12 +12,12 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="page-read">
+    <section id="contact" aria-labelledby="contact-heading" className="page">
       <div>
-        <h2 id="contact-heading" className="section-title mb-4 text-center">
+        <h2 id="contact-heading" className="section-title mb-4">
           Contact us
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6">
+        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:flex lg:flex-wrap lg:justify-between">
           {items.map(({ label, value, href, Icon, color }) => (
             <li key={label} className="flex min-w-0 items-center gap-4">
               <Icon className={`text-3xl shrink-0 ${color}`} aria-hidden="true" />

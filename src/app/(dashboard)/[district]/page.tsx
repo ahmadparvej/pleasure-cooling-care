@@ -78,16 +78,16 @@ export default async function DistrictPage({ params }: Props) {
           <h2 id="appliances-heading" className="section-title mb-4">
             Services in {area.district}
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((c) => {
               const prices = services.filter((s) => s.applianceCategory === c).map((s) => s.price);
               return (
-                <Link key={c} href={`/${slug}/${CATEGORY_SLUGS[c]}`} className="rounded-md border p-4 hover:bg-accent transition-colors">
+                <Link key={c} href={`/${slug}/${CATEGORY_SLUGS[c]}`} className="flex flex-col rounded-xl border p-4 hover:bg-accent transition-colors">
                   <h3 className="font-semibold">
                     {CATEGORY_LABELS[c]} {workFor(c, services)}
                   </h3>
                   <p className="text-sm text-muted-foreground mt-1">{CATEGORY_CONTENT[c].intro(area.district, false).split(". ")[0]}.</p>
-                  <p className="text-sm mt-2 font-medium">Starting from {rupees(Math.min(...prices))}</p>
+                  <p className="mt-auto pt-2 text-sm font-medium">Starting from {rupees(Math.min(...prices))}</p>
                 </Link>
               );
             })}

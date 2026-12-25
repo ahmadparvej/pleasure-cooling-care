@@ -227,174 +227,176 @@ export default function BookingForm({
   return (
     <section id="bookingForm" aria-labelledby="booking-heading">
       {TURNSTILE_SITE_KEY && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" async defer />}
-      <div className="px-3 py-8 text-white bg-blue-800 lg:py-12">
-        <h2 id="booking-heading" className="mx-auto max-w-3xl text-xl font-bold sm:px-3 lg:text-2xl">
-          Fill out form to book service now
-        </h2>
+      <div className="bg-blue-800 py-8 text-white lg:py-12">
+        <div className="page">
+          <h2 id="booking-heading" className="text-xl font-bold lg:text-2xl">
+            Fill out form to book service now
+          </h2>
 
-        {bookingClosed ? (
-          <p className="mx-auto mt-4 max-w-3xl sm:px-3 text-blue-100">Online booking is not open right now. Please call us to book.</p>
-        ) : (
-          <form
-            onSubmit={handleSubmit((values) => {
-              setShown(values);
-              setPending(values);
-            })}
-            noValidate
-            className="mx-auto mt-4 grid max-w-3xl gap-3 sm:px-3"
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField errorClass="text-red-200" id="bf-category" label="Appliance" error={errors.applianceCategory?.message}>
-                <select id="bf-category" className={selectClass} {...register("applianceCategory", { onChange: (e) => onCategoryChange(e.target.value) })}>
-                  {categories.map((c) => (
-                    <option key={c} value={c}>
-                      {CATEGORY_LABELS[c]}
+          {bookingClosed ? (
+            <p className="mt-4 text-blue-100">Online booking is not open right now. Please call us to book.</p>
+          ) : (
+            <form
+              onSubmit={handleSubmit((values) => {
+                setShown(values);
+                setPending(values);
+              })}
+              noValidate
+              className="mt-4 grid gap-3 lg:gap-4"
+            >
+              <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
+                <FormField errorClass="text-red-200" id="bf-category" label="Appliance" error={errors.applianceCategory?.message}>
+                  <select id="bf-category" className={selectClass} {...register("applianceCategory", { onChange: (e) => onCategoryChange(e.target.value) })}>
+                    {categories.map((c) => (
+                      <option key={c} value={c}>
+                        {CATEGORY_LABELS[c]}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+                <FormField errorClass="text-red-200" id="bf-subtype" label="Type" error={errors.applianceSubType?.message}>
+                  <select id="bf-subtype" className={selectClass} {...register("applianceSubType", { onChange: (e) => onSubTypeChange(e.target.value) })}>
+                    {subTypes.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+              </div>
+
+              <FormField errorClass="text-red-200" id="bf-service" label="Service" error={errors.serviceId?.message}>
+                <select id="bf-service" className={selectClass} {...register("serviceId")}>
+                  {options.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.serviceType} · {rupees(s.price)}
                     </option>
                   ))}
                 </select>
               </FormField>
-              <FormField errorClass="text-red-200" id="bf-subtype" label="Type" error={errors.applianceSubType?.message}>
-                <select id="bf-subtype" className={selectClass} {...register("applianceSubType", { onChange: (e) => onSubTypeChange(e.target.value) })}>
-                  {subTypes.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-            </div>
 
-            <FormField errorClass="text-red-200" id="bf-service" label="Service" error={errors.serviceId?.message}>
-              <select id="bf-service" className={selectClass} {...register("serviceId")}>
-                {options.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.serviceType} · {rupees(s.price)}
-                  </option>
-                ))}
-              </select>
-            </FormField>
+              {selected && (
+                <p className="text-sm rounded-md bg-blue-900/60 px-3 py-2" aria-live="polite">
+                  {isRepair(selected.serviceType) ? "Visit fee, taken off your final bill" : "Price"}: <strong>{rupees(selected.price)}</strong>
+                  {selected.warrantyDurationDays > 0 && <> &middot; {selected.warrantyDurationDays}-day guarantee</>}
+                  {selected.durationMinutes > 0 && <> &middot; About {durationLabel(selected.durationMinutes)}</>}
+                </p>
+              )}
 
-            {selected && (
-              <p className="text-sm rounded-md bg-blue-900/60 px-3 py-2" aria-live="polite">
-                {isRepair(selected.serviceType) ? "Visit fee, taken off your final bill" : "Price"}: <strong>{rupees(selected.price)}</strong>
-                {selected.warrantyDurationDays > 0 && <> &middot; {selected.warrantyDurationDays}-day guarantee</>}
-                {selected.durationMinutes > 0 && <> &middot; About {durationLabel(selected.durationMinutes)}</>}
-              </p>
-            )}
-
-            {problemOptions.length > 0 && (
-              <ProblemField
-                key={`${serviceId}-${bookingRef ?? ""}`}
-                id="bf-problem"
-                options={problemOptions}
-                selectClass={selectClass}
-                inputClass="text-primary"
-                onChange={(text) => setValue("problem", text)}
-              />
-            )}
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField errorClass="text-red-200" id="bf-name" label="Full name" error={errors.customerName?.message}>
-                <Input id="bf-name" autoComplete="name" className="text-primary" {...register("customerName")} />
-              </FormField>
-              <FormField errorClass="text-red-200" id="bf-mobile" label="Mobile number" error={errors.mobile?.message}>
-                <Input
-                  id="bf-mobile"
-                  type="tel"
-                  inputMode="numeric"
-                  autoComplete="tel-national"
-                  placeholder="10 digit number"
-                  className="text-primary"
-                  {...register("mobile", { setValueAs: (v) => normalizeIndianMobile(String(v ?? "")) })}
+              {problemOptions.length > 0 && (
+                <ProblemField
+                  key={`${serviceId}-${bookingRef ?? ""}`}
+                  id="bf-problem"
+                  options={problemOptions}
+                  selectClass={selectClass}
+                  inputClass="text-primary"
+                  onChange={(text) => setValue("problem", text)}
                 />
-              </FormField>
-            </div>
+              )}
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField errorClass="text-red-200" id="bf-date" label="Date" error={errors.date?.message}>
-                <Input id="bf-date" type="date" min={today} max={maxDate} className="text-primary" {...register("date")} />
-              </FormField>
-              <FormField errorClass="text-red-200" id="bf-time" label="Time" error={errors.time?.message}>
-                <select id="bf-time" className={selectClass} {...register("time")}>
-                  {slots.length === 0 && <option value="">No slots left today. Choose another day.</option>}
-                  {slots.map((t) => (
-                    <option key={t} value={t}>
-                      {slotLabel(t)}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-            </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
+                <FormField errorClass="text-red-200" id="bf-name" label="Full name" error={errors.customerName?.message}>
+                  <Input id="bf-name" autoComplete="name" className="text-primary" {...register("customerName")} />
+                </FormField>
+                <FormField errorClass="text-red-200" id="bf-mobile" label="Mobile number" error={errors.mobile?.message}>
+                  <Input
+                    id="bf-mobile"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    placeholder="10 digit number"
+                    className="text-primary"
+                    {...register("mobile", { setValueAs: (v) => normalizeIndianMobile(String(v ?? "")) })}
+                  />
+                </FormField>
+              </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField errorClass="text-red-200" id="bf-district" label="District" error={errors.serviceAreaId?.message}>
-                <select id="bf-district" className={selectClass} {...register("serviceAreaId")}>
-                  <option value="">Select district</option>
-                  {areas.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.district}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-              <FormField errorClass="text-red-200" id="bf-town" label="Town / village" error={errors.town?.message}>
-                <Input id="bf-town" autoComplete="address-level2" className="text-primary" {...register("town")} />
-              </FormField>
-            </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
+                <FormField errorClass="text-red-200" id="bf-date" label="Date" error={errors.date?.message}>
+                  <Input id="bf-date" type="date" min={today} max={maxDate} className="text-primary" {...register("date")} />
+                </FormField>
+                <FormField errorClass="text-red-200" id="bf-time" label="Time" error={errors.time?.message}>
+                  <select id="bf-time" className={selectClass} {...register("time")}>
+                    {slots.length === 0 && <option value="">No slots left today. Choose another day.</option>}
+                    {slots.map((t) => (
+                      <option key={t} value={t}>
+                        {slotLabel(t)}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+              </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField errorClass="text-red-200" id="bf-pincode" label="Pincode" error={errors.pincode?.message}>
-                <Input id="bf-pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} className="text-primary" {...register("pincode")} />
-              </FormField>
-              <FormField errorClass="text-red-200" id="bf-street" label="Street / nearby location" error={errors.streetAddress?.message}>
-                <Input id="bf-street" autoComplete="street-address" className="text-primary" {...register("streetAddress")} />
-              </FormField>
-            </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
+                <FormField errorClass="text-red-200" id="bf-district" label="District" error={errors.serviceAreaId?.message}>
+                  <select id="bf-district" className={selectClass} {...register("serviceAreaId")}>
+                    <option value="">Select district</option>
+                    {areas.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.district}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+                <FormField errorClass="text-red-200" id="bf-town" label="Town / village" error={errors.town?.message}>
+                  <Input id="bf-town" autoComplete="address-level2" className="text-primary" {...register("town")} />
+                </FormField>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-auto min-h-9 whitespace-normal text-primary"
-                onClick={useMyLocation}
-                disabled={locStatus === "loading"}
-              >
-                <MdMyLocation className="mr-2 h-4 w-4" aria-hidden="true" />
-                {locStatus === "loading" ? "Finding location..." : "Use my current location"}
-              </Button>
-              <span className="text-xs text-blue-100" aria-live="polite">
-                {locStatus === "ok" && "Location added. Thank you."}
-                {locStatus === "failed" && "Could not get your location. No problem, we will use your address."}
-                {locStatus === "idle" && "Optional. Shares your phone's location with us for this booking only, so the technician can find you."}
-              </span>
-            </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
+                <FormField errorClass="text-red-200" id="bf-pincode" label="Pincode" error={errors.pincode?.message}>
+                  <Input id="bf-pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} className="text-primary" {...register("pincode")} />
+                </FormField>
+                <FormField errorClass="text-red-200" id="bf-street" label="Street / nearby location" error={errors.streetAddress?.message}>
+                  <Input id="bf-street" autoComplete="street-address" className="text-primary" {...register("streetAddress")} />
+                </FormField>
+              </div>
 
-            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-              <label>
-                Leave this field empty
-                <input tabIndex={-1} autoComplete="off" {...register("website")} />
-              </label>
-            </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-auto min-h-9 whitespace-normal text-primary"
+                  onClick={useMyLocation}
+                  disabled={locStatus === "loading"}
+                >
+                  <MdMyLocation className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {locStatus === "loading" ? "Finding location..." : "Use my current location"}
+                </Button>
+                <span className="text-xs text-blue-100" aria-live="polite">
+                  {locStatus === "ok" && "Location added. Thank you."}
+                  {locStatus === "failed" && "Could not get your location. No problem, we will use your address."}
+                  {locStatus === "idle" && "Optional. Shares your phone's location with us for this booking only, so the technician can find you."}
+                </span>
+              </div>
 
-            <div className="flex justify-center pt-4">
-              <Button className="px-10" variant="secondary" type="submit">
-                Review booking
-              </Button>
-            </div>
-            <p className="pt-2 text-center text-xs text-blue-100">
-              By booking you agree to our{" "}
-              <Link href="/terms" className="underline">
-                Terms
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="underline">
-                Privacy Policy
-              </Link>
-              . We use your name, number and address only to arrange and contact you about this booking.
-            </p>
-          </form>
-        )}
+              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                <label>
+                  Leave this field empty
+                  <input tabIndex={-1} autoComplete="off" {...register("website")} />
+                </label>
+              </div>
+
+              <div className="pt-2">
+                <Button size="lg" className="w-full sm:w-auto sm:px-10" variant="secondary" type="submit">
+                  Review booking
+                </Button>
+              </div>
+              <p className="text-xs text-blue-100">
+                By booking you agree to our{" "}
+                <Link href="/terms" className="underline">
+                  Terms
+                </Link>{" "}
+                and{" "}
+                <Link href="/privacy" className="underline">
+                  Privacy Policy
+                </Link>
+                . We use your name, number and address only to arrange and contact you about this booking.
+              </p>
+            </form>
+          )}
+        </div>
       </div>
 
       <AlertDialog open={pending !== null}>

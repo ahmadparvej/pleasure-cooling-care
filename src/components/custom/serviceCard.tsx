@@ -128,7 +128,7 @@ const ServiceCard = ({ services, ratings }: { services: ServiceItem[]; ratings: 
             )}
           </ul>
 
-          <div className="mx-2.5 mb-2.5 mt-2.5 flex items-center justify-between gap-2 border-t pt-2.5 sm:mx-3.5 sm:mb-3.5 sm:mt-3 sm:pt-3">
+          <div className="mx-2.5 mb-2.5 mt-3 flex items-center justify-between gap-2 sm:mx-3.5 sm:mb-3.5">
             {/* This link covers the whole card, so a tap on the photo or name opens the service too. Add sits above it. */}
             <Link
               href={`/services/${cheapestId(element)}`}

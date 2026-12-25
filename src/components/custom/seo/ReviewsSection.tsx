@@ -137,9 +137,7 @@ export default function ReviewsSection({
   const count = summary && `${summary.count} ${summary.count === 1 ? "review" : "reviews"}`;
 
   const cards = (
-    <ul
-      className={`grid gap-3 lg:gap-4 ${reviews.length > 1 ? "sm:grid-cols-2" : facts ? "" : "mx-auto max-w-[45rem]"} ${reviews.length > 2 ? "" : "content-start"}`}
-    >
+    <ul className={`grid gap-3 lg:gap-4 ${reviews.length > 1 ? "sm:grid-cols-2" : facts ? "" : "max-w-[45rem]"} ${reviews.length > 2 ? "" : "content-start"}`}>
       {reviews.slice(0, FIRST).map((r, i) => (
         <ReviewCard key={r.id} review={r} className={i === FIRST - 1 ? "hidden sm:flex" : "flex"} />
       ))}
@@ -150,8 +148,8 @@ export default function ReviewsSection({
 
   if (facts && summary) {
     return (
-      <section aria-labelledby="reviews-heading" className="page grid gap-3 lg:grid-cols-[340px_1fr] lg:gap-4">
-        <div className="flex flex-col rounded-2xl border border-blue-100 bg-blue-50 p-5 lg:p-6">
+      <section aria-labelledby="reviews-heading" className="page grid gap-3 lg:grid-cols-[345px_1fr] lg:gap-4">
+        <div className="flex flex-col rounded-2xl border border-blue-100 bg-blue-50 p-5 lg:p-7">
           <h2 id="reviews-heading" className="section-title">
             {heading}
           </h2>
@@ -191,11 +189,11 @@ export default function ReviewsSection({
 
   return (
     <section aria-labelledby="reviews-heading" className="page">
-      <h2 id="reviews-heading" className={`section-title text-center ${count ? "mb-1" : "mb-4"}`}>
+      <h2 id="reviews-heading" className={`section-title ${count ? "mb-1" : "mb-4"}`}>
         {heading}
       </h2>
       {summary && (
-        <p className="mb-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        <p className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
           <RatingStars value={summary.average} className="h-4 w-4" />
           <span>
             {summary.average.toFixed(1)} from {count}
@@ -204,7 +202,7 @@ export default function ReviewsSection({
       )}
       {cards}
       {(more || onlyPhoneHasMore) && (
-        <div className={`mt-4 flex justify-center ${more ? "" : "sm:hidden"}`}>
+        <div className={`mt-4 flex ${more ? "" : "sm:hidden"}`}>
           <Button variant="outline" size="lg" className="w-full text-primary sm:w-auto" onClick={showAll}>
             Show more reviews
           </Button>

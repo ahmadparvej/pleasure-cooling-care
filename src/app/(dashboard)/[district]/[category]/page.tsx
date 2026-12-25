@@ -124,7 +124,7 @@ export default async function CategoryPage({ params }: Props) {
           </h2>
           <ol className="grid gap-3 sm:grid-cols-3">
             {STEPS.map((step, i) => (
-              <li key={step.title} className="rounded-md border p-4">
+              <li key={step.title} className="rounded-xl border p-4">
                 <p className="text-xs text-muted-foreground">Step {i + 1}</p>
                 <h3 className="font-semibold">{step.title}</h3>
                 <p className="text-sm text-muted-foreground mt-1">{step.text}</p>

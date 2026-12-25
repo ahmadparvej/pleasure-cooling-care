@@ -73,7 +73,7 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
           )}
         </div>
 
-        <div className="relative flex flex-col justify-between px-2 py-1.5 sm:px-6 sm:py-3 lg:p-8">
+        <div className="relative flex flex-col justify-between px-3 py-1.5 sm:px-6 sm:py-3 lg:p-8">
           <StorefrontTopBar areas={areas} compact tone="dark" />
 
           <div>
