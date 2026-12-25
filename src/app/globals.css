@@ -172,6 +172,13 @@
     @apply mx-auto w-full max-w-3xl px-3 sm:px-6;
   }
   /* The customer site: this alone sets the space above, below and between sections, so it is the same on every page. */
+  /* With large text, a long word or number wraps instead of pushing the page wider than the phone. */
+  .storefront {
+    overflow-wrap: break-word;
+  }
+  .storefront .grid > * {
+    min-width: 0;
+  }
   .sections {
     @apply flex flex-col gap-8 py-6 lg:gap-12 lg:py-10;
   }

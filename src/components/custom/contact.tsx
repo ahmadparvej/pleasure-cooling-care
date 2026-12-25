@@ -19,12 +19,12 @@ const Contact = () => {
         </h2>
         <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6">
           {items.map(({ label, value, href, Icon, color }) => (
-            <li key={label} className="flex items-center gap-4">
+            <li key={label} className="flex min-w-0 items-center gap-4">
               <Icon className={`text-3xl shrink-0 ${color}`} aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{label}</p>
                 {href ? (
-                  <a href={href} className="text-lg text-gray-800 underline-offset-4 hover:underline break-words">
+                  <a href={href} className="text-lg text-gray-800 underline-offset-4 hover:underline [overflow-wrap:anywhere]">
                     {value}
                   </a>
                 ) : (

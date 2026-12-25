@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { APPLIANCE_CATEGORIES, CATEGORY_SLUGS } from "@/constants/appliances";
+import { groupServices } from "@/lib/serviceGroups";
 import { absoluteUrl } from "@/lib/site";
 import { districtSlug, getStorefrontAreas, getStorefrontServices } from "@/lib/storefront";
 
@@ -17,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/guarantee-terms"), changeFrequency: "yearly", priority: 0.3 },
     { url: absoluteUrl("/terms"), changeFrequency: "yearly", priority: 0.3 },
     { url: absoluteUrl("/privacy"), changeFrequency: "yearly", priority: 0.3 },
+    ...groupServices(services).map((g) => ({ url: absoluteUrl(`/services/${g.serviceIds[0]}`), changeFrequency: "weekly" as const, priority: 0.7 })),
     ...areas.map((a) => ({ url: absoluteUrl(`/${districtSlug(a.district)}`), changeFrequency: "weekly" as const, priority: 0.9 })),
     ...areas.flatMap((a) =>
       categories.map((c) => ({

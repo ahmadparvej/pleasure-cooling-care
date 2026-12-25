@@ -36,6 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return {};
   const { group } = data;
   return {
+    alternates: { canonical: `/services/${group.serviceIds[0]}` },
     title: `${group.serviceType} (${group.subTypes.join(" / ")})`,
     description: `${group.serviceType} for ${CATEGORY_LABELS[group.category]} at home. ${groupPriceLabel(group.prices)}${
       group.warrantyDays > 0 ? `, ${group.warrantyDays}-day guarantee` : ""

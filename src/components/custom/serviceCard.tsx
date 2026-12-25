@@ -61,7 +61,7 @@ function AddToCartButton({ group }: { group: ServiceGroup }) {
   if (group.subTypes.length > 1) {
     return (
       <Button asChild variant="default" className="tap z-10 h-8 shrink-0 px-5 text-[13px] font-semibold sm:h-9 sm:text-sm">
-        <Link href={`/services/${group.serviceIds[0]}`}>Add</Link>
+        <Link href={`/services/${cheapestId(group)}`}>Add</Link>
       </Button>
     );
   }
@@ -79,6 +79,9 @@ function AddToCartButton({ group }: { group: ServiceGroup }) {
     </Button>
   );
 }
+
+// The card shows the lowest price, so its page opens with that type chosen.
+const cheapestId = (g: ServiceGroup) => g.serviceIds[g.prices.indexOf(Math.min(...g.prices))];
 
 // Nothing until this service has a review of its own.
 function Rating({ of }: { of?: ReviewSummary }) {
@@ -150,7 +153,7 @@ const ServiceCard = ({ services, ratings }: { services: ServiceItem[]; ratings: 
           <div className="mx-2.5 mb-2.5 mt-2.5 flex items-center justify-between gap-2 border-t pt-2.5 sm:mx-3.5 sm:mb-3.5 sm:mt-3 sm:pt-3">
             {/* This link covers the whole card, so a tap on the photo or name opens the service too. Add sits above it. */}
             <Link
-              href={`/services/${element.serviceIds[0]}`}
+              href={`/services/${cheapestId(element)}`}
               aria-label={`Details of ${element.serviceType}`}
               className="text-[13px] font-semibold text-blue-700 after:absolute after:inset-0 hover:underline sm:text-sm"
             >

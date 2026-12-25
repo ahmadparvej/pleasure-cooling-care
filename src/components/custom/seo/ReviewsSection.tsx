@@ -155,7 +155,7 @@ export default function ReviewsSection({
           <h2 id="reviews-heading" className="section-title">
             {heading}
           </h2>
-          <div className="mt-3 flex items-center gap-3.5 lg:mt-6">
+          <div className="mt-3 flex flex-wrap items-center gap-3.5 lg:mt-6">
             <p className="text-6xl font-bold leading-none tracking-tight text-primary lg:text-7xl">{summary.average.toFixed(1)}</p>
             <div>
               <RatingStars value={summary.average} className="h-5 w-5 lg:h-6 lg:w-6" />

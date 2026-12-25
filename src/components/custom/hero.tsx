@@ -18,14 +18,14 @@ interface Slide {
 const IMAGE_RATIO = "aspect-[8/3]";
 
 const SLIDES: Slide[] = [
-  { category: "GEYSER", image: "/images/hero/geyser.webp", headline: "Hot water, right on time", subtext: "Geyser repair & installation." },
+  { category: "GEYSER", image: "/images/hero/geyser.webp", headline: "Hot water, right on time", subtext: "Geyser repair at your home." },
   {
     category: "WASHING_MACHINE",
     image: "/images/hero/washing-machine.webp",
     headline: "Laundry day, sorted",
-    subtext: "Washing machine repair & installation.",
+    subtext: "Washing machine repair at your home.",
   },
-  { category: "REFRIGERATOR", image: "/images/hero/refrigerator.webp", headline: "Keep it fresh, always", subtext: "Refrigerator repair & installation." },
+  { category: "REFRIGERATOR", image: "/images/hero/refrigerator.webp", headline: "Keep it fresh, always", subtext: "Refrigerator repair at your home." },
   { category: "AC", image: "/images/hero/ac.webp", headline: "Beat the heat, stay cool", subtext: "AC repair, service & installation." },
 ];
 
@@ -37,6 +37,8 @@ const SLIDE_MS = 5000;
 const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
   const [active, setActive] = useState(0);
   // The other photos wait until the page has settled, so the first one is not slowed down by pictures nobody sees yet.
+  // Stops for good once somebody picks a slide, and never starts for people who ask their phone for less movement.
+  const [moving, setMoving] = useState(true);
   const [showRest, setShowRest] = useState(false);
 
   useEffect(() => {
@@ -45,10 +47,10 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
   }, []);
 
   useEffect(() => {
-    // Counted from the last change, so a slide picked by hand stays its full time.
+    if (!moving || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setTimeout(() => setActive((active + 1) % SLIDES.length), SLIDE_MS);
     return () => clearTimeout(id);
-  }, [active]);
+  }, [active, moving]);
 
   return (
     <div className="lg:page lg:pt-6">
@@ -81,7 +83,7 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
               Book now <span aria-hidden="true">&rarr;</span>
             </Link>
 
-            <div className="relative z-10 -mb-2.5 -ml-0.5 -mt-2 flex sm:-mt-0.5" role="tablist" aria-label="Hero slides">
+            <div className="relative z-10 -mb-2.5 -ml-1 flex" role="tablist" aria-label="Hero slides">
               {SLIDES.map((slide, i) => (
                 <button
                   key={slide.category}
@@ -89,8 +91,11 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
                   role="tab"
                   aria-selected={i === active}
                   aria-label={`Show ${slide.category.toLowerCase().replace("_", " ")} slide`}
-                  onClick={() => setActive(i)}
-                  className="flex h-6 items-center px-0.5"
+                  onClick={() => {
+                    setMoving(false);
+                    setActive(i);
+                  }}
+                  className="flex h-6 w-6 items-center justify-center"
                 >
                   <span className={`h-1 rounded-full transition-all ${i === active ? "w-4 bg-blue-900" : "w-1 bg-blue-900/40"}`} />
                 </button>

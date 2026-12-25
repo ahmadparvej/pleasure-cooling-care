@@ -1,6 +1,6 @@
 import { BUSINESS } from "@/constants/business";
 import { CATEGORY_LABELS, type ApplianceCategoryValue } from "@/constants/appliances";
-import type { Faq } from "@/constants/seoContent";
+import { workFor, type Faq } from "@/constants/seoContent";
 import type { ServiceAreaItem } from "@/lib/domain/serviceAreas";
 import type { ServiceItem } from "@/types/service";
 import type { PublicReview, ReviewSummary } from "@/lib/domain/reviews";
@@ -77,8 +77,8 @@ export function serviceJsonLd(category: ApplianceCategoryValue, area: ServiceAre
     return {
         "@context": "https://schema.org",
         "@type": "Service",
-        name: `${CATEGORY_LABELS[category]} repair and installation in ${area.district}`,
-        serviceType: `${CATEGORY_LABELS[category]} repair and installation`,
+        name: `${CATEGORY_LABELS[category]} ${workFor(category, services)} in ${area.district}`,
+        serviceType: `${CATEGORY_LABELS[category]} ${workFor(category, services)}`,
         provider: { "@id": BUSINESS_ID },
         areaServed: { "@type": "AdministrativeArea", name: `${area.district}, ${area.state}` },
         offers: services.map((s) => ({

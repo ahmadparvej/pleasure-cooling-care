@@ -53,7 +53,7 @@ export default function ServiceDetailAddToCart({ group, serviceId }: { group: Se
       )}
 
       {/* When the types cost different amounts, each price is already on its own box above. */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         {!pricesVary && <p className="text-2xl font-bold text-slate-900">{rupees(group.prices[0])}</p>}
         <Button size="lg" className="h-12 px-8 text-base font-semibold" onClick={add}>
           Add to cart

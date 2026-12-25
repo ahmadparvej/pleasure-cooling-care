@@ -1,10 +1,11 @@
+import { VISIT_DAY_ERROR, isSlotOpen, isVisitDay } from "@/lib/visitTime";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { WRONG_REFERENCE, generateBookingRef, normalizeBookingRef } from "@/lib/bookingRef";
 import { normalizeIndianMobile } from "@/lib/phone";
-import { addDaysToDateString, istDateString, istDateToUtc, istMinutesOfDay, slotToMinutes } from "@/lib/time";
+import { istDateString, istDateToUtc } from "@/lib/time";
 import { BookingBatchInputSchema, BookingInputSchema, CancelInputSchema, RescheduleInputSchema, TrackInputSchema } from "@/schema/booking";
-import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, isCancellableByCustomer, type BookingStatusValue } from "@/constants/booking";
+import { isCancellableByCustomer, type BookingStatusValue } from "@/constants/booking";
 import type { ApplianceCategoryValue } from "@/constants/appliances";
 import { slotLabel } from "@/lib/words";
 import { canReviewBooking, type ReviewState } from "./reviews";
@@ -55,13 +56,8 @@ async function getCancelCutoff(): Promise<BookingStatusValue> {
 
 // The visit must be from about an hour from now up to the last day that can be booked.
 function checkVisitTime(date: string, time: string): Result<never> | null {
-    const today = istDateString();
-    if (date < today || date > addDaysToDateString(today, MAX_BOOKING_DAYS_AHEAD)) {
-        return fail("invalid_date", `Choose a date within the next ${MAX_BOOKING_DAYS_AHEAD} days`);
-    }
-    if (date === today && slotToMinutes(time) < istMinutesOfDay() + MIN_LEAD_MINUTES) {
-        return fail("invalid_time", "That time has passed. Choose a later slot or another day.");
-    }
+    if (!isVisitDay(date)) return fail("invalid_date", VISIT_DAY_ERROR);
+    if (!isSlotOpen(date, time)) return fail("invalid_time", "That time has passed. Choose a later slot or another day.");
     return null;
 }
 

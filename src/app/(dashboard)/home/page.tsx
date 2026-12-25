@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const where = areas.map((a) => a.district).join(" & ");
   return {
     title: { absolute: `Appliance Repair & Installation${where ? ` in ${where}` : ""} | Pleasure Cooling Care` },
-    description: `AC, refrigerator, washing machine and geyser repair and installation at your home${where ? ` in ${where}` : ""}. Book online and track your booking with your mobile number.`,
+    description: `AC, refrigerator, washing machine and geyser service at your home${where ? ` in ${where}` : ""}. Book online and track your booking with your mobile number.`,
     alternates: { canonical: "/home" },
   };
 }

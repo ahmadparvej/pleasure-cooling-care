@@ -21,12 +21,16 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, SUB_TYPES, type ApplianceCategoryValue } from "@/constants/appliances";
-import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, TIME_SLOTS } from "@/constants/booking";
+import { MAX_BOOKING_DAYS_AHEAD, TIME_SLOTS } from "@/constants/booking";
 import { BookingInputSchema } from "@/schema/booking";
 import { normalizeIndianMobile } from "@/lib/phone";
-import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } from "@/lib/time";
+import { addDaysToDateString, istDateString } from "@/lib/time";
 import { captureAttribution, readAttribution } from "@/lib/attribution";
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/custom/TurnstileWidget";
+import CopyReference from "@/components/custom/CopyReference";
+import FormField from "@/components/custom/FormField";
+import { rememberTrackMobile } from "@/components/custom/TrackBox";
+import { VISIT_DAY_ERROR, isSlotOpen, isVisitDay } from "@/lib/visitTime";
 import ProblemField from "@/components/custom/ProblemField";
 import { isRepair, problemsFor } from "@/constants/problems";
 import type { ServiceItem } from "@/types/service";
@@ -49,6 +53,7 @@ const FormSchema = BookingInputSchema.pick({
 }).extend({
   applianceCategory: z.enum(APPLIANCE_CATEGORIES),
   applianceSubType: z.string().min(1, "Choose a type"),
+  date: z.string().refine(isVisitDay, VISIT_DAY_ERROR),
   website: z.string().optional(),
 });
 
@@ -59,22 +64,6 @@ const selectClass =
 
 const newKey = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
-
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-red-200">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 function subTypesFor(services: ServiceItem[], category: ApplianceCategoryValue): string[] {
   const present = new Set(services.filter((s) => s.applianceCategory === category).map((s) => s.applianceSubType));
@@ -142,10 +131,7 @@ export default function BookingForm({
   const chosenTime = watch("time");
 
   // For today, only offer slots that are still far enough ahead. Other days offer all of them.
-  const slots = useMemo(
-    () => (chosenDate === istDateString() ? TIME_SLOTS.filter((t) => slotToMinutes(t) >= istMinutesOfDay() + MIN_LEAD_MINUTES) : [...TIME_SLOTS]),
-    [chosenDate],
-  );
+  const slots = useMemo(() => (chosenDate === istDateString() ? TIME_SLOTS.filter((t) => isSlotOpen(chosenDate, t)) : [...TIME_SLOTS]), [chosenDate]);
   useEffect(() => {
     if (slots.length && !slots.some((t) => t === chosenTime)) setValue("time", slots[0]);
   }, [slots, chosenTime, setValue]);
@@ -258,7 +244,7 @@ export default function BookingForm({
             className="mx-auto mt-4 grid max-w-3xl gap-3 sm:px-3"
           >
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="bf-category" label="Appliance" error={errors.applianceCategory?.message}>
+              <FormField errorClass="text-red-200" id="bf-category" label="Appliance" error={errors.applianceCategory?.message}>
                 <select id="bf-category" className={selectClass} {...register("applianceCategory", { onChange: (e) => onCategoryChange(e.target.value) })}>
                   {categories.map((c) => (
                     <option key={c} value={c}>
@@ -266,8 +252,8 @@ export default function BookingForm({
                     </option>
                   ))}
                 </select>
-              </Field>
-              <Field id="bf-subtype" label="Type" error={errors.applianceSubType?.message}>
+              </FormField>
+              <FormField errorClass="text-red-200" id="bf-subtype" label="Type" error={errors.applianceSubType?.message}>
                 <select id="bf-subtype" className={selectClass} {...register("applianceSubType", { onChange: (e) => onSubTypeChange(e.target.value) })}>
                   {subTypes.map((t) => (
                     <option key={t} value={t}>
@@ -275,10 +261,10 @@ export default function BookingForm({
                     </option>
                   ))}
                 </select>
-              </Field>
+              </FormField>
             </div>
 
-            <Field id="bf-service" label="Service" error={errors.serviceId?.message}>
+            <FormField errorClass="text-red-200" id="bf-service" label="Service" error={errors.serviceId?.message}>
               <select id="bf-service" className={selectClass} {...register("serviceId")}>
                 {options.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -286,7 +272,7 @@ export default function BookingForm({
                   </option>
                 ))}
               </select>
-            </Field>
+            </FormField>
 
             {selected && (
               <p className="text-sm rounded-md bg-blue-900/60 px-3 py-2" aria-live="polite">
@@ -308,10 +294,10 @@ export default function BookingForm({
             )}
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="bf-name" label="Full name" error={errors.customerName?.message}>
+              <FormField errorClass="text-red-200" id="bf-name" label="Full name" error={errors.customerName?.message}>
                 <Input id="bf-name" autoComplete="name" className="text-primary" {...register("customerName")} />
-              </Field>
-              <Field id="bf-mobile" label="Mobile number" error={errors.mobile?.message}>
+              </FormField>
+              <FormField errorClass="text-red-200" id="bf-mobile" label="Mobile number" error={errors.mobile?.message}>
                 <Input
                   id="bf-mobile"
                   type="tel"
@@ -321,14 +307,14 @@ export default function BookingForm({
                   className="text-primary"
                   {...register("mobile", { setValueAs: (v) => normalizeIndianMobile(String(v ?? "")) })}
                 />
-              </Field>
+              </FormField>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="bf-date" label="Date" error={errors.date?.message}>
+              <FormField errorClass="text-red-200" id="bf-date" label="Date" error={errors.date?.message}>
                 <Input id="bf-date" type="date" min={today} max={maxDate} className="text-primary" {...register("date")} />
-              </Field>
-              <Field id="bf-time" label="Time" error={errors.time?.message}>
+              </FormField>
+              <FormField errorClass="text-red-200" id="bf-time" label="Time" error={errors.time?.message}>
                 <select id="bf-time" className={selectClass} {...register("time")}>
                   {slots.length === 0 && <option value="">No slots left today. Choose another day.</option>}
                   {slots.map((t) => (
@@ -337,11 +323,11 @@ export default function BookingForm({
                     </option>
                   ))}
                 </select>
-              </Field>
+              </FormField>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="bf-district" label="District" error={errors.serviceAreaId?.message}>
+              <FormField errorClass="text-red-200" id="bf-district" label="District" error={errors.serviceAreaId?.message}>
                 <select id="bf-district" className={selectClass} {...register("serviceAreaId")}>
                   <option value="">Select district</option>
                   {areas.map((a) => (
@@ -350,23 +336,30 @@ export default function BookingForm({
                     </option>
                   ))}
                 </select>
-              </Field>
-              <Field id="bf-town" label="Town / village" error={errors.town?.message}>
+              </FormField>
+              <FormField errorClass="text-red-200" id="bf-town" label="Town / village" error={errors.town?.message}>
                 <Input id="bf-town" autoComplete="address-level2" className="text-primary" {...register("town")} />
-              </Field>
+              </FormField>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="bf-pincode" label="Pincode" error={errors.pincode?.message}>
+              <FormField errorClass="text-red-200" id="bf-pincode" label="Pincode" error={errors.pincode?.message}>
                 <Input id="bf-pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} className="text-primary" {...register("pincode")} />
-              </Field>
-              <Field id="bf-street" label="Street / nearby location" error={errors.streetAddress?.message}>
+              </FormField>
+              <FormField errorClass="text-red-200" id="bf-street" label="Street / nearby location" error={errors.streetAddress?.message}>
                 <Input id="bf-street" autoComplete="street-address" className="text-primary" {...register("streetAddress")} />
-              </Field>
+              </FormField>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button type="button" variant="outline" size="sm" className="text-primary" onClick={useMyLocation} disabled={locStatus === "loading"}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-auto min-h-9 whitespace-normal text-primary"
+                onClick={useMyLocation}
+                disabled={locStatus === "loading"}
+              >
                 <MdMyLocation className="mr-2 h-4 w-4" aria-hidden="true" />
                 {locStatus === "loading" ? "Finding location..." : "Use my current location"}
               </Button>
@@ -453,6 +446,7 @@ export default function BookingForm({
               <div className="text-center grid gap-2">
                 <span>Your booking reference</span>
                 <span className="text-2xl font-mono font-semibold text-foreground">{bookingRef}</span>
+                {bookingRef && <CopyReference references={[bookingRef]} />}
                 <span>
                   Please save this reference. You need it to cancel, review or claim your guarantee. We will confirm your booking soon, and you can check its
                   status any time with your mobile number.
@@ -462,7 +456,9 @@ export default function BookingForm({
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-center gap-2">
             <Button variant="outline" asChild>
-              <Link href="/track">Track booking</Link>
+              <Link href="/track" onClick={() => rememberTrackMobile(shown?.mobile ?? "")}>
+                Track booking
+              </Link>
             </Button>
             <AlertDialogAction onClick={() => setBookingRef(null)}>Done</AlertDialogAction>
           </AlertDialogFooter>

@@ -86,7 +86,7 @@ test("a job from booking to guarantee claim", async ({ openPage }) => {
     await customer.getByLabel("Booking reference").fill(booking.bookingRef);
     await customer.getByLabel("What is the problem?").fill("The water is cold again since morning");
     await button(customer, "Send claim").click();
-    await expect(customer.getByText("Claim sent")).toBeVisible();
+    await expect(customer.getByText("Claim sent", { exact: true })).toBeVisible();
 
     await owner.goto("/admin/warranty");
     await expect(owner.getByText(booking.bookingRef).first()).toBeVisible();
@@ -206,4 +206,51 @@ test("a number typed on the home page shows its bookings on the tracking page", 
     await expect(page).toHaveURL(/\/track$/);
     await expect(page.getByLabel("Mobile number")).toHaveValue(booking.mobile);
     await expect(page.getByRole("region", { name: "Current bookings" }).getByRole("listitem")).toHaveCount(1);
+});
+
+test("checkout stops a wrong number or date early, and leaves out a service we stopped selling", async ({ openPage }) => {
+    const page = await openPage(PHONE);
+    await page.goto("/home");
+    await page.locator("#services").getByRole("button", { name: "Add", exact: true }).first().click();
+    await expect(page.getByText("Added to cart")).toBeVisible();
+    // Something added on an earlier visit and no longer sold.
+    await page.evaluate(() => {
+        const lines = JSON.parse(localStorage.getItem("pcc_cart")!);
+        localStorage.setItem("pcc_cart", JSON.stringify([...lines, { serviceId: "no-longer-sold", qty: 1 }]));
+    });
+    await page.goto("/checkout");
+    const mobile = newMobile();
+    await page.getByLabel("Full name").fill("Asha Devi");
+    await page.getByLabel("Mobile number").fill("12345");
+    await page.getByLabel("Date").fill("2035-01-01");
+    await page.getByLabel("District").selectOption({ index: 1 });
+    await page.getByLabel("Town / village").fill("Izatnagar");
+    await page.getByLabel("Pincode").fill("243001");
+    await page.getByLabel("Street / nearby location").fill("Near station road");
+    await button(page, "Review order").click();
+    await expect(page.getByLabel("Mobile number")).toHaveAccessibleDescription("Enter a valid 10 digit mobile number");
+    await expect(page.getByLabel("Date")).toHaveAccessibleDescription(/Choose a date within/);
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+
+    await page.getByLabel("Mobile number").fill(`+91 ${mobile}`);
+    await page.getByLabel("Date").fill(new Date(Date.now() + 3 * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }));
+    await button(page, "Review order").click();
+    await button(page, "Confirm order").click();
+    await expect(page.getByText("Order received")).toBeVisible();
+    await expect(button(page, "Copy reference")).toBeVisible();
+    expect(await db.booking.count({ where: { mobile } })).toBe(1);
+
+    // The number just used is carried over, so the booking shows at once.
+    await page.getByRole("link", { name: "Track order" }).click();
+    await expect(page.getByRole("region", { name: "Current bookings" }).getByRole("listitem")).toHaveCount(1);
+});
+
+test("a service with several prices opens on the lowest one", async ({ openPage }) => {
+    const page = await openPage(PHONE);
+    await page.goto("/home?appliance=refrigerator");
+    await expect(page.locator("#services-heading")).toHaveText("Refrigerator services");
+    const card = page.locator("#services .row-span-5").first();
+    const from = (await card.getByText(/^₹/).textContent())!;
+    await card.getByRole("link", { name: /^Details/ }).click();
+    await expect(page.locator("button[aria-pressed=true]")).toContainText(from);
 });

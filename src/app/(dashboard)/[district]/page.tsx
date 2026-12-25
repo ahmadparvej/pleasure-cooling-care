@@ -8,7 +8,7 @@ import CoverageLinks from "@/components/custom/seo/CoverageLinks";
 import FaqList from "@/components/custom/seo/FaqList";
 import JsonLd from "@/components/custom/seo/JsonLd";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, CATEGORY_SLUGS } from "@/constants/appliances";
-import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
+import { CATEGORY_CONTENT, workFor, buildFaqs } from "@/constants/seoContent";
 import { breadcrumbJsonLd, faqJsonLd, localBusinessJsonLd } from "@/lib/seo";
 import { districtSlug, getStorefrontAreas, getStorefrontServices } from "@/lib/storefront";
 import { rupees } from "@/lib/money";
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!area) return {};
   return {
     title: `Home Appliance Repair & Installation in ${area.district}`,
-    description: `AC, refrigerator, washing machine and geyser repair and installation at your home in ${area.district}, ${area.state}. Book online and track your booking with your mobile number.`,
+    description: `AC, refrigerator, washing machine and geyser service at your home in ${area.district}, ${area.state}. Book online and track your booking with your mobile number.`,
     alternates: { canonical: `/${districtSlug(area.district)}` },
   };
 }
@@ -83,8 +83,10 @@ export default async function DistrictPage({ params }: Props) {
               const prices = services.filter((s) => s.applianceCategory === c).map((s) => s.price);
               return (
                 <Link key={c} href={`/${slug}/${CATEGORY_SLUGS[c]}`} className="rounded-md border p-4 hover:bg-accent transition-colors">
-                  <h3 className="font-semibold">{CATEGORY_LABELS[c]} repair &amp; installation</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{CATEGORY_CONTENT[c].intro(area.district).split(". ")[0]}.</p>
+                  <h3 className="font-semibold">
+                    {CATEGORY_LABELS[c]} {workFor(c, services)}
+                  </h3>
+                  <p className="text-sm text-muted-foreground mt-1">{CATEGORY_CONTENT[c].intro(area.district, false).split(". ")[0]}.</p>
                   <p className="text-sm mt-2 font-medium">Starting from {rupees(Math.min(...prices))}</p>
                 </Link>
               );

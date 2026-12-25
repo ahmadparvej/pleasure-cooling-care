@@ -8,6 +8,14 @@ import { normalizeIndianMobile, isValidIndianMobile } from "@/lib/phone";
 // The number typed on the home page is handed to /track in this tab's storage, never in the address, where it would stay in the browser history.
 export const TRACK_MOBILE_KEY = "track-mobile";
 
+export function rememberTrackMobile(mobile: string): void {
+  try {
+    if (mobile) sessionStorage.setItem(TRACK_MOBILE_KEY, mobile);
+  } catch {
+    // Storage is blocked: the customer types the number again on the next screen.
+  }
+}
+
 // Light blue box that asks for the mobile number. Used on the home page and at the top of /track.
 export default function TrackBox({
   heading: Heading,
@@ -84,11 +92,7 @@ export function HomeTrackBox() {
   const router = useRouter();
   const [mobile, setMobile] = useState("");
   const search = (number: string) => {
-    try {
-      sessionStorage.setItem(TRACK_MOBILE_KEY, number);
-    } catch {
-      // Storage is blocked: the customer types the number again on the next screen.
-    }
+    rememberTrackMobile(number);
     router.push("/track");
   };
   return (

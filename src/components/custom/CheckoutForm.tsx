@@ -21,12 +21,16 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useCart } from "@/components/custom/CartProvider";
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from "@/components/custom/TurnstileWidget";
+import CopyReference from "@/components/custom/CopyReference";
+import FormField from "@/components/custom/FormField";
+import { rememberTrackMobile } from "@/components/custom/TrackBox";
 import ProblemField from "@/components/custom/ProblemField";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import { problemsFor } from "@/constants/problems";
-import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, TIME_SLOTS } from "@/constants/booking";
+import { MAX_BOOKING_DAYS_AHEAD, TIME_SLOTS } from "@/constants/booking";
 import { normalizeIndianMobile } from "@/lib/phone";
-import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } from "@/lib/time";
+import { addDaysToDateString, istDateString } from "@/lib/time";
+import { VISIT_DAY_ERROR, isSlotOpen, isVisitDay } from "@/lib/visitTime";
 import { readAttribution } from "@/lib/attribution";
 import type { ServiceItem } from "@/types/service";
 import type { ServiceAreaItem } from "@/lib/domain/serviceAreas";
@@ -39,13 +43,13 @@ const selectClass =
 
 const FormSchema = z.object({
   customerName: z.string().trim().min(2, "Enter your name").max(80),
-  mobile: z.string().min(1, "Enter your mobile number"),
+  mobile: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10 digit mobile number"),
   serviceAreaId: z.string().min(1, "Choose your district"),
   town: z.string().trim().min(2, "Enter your town or village").max(80),
   pincode: z.string().regex(/^[1-9]\d{5}$/, "Enter a valid 6 digit pincode"),
   streetAddress: z.string().trim().min(5, "Enter your street or landmark").max(200),
-  date: z.string().min(1),
-  time: z.string().min(1),
+  date: z.string().refine(isVisitDay, VISIT_DAY_ERROR),
+  time: z.string().min(1, "No slots left today. Choose another day."),
   website: z.string().optional(),
 });
 type FormValues = z.infer<typeof FormSchema>;
@@ -53,27 +57,13 @@ type FormValues = z.infer<typeof FormSchema>;
 const newKey = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
 
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-red-600">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
 export default function CheckoutForm({ services, areas }: { services: ServiceItem[]; areas: ServiceAreaItem[] }) {
   const router = useRouter();
   const { lines, hydrated, clear } = useCart();
   const byId = new Map(services.map((s) => [s.id, s]));
   const resolvedLines = lines.map((l) => ({ line: l, service: byId.get(l.serviceId) })).filter((r) => r.service);
+  // An item the shop has stopped selling is not part of the order. The cart page says so.
+  const orderEmpty = resolvedLines.length === 0;
   const orderTotal = resolvedLines.reduce((n, { line, service }) => n + service!.price * line.qty, 0);
 
   const today = istDateString();
@@ -102,12 +92,9 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
 
   const chosenDate = watch("date");
   const chosenTime = watch("time");
-  const slots = useMemo(
-    () => (chosenDate === today ? TIME_SLOTS.filter((t) => slotToMinutes(t) >= istMinutesOfDay() + MIN_LEAD_MINUTES) : [...TIME_SLOTS]),
-    [chosenDate, today],
-  );
+  const slots = useMemo(() => (chosenDate === today ? TIME_SLOTS.filter((t) => isSlotOpen(chosenDate, t)) : [...TIME_SLOTS]), [chosenDate, today]);
   useEffect(() => {
-    if (slots.length && !slots.some((t) => t === chosenTime)) setValue("time", slots[0]);
+    if (!slots.some((t) => t === chosenTime) && chosenTime !== (slots[0] ?? "")) setValue("time", slots[0] ?? "");
   }, [slots, chosenTime, setValue]);
 
   // What is wrong with each repair in the cart, by service.
@@ -125,8 +112,8 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
   const idempotencyKey = useRef(newKey());
 
   useEffect(() => {
-    if (hydrated && lines.length === 0 && !confirmedRefs) router.replace("/cart");
-  }, [hydrated, lines.length, confirmedRefs, router]);
+    if (hydrated && orderEmpty && !confirmedRefs) router.replace("/cart");
+  }, [hydrated, orderEmpty, confirmedRefs, router]);
 
   const submit = async () => {
     if (!pending) return;
@@ -139,7 +126,7 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
         body: JSON.stringify({
           ...rest,
           website,
-          items: lines.map((l) => ({ serviceId: l.serviceId, qty: l.qty, problem: problems[l.serviceId] || undefined })),
+          items: resolvedLines.map(({ line: l }) => ({ serviceId: l.serviceId, qty: l.qty, problem: problems[l.serviceId] || undefined })),
           ...readAttribution(),
           idempotencyKey: idempotencyKey.current,
           ...(turnstileToken ? { turnstileToken } : {}),
@@ -161,7 +148,7 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
     }
   };
 
-  if (!hydrated || (lines.length === 0 && !confirmedRefs)) return null;
+  if (!hydrated || (orderEmpty && !confirmedRefs)) return null;
 
   return (
     <div className="px-3 pb-6 sm:px-6 lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-8">
@@ -214,10 +201,10 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
           />
         ))}
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field id="co-name" label="Full name" error={errors.customerName?.message}>
+          <FormField id="co-name" label="Full name" error={errors.customerName?.message}>
             <Input className="h-11" id="co-name" autoComplete="name" {...register("customerName")} />
-          </Field>
-          <Field id="co-mobile" label="Mobile number" error={errors.mobile?.message}>
+          </FormField>
+          <FormField id="co-mobile" label="Mobile number" error={errors.mobile?.message}>
             <Input
               className="h-11"
               id="co-mobile"
@@ -227,14 +214,14 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
               placeholder="10 digit number"
               {...register("mobile", { setValueAs: (v) => normalizeIndianMobile(String(v ?? "")) })}
             />
-          </Field>
+          </FormField>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field id="co-date" label="Date" error={errors.date?.message}>
+          <FormField id="co-date" label="Date" error={errors.date?.message}>
             <Input className="h-11" id="co-date" type="date" min={today} max={maxDate} {...register("date")} />
-          </Field>
-          <Field id="co-time" label="Time" error={errors.time?.message}>
+          </FormField>
+          <FormField id="co-time" label="Time" error={errors.time?.message}>
             <select id="co-time" className={selectClass} {...register("time")}>
               {slots.length === 0 && <option value="">No slots left today</option>}
               {slots.map((t) => (
@@ -243,11 +230,11 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
                 </option>
               ))}
             </select>
-          </Field>
+          </FormField>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field id="co-district" label="District" error={errors.serviceAreaId?.message}>
+          <FormField id="co-district" label="District" error={errors.serviceAreaId?.message}>
             <select id="co-district" className={selectClass} {...register("serviceAreaId")}>
               <option value="">Select district</option>
               {areas.map((a) => (
@@ -256,19 +243,19 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
                 </option>
               ))}
             </select>
-          </Field>
-          <Field id="co-town" label="Town / village" error={errors.town?.message}>
+          </FormField>
+          <FormField id="co-town" label="Town / village" error={errors.town?.message}>
             <Input className="h-11" id="co-town" autoComplete="address-level2" {...register("town")} />
-          </Field>
+          </FormField>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field id="co-pincode" label="Pincode" error={errors.pincode?.message}>
+          <FormField id="co-pincode" label="Pincode" error={errors.pincode?.message}>
             <Input className="h-11" id="co-pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} {...register("pincode")} />
-          </Field>
-          <Field id="co-street" label="Street / nearby location" error={errors.streetAddress?.message}>
+          </FormField>
+          <FormField id="co-street" label="Street / nearby location" error={errors.streetAddress?.message}>
             <Input className="h-11" id="co-street" autoComplete="street-address" {...register("streetAddress")} />
-          </Field>
+          </FormField>
         </div>
 
         <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -337,6 +324,7 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
                     </span>
                   ))}
                 </div>
+                {confirmedRefs && <CopyReference references={confirmedRefs.map((b) => b.bookingRef)} />}
                 <span>
                   Please save {confirmedRefs && confirmedRefs.length > 1 ? "these references" : "this reference"}. You need it to cancel, review or claim your
                   guarantee. We will confirm shortly, and you can check the status anytime with your mobile number.
@@ -346,7 +334,9 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-center gap-2">
             <Button variant="outline" asChild>
-              <Link href="/track">Track order</Link>
+              <Link href="/track" onClick={() => rememberTrackMobile(summary?.values.mobile ?? "")}>
+                Track order
+              </Link>
             </Button>
             <Button asChild>
               <Link href="/home">Done</Link>

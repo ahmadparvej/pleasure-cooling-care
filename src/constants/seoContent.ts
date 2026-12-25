@@ -1,12 +1,14 @@
 import type { ApplianceCategoryValue } from "@/constants/appliances";
+import type { ServiceItem } from "@/types/service";
 import { knowledgeFor } from "@/content/applianceKnowledge";
 
 export interface CategoryContent {
-    // Used in headings: "{heading} Repair & Installation in Bareilly"
+    // Used in headings: "{heading} repair in Bareilly"
     heading: string;
     // Lower-case name used inside sentences.
     noun: string;
-    intro: (district: string) => string;
+    // `installs` is true when an installation service is on sale for this appliance.
+    intro: (district: string, installs: boolean) => string;
     problemsTitle: string;
     problems: string[];
     specificFaq: { question: (district: string) => string; answer: string };
@@ -17,8 +19,8 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
     AC: {
         heading: "AC",
         noun: "air conditioner",
-        intro: (d) =>
-            `Book an AC technician at your home in ${d}. We repair split and window air conditioners, do gas leak fixing and refilling, deep cleaning and service, and handle installation and uninstallation.`,
+        intro: (d, installs) =>
+            `Book an AC technician at your home in ${d}. We repair split and window air conditioners, fix gas leaks and refill gas, and do deep cleaning.${installs ? " We also install and uninstall." : ""}`,
         problemsTitle: "AC problems we fix",
         problems: [
             "AC running but not cooling",
@@ -37,7 +39,7 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
         heading: "Refrigerator",
         noun: "refrigerator",
         intro: (d) =>
-            `Get your refrigerator or fridge-freezer checked at home in ${d}. Our technicians handle cooling problems, gas leaks, compressor and thermostat faults, water leakage and door seal issues.`,
+            `Get your refrigerator or fridge-freezer checked at home in ${d}. Our technicians handle cooling problems, compressor and thermostat faults, water leakage and door seal issues.`,
         problemsTitle: "Refrigerator problems we fix",
         problems: [
             "Fridge or freezer not cooling",
@@ -57,8 +59,8 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
     WASHING_MACHINE: {
         heading: "Washing Machine",
         noun: "washing machine",
-        intro: (d) =>
-            `Book a washing machine technician in ${d}. We repair top load, front load and semi-automatic machines, and can install or uninstall them at your home.`,
+        intro: (d, installs) =>
+            `Book a washing machine technician in ${d}. We fix common faults at your home, such as water not draining, a drum that does not spin, and leaks.${installs ? " We also install machines." : ""}`,
         problemsTitle: "Washing machine problems we fix",
         problems: [
             "Not draining water",
@@ -78,8 +80,8 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
     GEYSER: {
         heading: "Geyser",
         noun: "geyser",
-        intro: (d) =>
-            `Book a geyser technician in ${d}. We repair electric, gas, instant and storage water heaters, and handle installation and uninstallation.`,
+        intro: (d, installs) =>
+            `Book a geyser technician in ${d}. We fix heating, leaking and tripping problems at your home.${installs ? " We also install geysers." : ""}`,
         problemsTitle: "Geyser problems we fix",
         problems: [
             "Water not heating",
@@ -99,6 +101,12 @@ export const CATEGORY_CONTENT: Record<ApplianceCategoryValue, CategoryContent> =
     },
 };
 
+// An installation service must be on sale before a page says "installation".
+export const installsFor = (category: ApplianceCategoryValue, services: ServiceItem[]): boolean =>
+    services.some((s) => s.applianceCategory === category && /\binstall/i.test(s.serviceType));
+export const workFor = (category: ApplianceCategoryValue, services: ServiceItem[]): string =>
+    installsFor(category, services) ? "repair & installation" : "repair";
+
 export interface Faq {
     question: string;
     answer: string;
@@ -112,7 +120,7 @@ export function buildFaqs(district: string, servedDistricts: string[], category?
     const faqs: Faq[] = [
         {
             question: `How do I book ${noun} service in ${district}?`,
-            answer: "Fill in the booking form on this page with your service, address, date and time. We will confirm your booking, and you can check its status any time on the Track Booking page using your mobile number.",
+            answer: "Fill in the booking form on this page with your service, address, date and time. We will confirm your booking, and you can check its status any time on the Track & claim page using your mobile number.",
         },
     ];
     if (content) {
@@ -129,7 +137,7 @@ export function buildFaqs(district: string, servedDistricts: string[], category?
         },
         {
             question: "Can I cancel or check my booking?",
-            answer: "Yes. Use the Track Booking page with your mobile number to see its status, change the date or time, or cancel it before the technician is on the way.",
+            answer: "Yes. Open the Track & claim page and enter your mobile number to see its status. With your booking reference you can also change the date or time, or cancel, until the technician is on the way.",
         },
     );
     return faqs;

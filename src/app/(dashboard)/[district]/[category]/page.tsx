@@ -9,7 +9,7 @@ import CoverageLinks from "@/components/custom/seo/CoverageLinks";
 import FaqList from "@/components/custom/seo/FaqList";
 import JsonLd from "@/components/custom/seo/JsonLd";
 import { APPLIANCE_CATEGORIES, CATEGORY_LABELS, CATEGORY_SLUGS, categoryFromSlug } from "@/constants/appliances";
-import { CATEGORY_CONTENT, buildFaqs } from "@/constants/seoContent";
+import { CATEGORY_CONTENT, installsFor, workFor, buildFaqs } from "@/constants/seoContent";
 import { breadcrumbJsonLd, faqJsonLd, localBusinessJsonLd, serviceJsonLd } from "@/lib/seo";
 import ReviewsSection from "@/components/custom/seo/ReviewsSection";
 import { districtSlug, getStorefrontAreas, getStorefrontReviews, getStorefrontServices } from "@/lib/storefront";
@@ -43,8 +43,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const content = CATEGORY_CONTENT[category];
   const from = Math.min(...categoryServices.map((s) => s.price));
   return {
-    title: `${content.heading} Repair & Installation in ${area.district}`,
-    description: `Book ${content.noun} repair and installation at home in ${area.district}. Prices from ${rupees(from)}. Track your booking online with your mobile number.`,
+    title: `${content.heading} ${workFor(category, categoryServices)} in ${area.district}`,
+    description: `Book ${content.noun} ${workFor(category, categoryServices)} at home in ${area.district}. Prices from ${rupees(from)}. Track your booking online with your mobile number.`,
     alternates: { canonical: `/${districtSlug(area.district)}/${CATEGORY_SLUGS[category]}` },
   };
 }
@@ -95,9 +95,9 @@ export default async function CategoryPage({ params }: Props) {
             / <span>{CATEGORY_LABELS[category]}</span>
           </nav>
           <h1 className="text-3xl lg:text-4xl font-bold text-slate-900 mb-3">
-            {content.heading} repair &amp; installation in {area.district}
+            {content.heading} {workFor(category, categoryServices)} in {area.district}
           </h1>
-          <p className="max-w-3xl text-muted-foreground leading-relaxed lg:text-lg">{content.intro(area.district)}</p>
+          <p className="max-w-3xl text-muted-foreground leading-relaxed lg:text-lg">{content.intro(area.district, installsFor(category, categoryServices))}</p>
         </section>
 
         <section aria-labelledby="services-heading" className="page">
