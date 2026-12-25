@@ -119,7 +119,7 @@ export const TERMS: LegalDocument = {
         {
             heading: "Changing or cancelling",
             paragraphs: [
-                "You can change the date or time, or cancel, online on the Track booking page, with your booking reference, until the technician is on the way. After that, please call us. We may cancel a booking if we cannot reach you, or if we cannot send a technician, and we will tell you.",
+                "You can change the date or time, or cancel, online on the Track & claim page, with your booking reference, until the technician is on the way. After that, please call us. We may cancel a booking if we cannot reach you, or if we cannot send a technician, and we will tell you.",
             ],
         },
         {
@@ -177,8 +177,8 @@ export const GUARANTEE: LegalDocument = {
         {
             heading: "How to claim",
             bullets: [
-                "Open Track booking on our website and enter the mobile number you booked with. Keep your booking reference ready, because the claim form asks for it.",
-                "Find the completed job and choose Claim a free re-service. Tell us what is wrong.",
+                "Open Track & claim on our website and enter the mobile number you booked with. Keep your booking reference ready, because the claim form asks for it.",
+                "Find the completed job and choose Claim guarantee. Tell us what is wrong.",
                 "We review the claim. If it is approved, we book a technician, usually the one who did the original job, and message you the time. If it is declined, we tell you why.",
             ],
         },

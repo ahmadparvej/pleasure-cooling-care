@@ -1,10 +1,7 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { MdCancel, MdCheckCircle, MdLocalShipping, MdBuild, MdWarningAmber, MdMarkEmailRead } from "react-icons/md";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,38 +12,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { CATEGORY_LABELS } from "@/constants/appliances";
-import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, STATUS_LABELS, TIME_SLOTS, type BookingStatusValue } from "@/constants/booking";
-import { isRepair } from "@/constants/problems";
+import { MAX_BOOKING_DAYS_AHEAD, MIN_LEAD_MINUTES, TIME_SLOTS } from "@/constants/booking";
 import { addDaysToDateString, istDateString, istMinutesOfDay, slotToMinutes } from "@/lib/time";
+import TrackBox, { TRACK_MOBILE_KEY } from "@/components/custom/TrackBox";
+import TrackedBookingCard, { visitDate, type CardActions } from "@/components/custom/TrackedBookingCard";
 import Footer from "@/components/custom/footer";
 import { BUSINESS } from "@/constants/business";
-import { normalizeIndianMobile, isValidIndianMobile } from "@/lib/phone";
 import type { TrackedBooking } from "@/lib/domain/bookings";
-import { rupees } from "@/lib/money";
-import { serviceLabel, slotLabel } from "@/lib/words";
-
-const STATUS_STYLE: Record<BookingStatusValue, { icon: React.ElementType; className: string }> = {
-  NEW: { icon: MdMarkEmailRead, className: "bg-blue-100 text-blue-800" },
-  CONFIRMED: { icon: MdCheckCircle, className: "bg-green-100 text-green-800" },
-  ARRIVING: { icon: MdLocalShipping, className: "bg-amber-100 text-amber-800" },
-  WORKING: { icon: MdBuild, className: "bg-amber-100 text-amber-800" },
-  DELAYED: { icon: MdWarningAmber, className: "bg-orange-100 text-orange-800" },
-  COMPLETED: { icon: MdCheckCircle, className: "bg-green-100 text-green-800" },
-  CANCELLED: { icon: MdCancel, className: "bg-gray-200 text-gray-700" },
-};
-
-const formatDate = (isoDate: string) =>
-  new Date(`${isoDate}T00:00:00+05:30`).toLocaleDateString("en-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  });
-
-const formatDateTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+import { slotLabel } from "@/lib/words";
 
 // The reference is asked for, never shown: a phone number alone must not be enough to change someone's booking.
 function ReferenceField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
@@ -132,16 +105,50 @@ export default function TrackPage() {
     }
   };
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const normalized = normalizeIndianMobile(mobile);
-    if (!isValidIndianMobile(normalized)) {
-      setError("Enter the 10 digit mobile number you booked with");
-      setBookings(null);
-      return;
+  // A number typed on the home page arrives here and is looked up at once.
+  useEffect(() => {
+    let given: string | null = null;
+    try {
+      given = sessionStorage.getItem(TRACK_MOBILE_KEY);
+      sessionStorage.removeItem(TRACK_MOBILE_KEY);
+    } catch {
+      // Storage is blocked: the customer types the number here.
     }
-    lookup(normalized);
+    if (!given) return;
+    setMobile(given);
+    lookup(given);
+  }, []);
+
+  const start = (setError: (v: string) => void) => {
+    setError("");
+    setReference("");
   };
+  const actions: CardActions = {
+    onMove: (b) => {
+      start(setMoveError);
+      setNewDate(b.date > today ? b.date : addDaysToDateString(today, 1));
+      setNewTime(b.time);
+      setToMove(b);
+    },
+    onCancel: (b) => {
+      start(setCancelError);
+      setToCancel(b);
+    },
+    onClaim: (b) => {
+      start(setClaimError);
+      setToClaim(b);
+    },
+    onReview: (b) => {
+      start(setReviewError);
+      setStars(0);
+      setToReview(b);
+    },
+  };
+  const groups = [
+    { title: "Current bookings", list: bookings?.filter((b) => b.status !== "COMPLETED" && b.status !== "CANCELLED") ?? [] },
+    { title: "Services done", list: bookings?.filter((b) => b.status === "COMPLETED") ?? [] },
+    { title: "Cancelled", list: bookings?.filter((b) => b.status === "CANCELLED") ?? [] },
+  ].filter((g) => g.list.length > 0);
 
   const cancel = async () => {
     if (!toCancel) return;
@@ -249,39 +256,10 @@ export default function TrackPage() {
   return (
     <>
       <main className="page-read py-6 lg:py-10 min-h-[70vh]">
-        <h1 className="text-2xl font-bold text-slate-900 mb-1">Track your booking</h1>
-        <p className="text-sm text-muted-foreground mb-5">Enter the mobile number you used while booking.</p>
-
-        <form onSubmit={onSubmit} noValidate className="flex gap-2 mb-6">
-          <div className="flex-1">
-            <label htmlFor="track-mobile" className="sr-only">
-              Mobile number
-            </label>
-            <Input
-              id="track-mobile"
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              placeholder="10 digit mobile number"
-              value={mobile}
-              onChange={(e) => setMobile(e.target.value)}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "track-error" : undefined}
-            />
-          </div>
-          <Button type="submit" disabled={loading}>
-            {loading ? "Checking..." : "Track"}
-          </Button>
-        </form>
-
-        {error && (
-          <p id="track-error" role="alert" className="text-sm text-red-600 mb-4">
-            {error}
-          </p>
-        )}
+        <TrackBox heading="h1" mobile={mobile} onMobileChange={setMobile} onSearch={lookup} loading={loading} error={error} />
 
         {bookings !== null && bookings.length === 0 && (
-          <p className="text-muted-foreground">
+          <p className="mt-6 text-muted-foreground">
             No bookings found for this number. If you just booked, please check the number or call us on{" "}
             <a className="underline" href={`tel:+91${BUSINESS.phone}`}>
               {BUSINESS.phone}
@@ -290,155 +268,18 @@ export default function TrackPage() {
           </p>
         )}
 
-        <div className="flex flex-col gap-4">
-          {bookings?.map((b) => {
-            const style = STATUS_STYLE[b.status];
-            const Icon = style.icon;
-            return (
-              <Card key={b.id}>
-                <CardContent className="grid grid-cols-1 gap-2 p-4">
-                  <div>
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${style.className}`}>
-                      <Icon aria-hidden="true" className="h-4 w-4" />
-                      {STATUS_LABELS[b.status]}
-                    </span>
-                  </div>
-                  <div className="font-semibold">{serviceLabel(b.serviceType, b.applianceCategory, b.applianceSubType)}</div>
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                    <dt className="text-muted-foreground">Requested for</dt>
-                    <dd>
-                      {formatDate(b.date)}, {slotLabel(b.time)}
-                    </dd>
-                    {b.confirmedArrivalAt && (
-                      <>
-                        <dt className="text-muted-foreground">Arriving</dt>
-                        <dd>{formatDateTime(b.confirmedArrivalAt)}</dd>
-                      </>
-                    )}
-                    {b.technicianFirstName && (
-                      <>
-                        <dt className="text-muted-foreground">Technician</dt>
-                        <dd>{b.technicianFirstName}</dd>
-                      </>
-                    )}
-                    <dt className="text-muted-foreground">Area</dt>
-                    <dd>{b.district}</dd>
-                    {b.bill ? (
-                      <>
-                        <dt className="text-muted-foreground">{b.bill.declined ? "Visit fee" : "Service charge"}</dt>
-                        <dd>{rupees(b.bill.service)}</dd>
-                        {!b.bill.declined && (
-                          <>
-                            <dt className="text-muted-foreground">Parts</dt>
-                            <dd>{rupees(b.bill.parts)}</dd>
-                          </>
-                        )}
-                        <dt className="font-semibold">You paid</dt>
-                        <dd className="font-semibold">{rupees(b.bill.paid)}</dd>
-                      </>
-                    ) : (
-                      <>
-                        <dt className="text-muted-foreground">{isRepair(b.serviceType) && !b.isWarrantyRedo ? "Visit fee" : "Price"}</dt>
-                        <dd>{rupees(b.price)}</dd>
-                      </>
-                    )}
-                  </dl>
-                  {b.review && (
-                    <p className="text-sm text-muted-foreground">
-                      Your review:{" "}
-                      <span aria-label={`${b.review.rating} out of 5 stars`}>
-                        {"★".repeat(b.review.rating)}
-                        {"☆".repeat(5 - b.review.rating)}
-                      </span>
-                      {b.review.comment ? ` "${b.review.comment}"` : ""}
-                    </p>
-                  )}
-                  {b.canReview && (
-                    <div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setReviewError("");
-                          setStars(0);
-                          setReference("");
-                          setToReview(b);
-                        }}
-                      >
-                        Rate your technician
-                      </Button>
-                    </div>
-                  )}
-                  {b.isWarrantyRedo && <p className="text-sm font-medium text-green-700">Free re-service under your guarantee</p>}
-                  {b.warranty && (
-                    <div className="rounded-md bg-muted p-3 text-sm">
-                      {b.warranty.claim?.status === "PENDING" ? (
-                        <p>Your guarantee claim is with us. We will confirm by message shortly.</p>
-                      ) : b.warranty.claim?.status === "APPROVED" ? (
-                        <p>Your guarantee claim was approved. Your free re-service appears in this list.</p>
-                      ) : b.warranty.daysLeft > 0 ? (
-                        <p>
-                          Guaranteed until {formatDate(b.warranty.expiresAt.slice(0, 10))} ({b.warranty.daysLeft} {b.warranty.daysLeft === 1 ? "day" : "days"}{" "}
-                          left).
-                          {b.warranty.claim?.status === "REJECTED" && <> Your last claim was declined: {b.warranty.claim.rejectReason}.</>}
-                        </p>
-                      ) : (
-                        <p>The guarantee on this service ended on {formatDate(b.warranty.expiresAt.slice(0, 10))}.</p>
-                      )}
-                      {b.warranty.canClaim && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="mt-2 h-auto min-h-9 whitespace-normal py-1.5"
-                          onClick={() => {
-                            setClaimError("");
-                            setReference("");
-                            setToClaim(b);
-                          }}
-                        >
-                          Problem again? Claim a free re-service
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                  {(b.canReschedule || b.canCancel) && (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {b.canReschedule && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setMoveError("");
-                            setReference("");
-                            setNewDate(b.date > today ? b.date : addDaysToDateString(today, 1));
-                            setNewTime(b.time);
-                            setToMove(b);
-                          }}
-                        >
-                          Change date or time
-                        </Button>
-                      )}
-                      {b.canCancel && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="text-red-600"
-                          onClick={() => {
-                            setCancelError("");
-                            setReference("");
-                            setToCancel(b);
-                          }}
-                        >
-                          Cancel booking
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+        {groups.map(({ title, list }) => (
+          <section key={title} aria-label={title} className="mt-7">
+            <h2 className="mb-3 text-lg font-bold text-slate-900">
+              {title} <span className="font-medium text-slate-500">({list.length})</span>
+            </h2>
+            <ul className="grid gap-3">
+              {list.map((b) => (
+                <TrackedBookingCard key={b.id} booking={b} {...actions} />
+              ))}
+            </ul>
+          </section>
+        ))}
 
         <AlertDialog open={toReview !== null}>
           <AlertDialogContent>
@@ -504,8 +345,8 @@ export default function TrackPage() {
         <AlertDialog open={toClaim !== null}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Claim a free re-service</AlertDialogTitle>
-              <AlertDialogDescription>{toClaim?.serviceType}. Tell us what is wrong and we will review it.</AlertDialogDescription>
+              <AlertDialogTitle>Claim your guarantee</AlertDialogTitle>
+              <AlertDialogDescription>{toClaim?.serviceType}. Tell us what is wrong. If it is covered, we fix it free.</AlertDialogDescription>
             </AlertDialogHeader>
             <ReferenceField id="claim-reference" value={reference} onChange={setReference} />
             <div className="grid gap-1.5">
@@ -549,7 +390,7 @@ export default function TrackPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Change your visit</AlertDialogTitle>
               <AlertDialogDescription>
-                {toMove?.serviceType}, now on {toMove && formatDate(toMove.date)}, {toMove && slotLabel(toMove.time)}. We will confirm a technician for the new
+                {toMove?.serviceType}, now on {toMove && visitDate(toMove.date)}, {toMove && slotLabel(toMove.time)}. We will confirm a technician for the new
                 time.
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -614,7 +455,7 @@ export default function TrackPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
               <AlertDialogDescription>
-                {toCancel?.serviceType} on {toCancel && formatDate(toCancel.date)}, {toCancel && slotLabel(toCancel.time)}. This cannot be undone.
+                {toCancel?.serviceType} on {toCancel && visitDate(toCancel.date)}, {toCancel && slotLabel(toCancel.time)}. This cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <ReferenceField id="cancel-reference" value={reference} onChange={setReference} />

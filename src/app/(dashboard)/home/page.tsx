@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Footer from "@/components/custom/footer";
 import HeroSection from "@/components/custom/hero";
 import ServicesBrowser from "@/components/custom/ServicesBrowser";
+import { HomeTrackBox } from "@/components/custom/TrackBox";
 import CustomerExperience from "@/components/custom/CustomerExperience";
 import BrandsStrip from "@/components/custom/BrandsStrip";
 import OurProfessionals from "@/components/custom/OurProfessionals";
@@ -39,6 +40,7 @@ const Home = async () => {
         <JsonLd data={localBusinessJsonLd(areas, reviews)} />
         <HeroSection areas={areas} />
         <ServicesBrowser services={services} ratings={reviews.byService} />
+        <HomeTrackBox />
         <CustomerExperience reviews={reviews.reviews} summary={reviews.summary} completedJobs={stats.completedJobs} areaCount={areas.length} />
         <BrandsStrip />
         <OurProfessionals technicians={technicians} />

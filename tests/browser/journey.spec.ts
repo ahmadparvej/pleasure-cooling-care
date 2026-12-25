@@ -9,7 +9,7 @@ const button = (page: Page, name: string | RegExp) => page.getByRole("button", {
 async function track(page: Page, mobile: string) {
     await page.goto("/track");
     await page.getByLabel("Mobile number").fill(mobile);
-    await button(page, "Track").click();
+    await button(page, "Show").click();
 }
 
 test("a job from booking to guarantee claim", async ({ openPage }) => {
@@ -75,19 +75,18 @@ test("a job from booking to guarantee claim", async ({ openPage }) => {
     await expect.poll(async () => (await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).status).toBe("COMPLETED");
 
     await track(customer, mobile);
-    await expect(customer.getByText("Completed")).toBeVisible();
-    await expect(customer.locator("dl", { hasText: "You paid" })).toContainText("₹500");
+    await expect(customer.getByRole("region", { name: "Services done" }).getByRole("listitem").filter({ hasText: "You paid" })).toContainText("₹500");
     await expect(customer.getByText(booking.bookingRef)).toHaveCount(0);
-    await button(customer, "Rate your technician").click();
+    await button(customer, "Rate technician").click();
     await customer.getByRole("radio", { name: "5 stars" }).click();
     await customer.getByLabel("Booking reference").fill(booking.bookingRef.slice(4).toLowerCase());
     await button(customer, "Submit review").click();
     await expect(customer.getByText(/Your review/)).toBeVisible();
-    await button(customer, "Problem again? Claim a free re-service").click();
+    await button(customer, "Claim guarantee").click();
     await customer.getByLabel("Booking reference").fill(booking.bookingRef);
     await customer.getByLabel("What is the problem?").fill("The water is cold again since morning");
     await button(customer, "Send claim").click();
-    await expect(customer.getByText(/claim is with us/)).toBeVisible();
+    await expect(customer.getByText("Claim sent")).toBeVisible();
 
     await owner.goto("/admin/warranty");
     await expect(owner.getByText(booking.bookingRef).first()).toBeVisible();
@@ -97,14 +96,14 @@ test("the customer changes the visit on the tracking page", async ({ openPage })
     const booking = await book();
     const page = await openPage(PHONE);
     await track(page, booking.mobile);
-    await button(page, "Change date or time").click();
+    await button(page, "Change time").click();
     const next = new Date(Date.now() + 5 * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
     await page.locator("#move-date").fill(next);
     await page.locator("#move-time").selectOption("06:00 PM");
     await expect(button(page, "Change visit")).toBeDisabled();
     await page.getByLabel("Booking reference").fill(booking.bookingRef);
     await button(page, "Change visit").click();
-    await expect(page.locator("dd", { hasText: "6:00 pm" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Current bookings" }).getByText(/6:00 pm/)).toBeVisible();
     expect((await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).time).toBe("06:00 PM");
 });
 
@@ -136,7 +135,7 @@ test("cancelling needs the right booking reference", async ({ openPage }) => {
     const booking = await book();
     const page = await openPage(PHONE);
     await track(page, booking.mobile);
-    await button(page, "Cancel booking").click();
+    await button(page, "Cancel").click();
     await expect(button(page, "Yes, cancel")).toBeDisabled();
     await page.getByLabel("Booking reference").fill("PCC-ZZZZZZ");
     await button(page, "Yes, cancel").click();
@@ -191,4 +190,20 @@ test("a tap anywhere on a service card opens it, and going back keeps the chosen
         await page.goBack();
         await expect(heading).toHaveText("Refrigerator services");
     }
+});
+
+test("a number typed on the home page shows its bookings on the tracking page", async ({ openPage }) => {
+    const booking = await book();
+    const page = await openPage(PHONE);
+    await page.goto("/home");
+    const box = page.getByRole("region", { name: "Track service or claim guarantee" });
+    await box.getByLabel("Mobile number").fill("12345");
+    await button(page, "Show").click();
+    await expect(box.getByRole("alert")).toHaveText("Enter the 10 digit mobile number you booked with");
+    await box.getByLabel("Mobile number").fill(booking.mobile);
+    await button(page, "Show").click();
+    // The number stays out of the address.
+    await expect(page).toHaveURL(/\/track$/);
+    await expect(page.getByLabel("Mobile number")).toHaveValue(booking.mobile);
+    await expect(page.getByRole("region", { name: "Current bookings" }).getByRole("listitem")).toHaveCount(1);
 });

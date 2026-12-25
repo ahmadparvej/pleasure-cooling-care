@@ -13,7 +13,7 @@ export default function StorefrontNav() {
 
   const items = [
     { key: "home", href: "/home", label: "Home", Icon: Home, active: pathname === "/home" },
-    { key: "track", href: "/track", label: "Track request", Icon: ClipboardCheck, active: pathname === "/track" },
+    { key: "track", href: "/track", label: "Track & claim", Icon: ClipboardCheck, active: pathname === "/track" },
     { key: "cart", href: "/cart", label: "Cart", Icon: ShoppingCart, active: pathname === "/cart" || pathname === "/checkout", badge: totalCount },
     { key: "help", href: `https://wa.me/91${BUSINESS.whatsapp}`, label: "Help", Icon: MessageCircleQuestion, external: true },
   ];

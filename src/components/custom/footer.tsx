@@ -42,7 +42,7 @@ const Footer: React.FC = () => {
 
         <Column title="For customers">
           <Link href="/track" className="hover:underline">
-            Track booking
+            Track & claim
           </Link>
           <Link href="/refer" className="hover:underline">
             Refer and earn
