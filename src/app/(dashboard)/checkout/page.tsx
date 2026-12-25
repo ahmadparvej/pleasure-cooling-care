@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import CheckoutSteps from "@/components/custom/CheckoutSteps";
 import CheckoutForm from "@/components/custom/CheckoutForm";
 import { getStorefrontAreas, getStorefrontServices } from "@/lib/storefront";
 
@@ -11,8 +12,9 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const [services, areas] = await Promise.all([getStorefrontServices(), getStorefrontAreas()]);
   return (
-    <main className="page py-6 lg:min-h-[70vh] lg:py-10">
+    <main className="page pb-24 pt-6 lg:min-h-[70vh] lg:py-10">
       <h1 className="mb-4 text-xl font-bold text-slate-900 lg:text-2xl">Checkout</h1>
+      <CheckoutSteps at={1} />
       <CheckoutForm services={services} areas={areas} />
       {/* Always rendered (not gated on the cart being loaded) so this notice is present regardless of
           client-side cart state. */}

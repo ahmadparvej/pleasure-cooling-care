@@ -11,6 +11,7 @@ export default function ProblemField({
   onChange,
   selectClass,
   inputClass,
+  labelClass = "text-sm font-medium",
 }: {
   id: string;
   label?: string;
@@ -18,13 +19,14 @@ export default function ProblemField({
   onChange: (text: string) => void;
   selectClass: string;
   inputClass?: string;
+  labelClass?: string;
 }) {
   const [choice, setChoice] = useState("");
   const [detail, setDetail] = useState("");
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label} <span className="font-normal opacity-80">(optional)</span>
+      <label htmlFor={id} className={labelClass}>
+        {label} <span className="text-sm font-normal opacity-80">(optional)</span>
       </label>
       <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
         <select

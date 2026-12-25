@@ -179,6 +179,12 @@
   .storefront .grid > * {
     min-width: 0;
   }
+  /* A field that gets the cursor stops above the bar at the bottom of the cart and checkout, not behind it. */
+  @media (max-width: 1023px) {
+    html:has(.action-bar) {
+      scroll-padding-bottom: 9rem;
+    }
+  }
   .sections {
     @apply flex flex-col gap-8 py-6 lg:gap-12 lg:py-10;
   }
