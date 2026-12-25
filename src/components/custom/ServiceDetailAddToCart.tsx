@@ -10,9 +10,9 @@ import { rupees } from "@/lib/money";
 // The details page's real variant picker: one selectable card per subtype, with its price when the prices differ, and a
 // single "Add to cart" button that adds whichever one is selected — the full version of the choice a
 // compact grid card can't fit (that card just links here instead).
-export default function ServiceDetailAddToCart({ group }: { group: ServiceGroup }) {
+export default function ServiceDetailAddToCart({ group, serviceId }: { group: ServiceGroup; serviceId: string }) {
   const { addToCart } = useCart();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(Math.max(0, group.serviceIds.indexOf(serviceId)));
   const multi = group.subTypes.length > 1;
   const pricesVary = group.prices.some((p) => p !== group.prices[0]);
 

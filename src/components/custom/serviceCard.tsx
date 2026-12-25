@@ -60,7 +60,7 @@ function AddToCartButton({ group }: { group: ServiceGroup }) {
 
   if (group.subTypes.length > 1) {
     return (
-      <Button asChild variant="default" className="tap h-8 shrink-0 px-5 text-[13px] font-semibold sm:h-9 sm:text-sm">
+      <Button asChild variant="default" className="tap z-10 h-8 shrink-0 px-5 text-[13px] font-semibold sm:h-9 sm:text-sm">
         <Link href={`/services/${group.serviceIds[0]}`}>Add</Link>
       </Button>
     );
@@ -69,7 +69,7 @@ function AddToCartButton({ group }: { group: ServiceGroup }) {
   return (
     <Button
       variant="default"
-      className="tap h-8 shrink-0 px-5 text-[13px] font-semibold sm:h-9 sm:text-sm"
+      className="tap z-10 h-8 shrink-0 px-5 text-[13px] font-semibold sm:h-9 sm:text-sm"
       onClick={() => {
         addToCart(group.serviceIds[0]);
         addedToast();
@@ -104,7 +104,10 @@ const ServiceCard = ({ services, ratings }: { services: ServiceItem[]; ratings: 
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
       {groups.map((element) => (
-        <div key={element.key} className="row-span-5 grid grid-rows-subgrid gap-y-0 overflow-hidden rounded-xl border bg-white shadow-sm">
+        <div
+          key={element.key}
+          className="relative row-span-5 grid grid-rows-subgrid gap-y-0 overflow-hidden rounded-xl border bg-white shadow-sm transition-shadow hover:shadow-md"
+        >
           <div className="relative aspect-[4/3] w-full bg-slate-100">
             <Image src={element.image || FALLBACK_IMAGE} alt="" fill sizes="(max-width: 640px) 50vw, 300px" className="object-cover" />
           </div>
@@ -145,10 +148,11 @@ const ServiceCard = ({ services, ratings }: { services: ServiceItem[]; ratings: 
           </ul>
 
           <div className="mx-2.5 mb-2.5 mt-2.5 flex items-center justify-between gap-2 border-t pt-2.5 sm:mx-3.5 sm:mb-3.5 sm:mt-3 sm:pt-3">
+            {/* This link covers the whole card, so a tap on the photo or name opens the service too. Add sits above it. */}
             <Link
               href={`/services/${element.serviceIds[0]}`}
               aria-label={`Details of ${element.serviceType}`}
-              className="tap text-[13px] font-semibold text-blue-700 hover:underline sm:text-sm"
+              className="text-[13px] font-semibold text-blue-700 after:absolute after:inset-0 hover:underline sm:text-sm"
             >
               Details
             </Link>

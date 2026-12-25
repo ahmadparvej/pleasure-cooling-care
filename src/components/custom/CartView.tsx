@@ -12,6 +12,18 @@ import { rupees } from "@/lib/money";
 
 const FALLBACK_IMAGE = "/service_half1.jpeg";
 
+function CartPhoto({ service }: { service?: ServiceItem }) {
+  const box = "relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100 lg:h-20 lg:w-20";
+  const photo = <Image src={service?.image || FALLBACK_IMAGE} alt="" fill sizes="80px" className="object-cover" />;
+  if (!service) return <div className={box}>{photo}</div>;
+  // The name beside it is the same link, so this one is skipped by the keyboard and screen readers.
+  return (
+    <Link href={`/services/${service.id}`} className={box} tabIndex={-1} aria-hidden="true">
+      {photo}
+    </Link>
+  );
+}
+
 export default function CartView({ services }: { services: ServiceItem[] }) {
   const { lines, setQty, remove, totalCount } = useCart();
   const byId = new Map(services.map((s) => [s.id, s]));
@@ -39,13 +51,13 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
         <ul className="grid gap-2.5">
           {resolved.map(({ line, service }) => (
             <li key={line.serviceId} className="flex items-start gap-3 rounded-xl border bg-white p-2.5 shadow-sm">
-              <div className="relative h-14 w-14 shrink-0 lg:h-20 lg:w-20 overflow-hidden rounded-lg bg-slate-100">
-                <Image src={service?.image || FALLBACK_IMAGE} alt="" fill sizes="80px" className="object-cover" />
-              </div>
+              <CartPhoto service={service} />
               <div className="min-w-0 flex-1">
                 {service ? (
                   <>
-                    <p className="truncate text-sm font-semibold text-slate-900">{service.serviceType}</p>
+                    <Link href={`/services/${service.id}`} className="tap block truncate text-sm font-semibold text-slate-900 hover:underline">
+                      {service.serviceType}
+                    </Link>
                     <p className="text-xs text-muted-foreground">
                       {CATEGORY_LABELS[service.applianceCategory]}, {service.applianceSubType}
                     </p>

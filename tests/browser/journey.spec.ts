@@ -171,3 +171,24 @@ test("the home page shows a few reviews and opens all of them in a window", asyn
         await expect(reviews).toHaveCount(few);
     }
 });
+
+test("a tap anywhere on a service card opens it, and going back keeps the chosen appliance", async ({ openPage }) => {
+    for (const device of [PHONE, LAPTOP]) {
+        const page = await openPage(device);
+        await page.goto("/home");
+        await page.locator("button[aria-pressed]", { hasText: "Refrigerator" }).click();
+        const heading = page.locator("#services-heading");
+        await expect(heading).toHaveText("Refrigerator services");
+
+        // The link covers the card, so the photo is clicked by position, as a finger would.
+        const photo = page.locator("#services .row-span-5 img").first();
+        await photo.scrollIntoViewIfNeeded();
+        const box = (await photo.boundingBox())!;
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await expect(page).toHaveURL(/\/services\/.+/);
+        await expect(page.getByRole("heading", { level: 1 })).toContainText("Refrigerator Repair");
+
+        await page.goBack();
+        await expect(heading).toHaveText("Refrigerator services");
+    }
+});

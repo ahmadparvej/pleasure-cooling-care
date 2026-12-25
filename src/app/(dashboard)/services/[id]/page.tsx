@@ -45,7 +45,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ServiceDetailsPage({ params }: Props) {
-  const data = await loadGroup((await params).id);
+  const { id } = await params;
+  const data = await loadGroup(id);
   if (!data) notFound();
   const { group } = data;
 
@@ -95,7 +96,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
               Home
             </Link>{" "}
             /{" "}
-            <Link href="/home#services" className="hover:underline">
+            <Link href={`/home?appliance=${group.category.toLowerCase()}#services`} className="hover:underline">
               {CATEGORY_LABELS[group.category]}
             </Link>{" "}
             / <span>{group.serviceType}</span>
@@ -151,7 +152,7 @@ export default async function ServiceDetailsPage({ params }: Props) {
               )}
 
               <div className="mt-4">
-                <ServiceDetailAddToCart group={group} />
+                <ServiceDetailAddToCart group={group} serviceId={id} />
               </div>
             </div>
           </div>
