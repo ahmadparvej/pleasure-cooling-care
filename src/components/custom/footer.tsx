@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { FaFacebook, FaInstagram, FaYoutube } from "react-icons/fa";
 import { MdCall, MdEmail, MdWhatsapp } from "react-icons/md";
-import { BUSINESS } from "@/constants/business";
+import { BUSINESS, REFER_ENABLED } from "@/constants/business";
 
 const address = `${BUSINESS.address.locality}, ${BUSINESS.address.region}, India ${BUSINESS.address.postalCode}`;
 
@@ -44,9 +44,11 @@ const Footer: React.FC = () => {
           <Link href="/track" className="hover:underline">
             Track & claim
           </Link>
-          <Link href="/refer" className="hover:underline">
-            Refer and earn
-          </Link>
+          {REFER_ENABLED && (
+            <Link href="/refer" className="hover:underline">
+              Refer and earn
+            </Link>
+          )}
           <Link href="/home#services" className="hover:underline">
             Our services
           </Link>

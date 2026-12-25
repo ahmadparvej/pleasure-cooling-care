@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Gift, MessageCircleHeart, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/custom/footer";
-import { BUSINESS } from "@/constants/business";
+import { BUSINESS, REFER_ENABLED } from "@/constants/business";
 
 export const metadata: Metadata = {
   title: "Refer and earn",
@@ -22,6 +23,7 @@ const STEPS = [
 ];
 
 export default function ReferPage() {
+  if (!REFER_ENABLED) redirect("/home");
   return (
     <>
       <main className="page-read py-6 lg:py-10 lg:min-h-[65vh]">

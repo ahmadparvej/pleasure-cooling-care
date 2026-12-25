@@ -8,6 +8,7 @@ import BrandsStrip from "@/components/custom/BrandsStrip";
 import OurProfessionals from "@/components/custom/OurProfessionals";
 import ReferAndEarn from "@/components/custom/ReferAndEarn";
 import CoverageLinks from "@/components/custom/seo/CoverageLinks";
+import { REFER_ENABLED } from "@/constants/business";
 import JsonLd from "@/components/custom/seo/JsonLd";
 import { getStorefrontAreas, getStorefrontReviews, getStorefrontServices, getStorefrontStats, getStorefrontTechnicians } from "@/lib/storefront";
 import { localBusinessJsonLd } from "@/lib/seo";
@@ -45,7 +46,7 @@ const Home = async () => {
         <BrandsStrip />
         <OurProfessionals technicians={technicians} />
         <CoverageLinks areas={areas} services={services} />
-        <ReferAndEarn />
+        {REFER_ENABLED && <ReferAndEarn />}
       </main>
       <Footer />
     </div>

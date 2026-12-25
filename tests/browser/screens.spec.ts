@@ -22,7 +22,6 @@ const SCREENS: Record<string, (ids: Ids) => string> = {
     "/guarantee-terms": () => "/guarantee-terms",
     "/privacy": () => "/privacy",
     "/terms": () => "/terms",
-    "/refer": () => "/refer",
     "/offline": () => "/offline",
     "/login": () => "/login",
     "/admin/activity": () => "/admin/activity",
@@ -56,7 +55,7 @@ const SCREENS: Record<string, (ids: Ids) => string> = {
     "/technician/profile": () => "/technician/profile",
 };
 // These only send people on to another screen.
-const REDIRECTS = ["/", "/admin", "/booknow"];
+const REDIRECTS = ["/", "/admin", "/booknow", "/refer"];
 // These catch wrong addresses. links.spec.ts checks them.
 const NOT_FOUND = ["/admin/[...missing]", "/technician/[...missing]"];
 // Somebody who is logged in already is sent past the login pages.
