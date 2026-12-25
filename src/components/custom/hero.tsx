@@ -54,23 +54,26 @@ const HeroSection = ({ areas = [] }: { areas?: ServiceAreaItem[] }) => {
 
   return (
     <div className="lg:page lg:pt-6">
-      <div className={`relative w-full ${IMAGE_RATIO} overflow-hidden lg:rounded-2xl`}>
-        {SLIDES.map(
-          (slide, i) =>
-            (i === 0 || i === active || showRest) && (
-              <Image
-                key={slide.category}
-                src={slide.image}
-                alt=""
-                fill
-                priority={i === 0}
-                sizes="(min-width: 1024px) 1200px, 100vw"
-                className={`object-cover transition-opacity duration-[1500ms] ease-in-out ${i === active ? "opacity-100" : "opacity-0"}`}
-              />
-            ),
-        )}
+      <div className={`relative w-full ${IMAGE_RATIO} grid`}>
+        {/* Only the photos are cut to the box: the "Where we serve" window may hang below it, and large text makes the box taller. */}
+        <div className="absolute inset-0 overflow-hidden lg:rounded-2xl">
+          {SLIDES.map(
+            (slide, i) =>
+              (i === 0 || i === active || showRest) && (
+                <Image
+                  key={slide.category}
+                  src={slide.image}
+                  alt=""
+                  fill
+                  priority={i === 0}
+                  sizes="(min-width: 1024px) 1200px, 100vw"
+                  className={`object-cover transition-opacity duration-[1500ms] ease-in-out ${i === active ? "opacity-100" : "opacity-0"}`}
+                />
+              ),
+          )}
+        </div>
 
-        <div className="absolute inset-0 flex flex-col justify-between px-2 py-1.5 sm:px-6 sm:py-3 lg:p-8">
+        <div className="relative flex flex-col justify-between px-2 py-1.5 sm:px-6 sm:py-3 lg:p-8">
           <StorefrontTopBar areas={areas} compact tone="dark" />
 
           <div>

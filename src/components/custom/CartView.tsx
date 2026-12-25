@@ -25,8 +25,11 @@ function CartPhoto({ service }: { service?: ServiceItem }) {
 }
 
 export default function CartView({ services }: { services: ServiceItem[] }) {
-  const { lines, setQty, remove, totalCount } = useCart();
+  const { lines, setQty, remove, hydrated } = useCart();
   const byId = new Map(services.map((s) => [s.id, s]));
+
+  // The saved cart loads a moment after the page. Until then, do not claim it is empty.
+  if (!hydrated) return <div className="min-h-40" aria-busy="true" />;
 
   if (lines.length === 0) {
     return (
@@ -43,7 +46,10 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
 
   const resolved = lines.map((l) => ({ line: l, service: byId.get(l.serviceId) }));
   const total = resolved.reduce((n, { line, service }) => n + (service ? service.price * line.qty : 0), 0);
-  const atCap = totalCount >= MAX_TOTAL_UNITS;
+  // Only what can still be booked counts towards the limit.
+  const units = resolved.reduce((n, { line, service }) => n + (service ? line.qty : 0), 0);
+  const atCap = units >= MAX_TOTAL_UNITS;
+  const tooMany = units > MAX_TOTAL_UNITS;
 
   return (
     <div className="px-3 sm:px-6 lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-8">
@@ -66,7 +72,7 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
                         <button
                           type="button"
                           onClick={() => setQty(line.serviceId, line.qty - 1)}
-                          aria-label="Decrease quantity"
+                          aria-label={`Decrease quantity of ${service.serviceType}`}
                           className="tap flex h-7 w-7 items-center justify-center text-slate-600"
                         >
                           <Minus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -76,7 +82,7 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
                           type="button"
                           onClick={() => setQty(line.serviceId, line.qty + 1)}
                           disabled={line.qty >= MAX_QTY_PER_LINE || atCap}
-                          aria-label="Increase quantity"
+                          aria-label={`Increase quantity of ${service.serviceType}`}
                           className="tap flex h-7 w-7 items-center justify-center text-slate-600 disabled:opacity-40"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -89,14 +95,23 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
                   <p className="text-sm text-amber-700">This service is no longer available.</p>
                 )}
               </div>
-              <button type="button" onClick={() => remove(line.serviceId)} aria-label="Remove" className="tap shrink-0 p-1 text-slate-500 hover:text-red-600">
+              <button
+                type="button"
+                onClick={() => remove(line.serviceId)}
+                aria-label={`Remove ${service?.serviceType ?? "unavailable service"}`}
+                className="tap shrink-0 p-1 text-slate-500 hover:text-red-600"
+              >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
             </li>
           ))}
         </ul>
 
-        {atCap && <p className="mt-2 text-xs text-amber-700">An order can have at most {MAX_TOTAL_UNITS} units in total.</p>}
+        {atCap && (
+          <p className="mt-2 text-xs text-amber-700">
+            An order can have at most {MAX_TOTAL_UNITS} units in total.{tooMany && ` Please remove ${units - MAX_TOTAL_UNITS} to continue.`}
+          </p>
+        )}
       </div>
 
       <div className="mt-4 flex items-center justify-between rounded-xl border bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:mt-0 lg:flex-col lg:items-stretch lg:gap-4 lg:p-5">
@@ -104,7 +119,7 @@ export default function CartView({ services }: { services: ServiceItem[] }) {
           <p className="text-xs text-muted-foreground">Total</p>
           <p className="text-lg font-bold text-slate-900 lg:text-2xl">{rupees(total)}</p>
         </div>
-        {resolved.some((r) => r.service) ? (
+        {units > 0 && !tooMany ? (
           <Button asChild size="lg">
             <Link href="/checkout">Checkout</Link>
           </Button>

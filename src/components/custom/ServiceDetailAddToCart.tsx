@@ -1,9 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import Link from "next/link";
-import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
-import { useCart } from "@/components/custom/CartProvider";
+import { useAddToCart } from "@/components/custom/useAddToCart";
 import type { ServiceGroup } from "@/lib/serviceGroups";
 import { rupees } from "@/lib/money";
 
@@ -11,25 +9,10 @@ import { rupees } from "@/lib/money";
 // single "Add to cart" button that adds whichever one is selected — the full version of the choice a
 // compact grid card can't fit (that card just links here instead).
 export default function ServiceDetailAddToCart({ group, serviceId }: { group: ServiceGroup; serviceId: string }) {
-  const { addToCart } = useCart();
+  const add = useAddToCart();
   const [index, setIndex] = useState(Math.max(0, group.serviceIds.indexOf(serviceId)));
   const multi = group.subTypes.length > 1;
   const pricesVary = group.prices.some((p) => p !== group.prices[0]);
-
-  const add = () => {
-    addToCart(group.serviceIds[index]);
-    toast.success(
-      (t) => (
-        <span className="flex items-center gap-3">
-          Added to cart
-          <Link href="/cart" className="font-semibold text-blue-700 underline" onClick={() => toast.dismiss(t.id)}>
-            View cart
-          </Link>
-        </span>
-      ),
-      { duration: 3000 },
-    );
-  };
 
   return (
     <div className="grid gap-3">
@@ -55,7 +38,7 @@ export default function ServiceDetailAddToCart({ group, serviceId }: { group: Se
       {/* When the types cost different amounts, each price is already on its own box above. */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         {!pricesVary && <p className="text-2xl font-bold text-slate-900">{rupees(group.prices[0])}</p>}
-        <Button size="lg" className="h-12 px-8 text-base font-semibold" onClick={add}>
+        <Button size="lg" className="h-12 px-8 text-base font-semibold" onClick={() => add(group.serviceIds[index])}>
           Add to cart
         </Button>
       </div>

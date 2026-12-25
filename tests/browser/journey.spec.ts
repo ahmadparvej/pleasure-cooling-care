@@ -254,3 +254,54 @@ test("a service with several prices opens on the lowest one", async ({ openPage 
     await card.getByRole("link", { name: /^Details/ }).click();
     await expect(page.locator("button[aria-pressed=true]")).toContainText(from);
 });
+
+test("a full cart stops at the limit and says so", async ({ openPage }) => {
+    const page = await openPage(PHONE);
+    await page.goto("/home");
+    const hrefs = await page
+        .locator("#services")
+        .getByRole("link", { name: /^Details/ })
+        .evaluateAll((all) => all.map((a) => a.getAttribute("href")!.split("/").pop()!));
+    const fill = (qtys: number[]) =>
+        page.evaluate(([ids, q]) => localStorage.setItem("pcc_cart", JSON.stringify(q.map((qty, i) => ({ serviceId: ids[i + 1], qty })))), [
+            hrefs,
+            qtys,
+        ] as const);
+
+    await fill([5, 5]);
+    await page.reload();
+    await page.locator("#services").getByRole("button", { name: "Add", exact: true }).first().click();
+    await expect(page.getByText("Your cart is full. An order can have at most 10 units.")).toBeVisible();
+
+    // A cart saved earlier with too many units.
+    await fill([5, 5, 2]);
+    await page.goto("/checkout");
+    await expect(page).toHaveURL(/\/cart$/);
+    await expect(page.getByText("Please remove 2 to continue.")).toBeVisible();
+    await expect(button(page, "Checkout")).toBeDisabled();
+    await page
+        .getByRole("button", { name: /^Decrease quantity/ })
+        .last()
+        .click();
+    await page
+        .getByRole("button", { name: /^Decrease quantity/ })
+        .last()
+        .click();
+    await page.getByRole("link", { name: "Checkout" }).click();
+    await expect(page.getByText("Pay the technician in cash after the work is done.")).toBeVisible();
+});
+
+test("the places window shows every place and closes", async ({ openPage }) => {
+    const page = await openPage(PHONE);
+    await page.goto("/home");
+    const opener = page.getByRole("button", { name: /Bareilly/ }).first();
+    const places = page.getByRole("dialog", { name: "Where we serve" });
+    await opener.click();
+    await expect(places.getByText(/Pilibhit/)).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+    await expect(places).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await page.getByRole("heading", { name: "What do you need help with?" }).click();
+    await expect(places).toHaveCount(0);
+});

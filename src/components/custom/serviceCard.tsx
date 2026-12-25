@@ -1,11 +1,10 @@
 "use client";
 import Image from "next/image";
 import React from "react";
-import toast from "react-hot-toast";
 import Link from "next/link";
 import { Check, Clock, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useCart } from "@/components/custom/CartProvider";
+import { useAddToCart } from "@/components/custom/useAddToCart";
 import { groupServices, ratingKey, type ServiceGroup } from "@/lib/serviceGroups";
 import type { ReviewSummary, ServiceRatings } from "@/lib/domain/reviews";
 import { durationRange } from "@/lib/words";
@@ -36,27 +35,13 @@ const SHORT_FEATURES: Record<string, string[]> = {
   "Geyser Uninstall": ["Safe removal", "Water points closed"],
 };
 
-function addedToast() {
-  toast.success(
-    (t) => (
-      <span className="flex items-center gap-3">
-        Added to cart
-        <Link href="/cart" className="font-semibold text-blue-700 underline" onClick={() => toast.dismiss(t.id)}>
-          View cart
-        </Link>
-      </span>
-    ),
-    { duration: 3000 },
-  );
-}
-
 // A single "Add" button when the group is exactly one service — it adds directly, no picker needed.
 // When the group has more than one subtype (so which one to add is a real choice, e.g. AC Uninstall:
 // Split vs Window are priced differently), "Add" instead opens the Details page, which has the full
 // variant picker — a compact card has no honest way to offer "Split" or "Window" as if they were two
 // separate one-tap products.
 function AddToCartButton({ group }: { group: ServiceGroup }) {
-  const { addToCart } = useCart();
+  const add = useAddToCart();
 
   if (group.subTypes.length > 1) {
     return (
@@ -67,14 +52,7 @@ function AddToCartButton({ group }: { group: ServiceGroup }) {
   }
 
   return (
-    <Button
-      variant="default"
-      className="tap z-10 h-8 shrink-0 px-5 text-[13px] font-semibold sm:h-9 sm:text-sm"
-      onClick={() => {
-        addToCart(group.serviceIds[0]);
-        addedToast();
-      }}
-    >
+    <Button variant="default" className="tap z-10 h-8 shrink-0 px-5 text-[13px] font-semibold sm:h-9 sm:text-sm" onClick={() => add(group.serviceIds[0])}>
       Add
     </Button>
   );

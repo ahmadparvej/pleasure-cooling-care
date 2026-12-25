@@ -27,7 +27,7 @@ import { rememberTrackMobile } from "@/components/custom/TrackBox";
 import ProblemField from "@/components/custom/ProblemField";
 import { CATEGORY_LABELS } from "@/constants/appliances";
 import { problemsFor } from "@/constants/problems";
-import { MAX_BOOKING_DAYS_AHEAD, TIME_SLOTS } from "@/constants/booking";
+import { MAX_BOOKING_DAYS_AHEAD, MAX_TOTAL_UNITS, TIME_SLOTS } from "@/constants/booking";
 import { normalizeIndianMobile } from "@/lib/phone";
 import { addDaysToDateString, istDateString } from "@/lib/time";
 import { VISIT_DAY_ERROR, isSlotOpen, isVisitDay } from "@/lib/visitTime";
@@ -63,7 +63,9 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
   const byId = new Map(services.map((s) => [s.id, s]));
   const resolvedLines = lines.map((l) => ({ line: l, service: byId.get(l.serviceId) })).filter((r) => r.service);
   // An item the shop has stopped selling is not part of the order. The cart page says so.
-  const orderEmpty = resolvedLines.length === 0;
+  const units = resolvedLines.reduce((n, { line }) => n + line.qty, 0);
+  // Nothing to order, or more than one order can hold: the cart page explains both.
+  const backToCart = units === 0 || units > MAX_TOTAL_UNITS;
   const orderTotal = resolvedLines.reduce((n, { line, service }) => n + service!.price * line.qty, 0);
 
   const today = istDateString();
@@ -112,8 +114,8 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
   const idempotencyKey = useRef(newKey());
 
   useEffect(() => {
-    if (hydrated && orderEmpty && !confirmedRefs) router.replace("/cart");
-  }, [hydrated, orderEmpty, confirmedRefs, router]);
+    if (hydrated && backToCart && !confirmedRefs) router.replace("/cart");
+  }, [hydrated, backToCart, confirmedRefs, router]);
 
   const submit = async () => {
     if (!pending) return;
@@ -148,7 +150,7 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
     }
   };
 
-  if (!hydrated || (orderEmpty && !confirmedRefs)) return null;
+  if (!hydrated || (backToCart && !confirmedRefs)) return null;
 
   return (
     <div className="px-3 pb-6 sm:px-6 lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-8">
@@ -170,8 +172,9 @@ export default function CheckoutForm({ services, areas }: { services: ServiceIte
           <span>Total</span>
           <span>{rupees(orderTotal)}</span>
         </div>
+        <p className="mt-2 text-xs text-slate-600">Pay the technician in cash after the work is done.</p>
         {repairs.length > 0 && (
-          <p className="mt-2 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-slate-600">
             For repairs, this is the visit fee. The technician tells you the full cost first, and the fee is taken off your final bill.
           </p>
         )}

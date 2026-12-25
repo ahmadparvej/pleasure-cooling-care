@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ChevronDown, MapPin, X } from "lucide-react";
 import { TIME_SLOTS, MIN_LEAD_MINUTES } from "@/constants/booking";
 import { istMinutesOfDay, slotToMinutes } from "@/lib/time";
@@ -20,7 +20,29 @@ export default function StorefrontTopBar({ areas, compact = false, tone = "light
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
+  const box = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+
   useEffect(() => setReady(true), []);
+
+  // A tap anywhere else, or Esc, closes the window.
+  useEffect(() => {
+    if (!open) return;
+    const onPress = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      opener.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPress);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPress);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   const districts = areas.map((a) => a.district);
   const locationLabel =
@@ -31,11 +53,13 @@ export default function StorefrontTopBar({ areas, compact = false, tone = "light
   const whereColor = tone === "dark" ? "text-blue-800" : "text-blue-100";
 
   return (
-    <div className={`relative ${compact ? "" : "px-3 pt-3 sm:px-6"}`}>
+    <div ref={box} className={`relative ${compact ? "" : "px-3 pt-3 sm:px-6"}`}>
       <p className={`font-bold ${whenColor} ${compact ? "text-[11px] sm:text-sm lg:text-base" : "text-sm"}`}>{whenLabel}</p>
       <button
+        ref={opener}
         type="button"
-        onClick={() => setOpen(true)}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
         disabled={districts.length === 0}
         className={`tap mt-0.5 flex items-center gap-1 font-medium ${whereColor} disabled:opacity-70 ${compact ? "text-[11px] sm:text-xs lg:text-sm" : "text-xs"}`}
       >
@@ -52,7 +76,7 @@ export default function StorefrontTopBar({ areas, compact = false, tone = "light
         >
           <div className="mb-2 flex items-center justify-between">
             <p className="text-sm font-semibold text-slate-900">Where we serve</p>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="rounded p-1 text-slate-500 hover:bg-slate-100">
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="tap rounded p-1 text-slate-500 hover:bg-slate-100">
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
